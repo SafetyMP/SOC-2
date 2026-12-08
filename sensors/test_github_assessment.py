@@ -28,7 +28,7 @@ def _responses(branch="main", protected=True):
         f"repos/{REPO}/rules/branches/{encoded}?per_page=100&page=1": [],
         f"repos/{REPO}/actions/workflows?per_page=100&page=1": {
             "total_count": 1, "workflows": [
-                {"path": ".github/workflows/test.yml", "state": "active"}]},
+                {"id": 1, "path": ".github/workflows/test.yml", "state": "active"}]},
     }
 
 
@@ -203,7 +203,7 @@ def test_active_version_controlled_workflows_only() -> None:
         {"path": ".github/workflows/../secret.yml", "state": "active"},
     ]:
         responses = _responses()
-        responses[f"repos/{REPO}/actions/workflows?per_page=100&page=1"]["workflows"] = [workflow]
+        responses[f"repos/{REPO}/actions/workflows?per_page=100&page=1"]["workflows"] = [{"id": 1, **workflow}]
         result, _ = _collect(responses)
         assert result["payloads"]["ci"]["repositories"][0]["ci_workflow"] is False
 
@@ -212,14 +212,50 @@ def test_workflows_paginate_and_api_denial_is_missing() -> None:
     responses = _responses()
     disabled = {"path": ".github/workflows/test.yml", "state": "disabled_manually"}
     responses[f"repos/{REPO}/actions/workflows?per_page=100&page=1"] = {
-        "total_count": 101, "workflows": [disabled] * 100}
+        "total_count": 101, "workflows": [dict(disabled, id=i) for i in range(1, 101)]}
     responses[f"repos/{REPO}/actions/workflows?per_page=100&page=2"] = {
-        "total_count": 101, "workflows": [{"path": ".github/workflows/ci.yaml", "state": "active"}]}
+        "total_count": 101, "workflows": [{"id": 101, "path": ".github/workflows/ci.yaml", "state": "active"}]}
     result, _ = _collect(responses)
     assert result["payloads"]["ci"]["repositories"][0]["ci_workflow"] is True
+    last = responses[f"repos/{REPO}/actions/workflows?per_page=100&page=2"]
+    last["workflows"][0]["id"] = 100
+    result, _ = _collect(responses)
+    assert result["payloads"]["ci"] is None and result["errors"]["ci"]
+    assert _branch(result)["required_reviewers"] == 2
     responses[f"repos/{REPO}/actions/workflows?per_page=100&page=2"] = (403, {"message": SECRET})
     result, _ = _collect(responses)
     assert result["payloads"]["ci"] is None
+
+
+def test_workflow_identity_is_required() -> None:
+    for bad_id in (None, True, 0, -1, "1"):
+        responses = _responses()
+        row = responses[f"repos/{REPO}/actions/workflows?per_page=100&page=1"]["workflows"][0]
+        if bad_id is None:
+            del row["id"]
+        else:
+            row["id"] = bad_id
+        result, _ = _collect(responses)
+        assert result["payloads"]["ci"] is None and result["errors"]["ci"]
+
+
+def check_lean_inventory_cases() -> None:
+    """Compare Lean's expected observation with the complete collector entry point."""
+    cases = json.load(sys.stdin)
+    assert cases, "Lean returned no inventory cases"
+    for case in cases:
+        responses = _responses()
+        rows = [{"id": row["id"], "path": ".github/workflows/ci.yml",
+                 "state": "active" if row["activeFile"] else "disabled_manually"}
+                for row in case["rows"]]
+        endpoint = f"repos/{REPO}/actions/workflows?per_page=100&page="
+        responses[endpoint + "1"] = {"total_count": case["total"], "workflows": rows}
+        responses[endpoint + "2"] = {"total_count": case["total"], "workflows": []}
+        result, _ = _collect(responses)
+        payload = result["payloads"]["ci"]
+        observed = None if payload is None else payload["repositories"][0]["ci_workflow"]
+        assert observed is case["expected"], case
+    print(f"PASS: {len(cases)} Lean workflow inventory cases")
 
 
 def test_malformed_payloads_are_missing() -> None:
@@ -289,4 +325,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--lean-inventory"]:
+        check_lean_inventory_cases()
+    else:
+        main()
