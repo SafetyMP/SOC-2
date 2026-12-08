@@ -36,6 +36,12 @@ A pass describes the supplied evidence for a specific check. It is **not a SOC 2
 report, CPA opinion, certification, or proof of complete framework coverage**.
 Missing evidence and controls outside scope never become passes.
 
+## How the evaluator assigns a verdict
+
+The Python evaluator consumes an 18-row decision table generated from [the Lean evidence model](lean/EvidenceVerdict.lean). Lean proves that PASS requires rows in the Python input, a nonempty observation from Rego, and a well-formed empty denial list. FAIL requires both row observations and at least one finding. Missing fields, inconsistent row observations and malformed denial lists yield MISSING. This closes a case where a missing `deny` field defaulted to an empty list. The proof covers how the evaluator combines observations. GitHub settings, Rego rule semantics, and operating effectiveness require their own evidence.
+
+With Elan installed, run `./scripts/check-lean.sh` to replay the pinned proof and compare the generated Python module byte-for-byte. Run `python3 engine/test_evaluator.py` with OPA on PATH to check the runtime adapter against policy results and malformed envelopes. The assessment reads the committed table locally.
+
 ## Assess a repository
 
 Prerequisites: Python 3.11+, [OPA](https://www.openpolicyagent.org/docs/latest/#running-opa),
