@@ -3,6 +3,8 @@ import os
 import shutil
 import sys
 import tempfile
+from subprocess import CompletedProcess
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -97,6 +99,19 @@ def test_nonempty_input_still_pass_and_fail():
     })
     assert failed["status"] == FAIL, failed
     assert any("CTRL-ACCESS-001" in f and "human-2" in f for f in failed["findings"])
+
+
+def test_incomplete_or_ambiguous_opa_results_are_missing():
+    values = [{}, {"empty": False}, {"deny": []}, {"empty": "false", "deny": []},
+              {"empty": False, "deny": None}, {"empty": False, "deny": [4]},
+              {"empty": False, "deny": [" "]}, {"empty": True, "deny": []}]
+    outputs = [{"result": [{"expressions": [{"value": value}]}]} for value in values]
+    outputs.extend([[], {"result": [{"expressions": []}]}, {"result": [{}, {}]}])
+    for output in outputs:
+        completed = CompletedProcess([], 0, json.dumps(output), "")
+        with patch("engine.evaluator.subprocess.run", return_value=completed):
+            result = _eval_doc("change_mgmt.ci_required", {"repositories": [{"id": "sample"}]})
+            assert result["status"] == MISSING, (output, result)
 
 
 def main():

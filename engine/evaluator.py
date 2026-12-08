@@ -3,7 +3,8 @@ import os
 import re
 import subprocess
 
-from engine.scorer import PASS, FAIL, MISSING
+from engine.evidence_verdicts import VERDICTS
+from engine.scorer import MISSING
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CTRL_RE = re.compile(r"^(CTRL-[A-Z]+-\d+):")
@@ -75,24 +76,23 @@ def evaluate(package, payload_path, policies_dir="policies"):
             return _missing("empty input")
         return _missing(f"opa output not JSON: {e}")
 
-    results = doc.get("result", [])
-    if not results:
-        if py_empty:
-            return _missing("empty input")
-        return _missing(f"package '{package}' produced no result")
+    match doc:
+        case {"result": [{"expressions": [{"value": dict() as value}]}]}:
+            pass
+        case _:
+            return _missing("empty input" if py_empty else "OPA returned an invalid evaluation result")
 
-    value = results[0]["expressions"][0].get("value", {})
-    if not isinstance(value, dict):
-        if py_empty:
-            return _missing("empty input")
-        return _missing(f"package '{package}' produced no result")
-
-    raw = value.get("deny", [])
-    findings = list(raw) if isinstance(raw, list) else [str(raw)]
-    rego_empty = value.get("empty") is True
-    if py_empty or rego_empty:
-        return _missing("empty input", rego_empty=rego_empty)
-    status = PASS if not findings else FAIL
+    empty = value.get("empty")
+    rego_rows = "present" if empty is False else "empty" if empty is True else "unknown"
+    findings = value.get("deny")
+    if isinstance(findings, list) and all(isinstance(f, str) and f.strip() for f in findings):
+        denials = "findings" if findings else "clear"
+    else:
+        denials = "unknown"
+    status = VERDICTS[not py_empty, rego_rows, denials]
+    if status == MISSING:
+        message = "empty input" if py_empty or empty is True else "OPA returned an invalid evaluation result"
+        return _missing(message, rego_empty=empty if isinstance(empty, bool) else None)
     return {"status": status, "findings": findings}
 
 
