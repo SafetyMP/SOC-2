@@ -218,6 +218,10 @@ def test_workflows_paginate_and_api_denial_is_missing() -> None:
     result, _ = _collect(responses)
     assert result["payloads"]["ci"]["repositories"][0]["ci_workflow"] is True
     last = responses[f"repos/{REPO}/actions/workflows?per_page=100&page=2"]
+    last["total_count"] = 102
+    result, _ = _collect(responses)
+    assert result["payloads"]["ci"] is None and result["errors"]["ci"]
+    last["total_count"] = 101
     last["workflows"][0]["id"] = 100
     result, _ = _collect(responses)
     assert result["payloads"]["ci"] is None and result["errors"]["ci"]
@@ -267,7 +271,7 @@ def test_malformed_payloads_are_missing() -> None:
         (f"repos/{REPO}/rules/branches/main?per_page=100&page=1", {}, "branch_protection"),
         (f"repos/{REPO}/actions/workflows?per_page=100&page=1", {"total_count": 1, "workflows": []}, "ci"),
         (f"repos/{REPO}/actions/workflows?per_page=100&page=1", {"total_count": True, "workflows": []}, "ci"),
-        (f"repos/{REPO}/actions/workflows?per_page=100&page=1", {"total_count": 1, "workflows": [{"path": "x", "state": []}]}, "ci"),
+        (f"repos/{REPO}/actions/workflows?per_page=100&page=1", {"total_count": 1, "workflows": [{"id": 1, "path": "x", "state": []}]}, "ci"),
     ]
     for endpoint, payload, sensor in mutations:
         responses = _responses()
