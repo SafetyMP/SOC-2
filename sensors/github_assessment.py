@@ -190,7 +190,7 @@ def _protection(client: _Client, repo: str, branch: str, protected: bool) -> dic
 
 
 def _ci(client: _Client, repo: str) -> bool:
-    seen = 0
+    seen_ids: set[int] = set()
     total: int | None = None
     active = False
     for page in range(1, MAX_PAGES + 1):
@@ -204,6 +204,9 @@ def _ci(client: _Client, repo: str) -> bool:
         _require(total == count)
         for workflow in workflows:
             _require(isinstance(workflow, dict))
+            workflow_id = workflow.get("id")
+            _require(type(workflow_id) is int and workflow_id > 0 and workflow_id not in seen_ids)
+            seen_ids.add(workflow_id)
             path, state = workflow.get("path"), workflow.get("state")
             _require(isinstance(path, str) and isinstance(state, str) and state in {
                 "active", "deleted", "disabled_fork", "disabled_inactivity", "disabled_manually"})
@@ -211,9 +214,8 @@ def _ci(client: _Client, repo: str) -> bool:
             if (state == "active" and re.fullmatch(r"\.github/workflows/[^/]+\.(?:yml|yaml)", path)
                     and not any(ord(character) < 32 for character in path)):
                 active = True
-        seen += len(workflows)
-        _require(seen <= total)
-        if seen == total:
+        _require(len(seen_ids) <= total)
+        if len(seen_ids) == total:
             return active
         _require(bool(workflows))
     raise CollectionError("GitHub workflows exceeded the local pagination limit.")

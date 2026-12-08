@@ -74,6 +74,10 @@ bypass settings requiring manual review, incomplete pagination, and API failures
 produce **MISSING** evidence. A successful API read showing an absent required
 setting can produce **FAIL**. No inaccessible setting is silently treated as safe.
 
+The Actions listing must contain as many distinct, positive workflow IDs as GitHub advertises. If two pages repeat an ID, the sensor reports missing CI evidence even when their raw row count matches the total. Branch-protection evidence is evaluated independently. A complete observed list can establish whether it contained an active workflow file. GitHub can change between reads, so even unique IDs and a stable count cannot establish an atomic snapshot.
+
+Run `./scripts/check-lean.sh` with Elan from the checkout to verify the [inventory model](../lean/WorkflowInventory.lean) and compare its decisions with the collector using synthetic GitHub responses. The model proves that a definitive negative requires complete, distinct identities and no qualifying row. CI also runs a two-page repeated-ID regression through the real collector adapter.
+
 Exit codes: `0` means collection and evaluation completed (findings may still fail);
 `2` means a report was saved with missing evidence; `1` means setup or execution
 could not complete. Open an incomplete report to see which checks need follow-up.
