@@ -7,9 +7,9 @@ import yaml
 
 from engine import waivers
 from engine.catalog import Catalog
-from engine.evaluator import evaluate_payload, attribute_findings
+from engine.evaluator import evaluate_payload, control_verdicts
 from engine.locker import LockerClient, build_record
-from engine.scorer import score, PASS, FAIL
+from engine.scorer import score, PASS
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -67,18 +67,11 @@ def run(catalog_dir, policies_dir, jobs_path, locker, exceptions_dir="exceptions
         result = evaluate_payload(pkg, payload_bytes, _path(policies_dir))
         sensor = job.get("sensor", pkg.split(".")[0])
         controls = catalog.pkg_to_controls.get(pkg, [])
-        if result["status"] == "MISSING":
-            per_control = {cid: [{"note": result.get("error", "no result")}] for cid in controls}
-        else:
-            per_control = attribute_findings(result["findings"], controls)
-        for cid in controls:
+        per_control, _ = control_verdicts(result, controls)
+        for cid, ctrl_result in per_control.items():
             ctrl = catalog.controls[cid]
-            ctrl_findings = per_control.get(cid, [])
-            status = "MISSING" if result["status"] == "MISSING" else (FAIL if ctrl_findings else PASS)
-            ctrl_result = {"status": status, "findings": ctrl_findings}
             record = build_record(ctrl, ctrl_result, payload_bytes, sensor)
-            verdicts[cid] = {"status": status, "findings": ctrl_findings,
-                             "valid_until": record["valid_until"]}
+            verdicts[cid] = {**ctrl_result, "valid_until": record["valid_until"]}
             stored = locker.put(record)
             evidence.append((cid, record["status"], stored))
             records.append(record)

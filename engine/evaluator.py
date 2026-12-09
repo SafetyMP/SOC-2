@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 
+from engine.control_attribution import CONTROL_VERDICTS
 from engine.evidence_verdicts import VERDICTS
 from engine.policy_evidence import POLICY_EVIDENCE
 from engine.scorer import MISSING
@@ -109,12 +110,37 @@ def evaluate_payload(package: str, payload_bytes: bytes, policies_dir: str = "po
     return {"status": status, "findings": findings}
 
 
-def attribute_findings(findings, control_ids):
+def _partition_findings(findings, control_ids):
     per = {cid: [] for cid in control_ids}
-    for f in findings:
-        m = CTRL_RE.match(f)
-        tag = m.group(1) if m else None
-        for cid in control_ids:
-            if tag is None or tag == cid:
-                per[cid].append(f)
-    return per
+    outside = False
+    for finding in findings:
+        match = CTRL_RE.match(finding)
+        if match is None:
+            for assigned in per.values():
+                assigned.append(finding)
+        elif match.group(1) in per:
+            per[match.group(1)].append(finding)
+        else:
+            outside = True
+    return per, outside
+
+
+def attribute_findings(findings, control_ids):
+    """Return the applicable findings for callers that only need the messages."""
+    return _partition_findings(findings, control_ids)[0]
+
+
+def control_verdicts(result: dict, control_ids) -> tuple[dict, bool]:
+    """Split one package result and indicate incomplete attribution."""
+    if result["status"] == MISSING:
+        notes = result.get("findings") or [{"note": result.get("error", "no result")}]
+        return {cid: {"status": MISSING, "findings": list(notes)} for cid in control_ids}, True
+
+    per, outside = _partition_findings(result["findings"], control_ids)
+    verdicts = {}
+    for cid, findings in per.items():
+        status = CONTROL_VERDICTS[bool(findings), outside]
+        if status == MISSING:
+            findings = ["Policy returned a control ID outside its configured package. Check the policy and control mapping."]
+        verdicts[cid] = {"status": status, "findings": findings}
+    return verdicts, outside

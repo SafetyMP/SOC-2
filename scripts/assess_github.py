@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from engine.catalog import Catalog
-from engine.evaluator import attribute_findings, evaluate
+from engine.evaluator import control_verdicts, evaluate
 from engine.locker import build_record, parse_validity
 from export_workspace import build_report, catalog_metadata, iso_time
 
@@ -159,12 +159,9 @@ def assess_repository(repo: str, output_dir: Path | None = None) -> tuple[dict[s
                 payload_path = Path(temporary) / f"{key}.json"
                 _write_private_json(payload_path, payload)
                 result = _safe_evaluation(package, payload_path)
-            incomplete = incomplete or result["status"] == "MISSING"
-            attributed = attribute_findings(result["findings"], ids)
-            for cid in ids:
-                findings = attributed[cid]
-                status = "MISSING" if result["status"] == "MISSING" else ("FAIL" if findings else "PASS")
-                verdict = {"status": status, "findings": findings}
+            attributed, package_incomplete = control_verdicts(result, ids)
+            incomplete = incomplete or package_incomplete
+            for cid, verdict in attributed.items():
                 record = build_record(catalog.controls[cid], verdict, payload_bytes, "github-api")
                 record["collected_at"] = iso_time(collected_at)
                 record["valid_until"] = iso_time(collected_at + parse_validity(catalog.controls[cid].evidence_validity))

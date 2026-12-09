@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from engine.evaluator import attribute_findings, evaluate, payload_is_empty
+from engine.evaluator import attribute_findings, control_verdicts, evaluate, payload_is_empty
 from engine.scorer import FAIL, MISSING, PASS
 
 
@@ -34,6 +34,16 @@ def test_untagged_finding_applies_to_all_controls():
     per = attribute_findings(findings, ["CTRL-A-001", "CTRL-A-002"])
     assert per["CTRL-A-001"] == ["something is wrong"]
     assert per["CTRL-A-002"] == ["something is wrong"]
+
+
+def test_known_failure_survives_unknown_denial_in_either_order():
+    known = "CTRL-A-001: known"
+    unknown = "CTRL-X-999: outside package"
+    for findings in ([known, unknown], [unknown, known]):
+        result, incomplete = control_verdicts({"status": FAIL, "findings": findings}, ["CTRL-A-001", "CTRL-A-002"])
+        assert incomplete
+        assert result["CTRL-A-001"] == {"status": FAIL, "findings": [known]}
+        assert result["CTRL-A-002"]["status"] == MISSING
 
 
 def test_empty_findings():

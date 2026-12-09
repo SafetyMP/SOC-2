@@ -42,6 +42,8 @@ The Python evaluator consumes an 18-row decision table generated from [the Lean 
 
 The evaluator also uses Lean’s [per-policy evidence schema](lean/PolicyEvidence.lean) for all ten shipped packages. For example, a plan approval row cannot supply evidence for an empty encryption inventory. Python and OPA evaluate the same input snapshot. The reference runner fingerprints that snapshot in the evidence record. OPA requires a nonempty array under the policy’s own key and a nonempty string identifier on every row. The policy still decides which attributes constitute a violation.
 
+For multi-control packages, the real GitHub assessment and reference runner use a [Lean-generated attribution rule](lean/ControlAttribution.lean). A denial tagged for one configured control applies to that control. An untagged denial applies to all controls in the package. If a denial names an unconfigured control, confirmed failures remain visible and controls without a definitive result show MISSING. The GitHub report marks the assessment incomplete. Other packages keep their own verdicts.
+
 With Elan, OPA and the project’s Python dependencies installed, run `./scripts/check-lean.sh` to replay the pinned proof and compare the generated Python module byte-for-byte. Run `python3 engine/test_evaluator.py` with OPA on PATH to check the runtime adapter against policy results and malformed envelopes. The assessment reads the committed table locally. The same Lean check also compares the GitHub collector with a [workflow inventory model](lean/WorkflowInventory.lean). A repeated workflow ID makes the CI evidence missing, even if the raw row count matches the reported total. [Collection rules and limits](docs/local-github-assessment.md)
 
 ## Assess a repository

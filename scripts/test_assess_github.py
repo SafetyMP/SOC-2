@@ -86,6 +86,21 @@ class GitHubAssessmentTests(unittest.TestCase):
         self.assertEqual(results["CTRL-CHG-008"]["status"], "FAIL")
         self.assertFalse(incomplete)
 
+    def test_foreign_tag_cannot_yield_a_clean_shared_package(self) -> None:
+        (report, destination, incomplete), _, _ = self.run_assessment([
+            {"status": "FAIL", "findings": ["CTRL-CHG-099: unmapped"]},
+            {"status": "PASS", "findings": []},
+        ])
+        self.assertTrue(incomplete)
+        self.assertTrue(report["assessment"]["incomplete"])
+        evidence = json.loads((destination / "evidence.json").read_text())
+        actual = {record["control_id"]: record["status"] for record in evidence["records"]}
+        self.assertEqual(actual, {"CTRL-CHG-001": "MISSING", "CTRL-CHG-002": "MISSING",
+                                  "CTRL-CHG-008": "PASS"})
+        for control in report["controls"]:
+            if control["id"] in actual:
+                self.assertEqual(control["status"], actual[control["id"]])
+
     def test_unreadable_package_is_missing_without_erasing_independent_result(self) -> None:
         collection = copy.deepcopy(self.collection)
         collection["payloads"]["branch_protection"] = None
