@@ -46,6 +46,8 @@ For multi-control packages, the real GitHub assessment and reference runner use 
 
 With Elan, OPA and the project’s Python dependencies installed, run `./scripts/check-lean.sh` to replay the pinned proof and compare the generated Python module byte-for-byte. Run `python3 engine/test_evaluator.py` with OPA on PATH to check the runtime adapter against policy results and malformed envelopes. The assessment reads the committed table locally. The same Lean check also compares the GitHub collector with a [workflow inventory model](lean/WorkflowInventory.lean). A repeated workflow ID makes the CI evidence missing, even if the raw row count matches the reported total. [Collection rules and limits](docs/local-github-assessment.md)
 
+The Terraform sensor credits an S3 bucket with encryption evidence only when it sees a supported default algorithm and one configuration attributable to that bucket. Its Lean-generated rule rejects conflicting configurations and ambiguous owners. Unknown target values earn no credit. The plan records a proposed configuration. Deployed encryption and KMS key ownership need separate observations. [Model](lean/S3Binding.lean) · [Sensor](sensors/terraform.py)
+
 ## Assess a repository
 
 Prerequisites: Python 3.11+, [OPA](https://www.openpolicyagent.org/docs/latest/#running-opa),
