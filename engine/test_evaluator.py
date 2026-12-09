@@ -122,7 +122,12 @@ def compare_lean_cases() -> None:
         raise RuntimeError("The Lean evidence comparison requires OPA.")
     cases = json.load(sys.stdin)
     jobs_file = Path(__file__).resolve().parents[1] / "engine" / "jobs.yaml"
-    shipped = {job["package"] for job in yaml.safe_load(jobs_file.read_text())["jobs"]}
+    jobs = yaml.safe_load(jobs_file.read_text())["jobs"]
+    shipped = {job["package"] for job in jobs}
+    for job in jobs:
+        fixture = jobs_file.parents[1] / job["payload"]
+        result = evaluate(job["package"], str(fixture))
+        assert result["status"] != MISSING, (job["package"], fixture, result)
     assert {case["package"] for case in cases} == shipped
     for case in cases:
         result = _eval_doc(case["package"], case["input"])
