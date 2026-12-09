@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -59,6 +60,25 @@ def _eval_doc(package, doc):
         return evaluate(package, path)
     finally:
         os.remove(path)
+
+
+def test_replaced_file_cannot_supply_rows_to_the_original_snapshot():
+    if not shutil.which("opa"):
+        print("SKIP file replacement (opa not on PATH)")
+        return
+    run = subprocess.run
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "input.json"
+        path.write_text('{"plans":[{"id":"terraform"}],"data_resources":[]}')
+
+        def replace_before_opa(*args, **kwargs):
+            path.write_text('{"data_resources":[{"id":"example","type":"rds","encrypted":true}]}')
+            return run(*args, **kwargs)
+
+        with patch("engine.evaluator.subprocess.run", side_effect=replace_before_opa):
+            result = evaluate("encryption.at_rest_required", str(path))
+        assert result["status"] == MISSING, result
+        assert evaluate("encryption.at_rest_required", str(path))["status"] == PASS
 
 
 def test_empty_payload_and_empty_list_score_missing():

@@ -30,14 +30,6 @@ def payload_is_empty(doc):
     return True
 
 
-def _load_payload(payload_path):
-    try:
-        with open(payload_path) as fh:
-            return json.load(fh), None
-    except (OSError, json.JSONDecodeError) as e:
-        return None, str(e)
-
-
 def _missing(error, rego_empty=None):
     out = {"status": MISSING, "findings": [], "error": error}
     if rego_empty is not None:
@@ -46,9 +38,21 @@ def _missing(error, rego_empty=None):
 
 
 def evaluate(package, payload_path, policies_dir="policies"):
-    loaded, load_err = _load_payload(payload_path)
-    if load_err:
-        return _missing(load_err)
+    try:
+        with open(payload_path, "rb") as fh:
+            payload_bytes = fh.read()
+    except OSError as err:
+        return _missing(str(err))
+    return evaluate_payload(package, payload_bytes, policies_dir)
+
+
+def evaluate_payload(package: str, payload_bytes: bytes, policies_dir: str = "policies") -> dict:
+    """Use one snapshot for Python's row check and OPA's package and evidence queries."""
+    try:
+        payload_text = payload_bytes.decode("utf-8")
+        loaded = json.loads(payload_text)
+    except (UnicodeDecodeError, json.JSONDecodeError) as err:
+        return _missing(str(err))
 
     py_empty = payload_is_empty(loaded)
     schema = POLICY_EVIDENCE.get(package)
@@ -59,7 +63,8 @@ def evaluate(package, payload_path, policies_dir="policies"):
     query = f'{{"deny": data.{package}.deny, "empty": {empty_query}}}'
     try:
         proc = subprocess.run(
-            ["opa", "eval", "--format=json", "-d", _rel(policies_dir), "-i", _rel(payload_path), query],
+            ["opa", "eval", "--format=json", "-d", _rel(policies_dir), "--stdin-input", query],
+            input=payload_text,
             capture_output=True,
             text=True,
             cwd=_REPO_ROOT,
