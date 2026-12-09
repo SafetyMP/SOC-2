@@ -7,7 +7,7 @@ import yaml
 
 from engine import waivers
 from engine.catalog import Catalog
-from engine.evaluator import evaluate_payload, control_verdicts
+from engine.evaluator import UNMAPPED_DENIAL, evaluate_payload, control_verdicts
 from engine.locker import LockerClient, build_record
 from engine.scorer import score, PASS
 
@@ -67,7 +67,9 @@ def run(catalog_dir, policies_dir, jobs_path, locker, exceptions_dir="exceptions
         result = evaluate_payload(pkg, payload_bytes, _path(policies_dir))
         sensor = job.get("sensor", pkg.split(".")[0])
         controls = catalog.pkg_to_controls.get(pkg, [])
-        per_control, _ = control_verdicts(result, controls)
+        per_control, incomplete = control_verdicts(result, controls)
+        if incomplete and result["status"] != "MISSING":
+            print(f"INCOMPLETE  {pkg}: {UNMAPPED_DENIAL}")
         for cid, ctrl_result in per_control.items():
             ctrl = catalog.controls[cid]
             record = build_record(ctrl, ctrl_result, payload_bytes, sensor)

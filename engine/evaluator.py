@@ -110,6 +110,9 @@ def evaluate_payload(package: str, payload_bytes: bytes, policies_dir: str = "po
     return {"status": status, "findings": findings}
 
 
+UNMAPPED_DENIAL = "Policy returned a control ID outside its configured package. Check the policy and control mapping."
+
+
 def _partition_findings(findings, control_ids):
     per = {cid: [] for cid in control_ids}
     outside = False
@@ -141,6 +144,6 @@ def control_verdicts(result: dict, control_ids) -> tuple[dict, bool]:
     for cid, findings in per.items():
         status = CONTROL_VERDICTS[bool(findings), outside]
         if status == MISSING:
-            findings = ["Policy returned a control ID outside its configured package. Check the policy and control mapping."]
+            findings = [UNMAPPED_DENIAL]
         verdicts[cid] = {"status": status, "findings": findings}
     return verdicts, outside

@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from engine.catalog import Catalog
-from engine.evaluator import control_verdicts, evaluate
+from engine.evaluator import UNMAPPED_DENIAL, control_verdicts, evaluate
 from engine.locker import build_record, parse_validity
 from export_workspace import build_report, catalog_metadata, iso_time
 
@@ -148,6 +148,7 @@ def assess_repository(repo: str, output_dir: Path | None = None) -> tuple[dict[s
     records: list[dict[str, Any]] = []
     payloads: dict[str, Any] = {}
     incomplete = False
+    attribution_errors: dict[str, str] = {}
     with tempfile.TemporaryDirectory(prefix="soc2-github-evaluation-") as temporary:
         for key, (package, ids) in JOBS.items():
             payload = collection["payloads"].get(key)
@@ -161,6 +162,8 @@ def assess_repository(repo: str, output_dir: Path | None = None) -> tuple[dict[s
                 result = _safe_evaluation(package, payload_path)
             attributed, package_incomplete = control_verdicts(result, ids)
             incomplete = incomplete or package_incomplete
+            if package_incomplete and result["status"] != "MISSING":
+                attribution_errors[package] = UNMAPPED_DENIAL
             for cid, verdict in attributed.items():
                 record = build_record(catalog.controls[cid], verdict, payload_bytes, "github-api")
                 record["collected_at"] = iso_time(collected_at)
@@ -175,7 +178,8 @@ def assess_repository(repo: str, output_dir: Path | None = None) -> tuple[dict[s
     limitations = LIMITATIONS + list(collection.get("limitations", []))
     report.update({"mode": "github", "title": repo, "target": target,
                    "assessment": {"kind": "github-repository", "control_ids": CONTROL_IDS,
-                                  "limitations": limitations, "incomplete": incomplete},
+                                  "limitations": limitations, "incomplete": incomplete,
+                                  "attribution_errors": attribution_errors},
                    "caveats": limitations, "source_state": "local-github-collection"})
     for control in report["controls"]:
         if control["id"] in CHECK_SCOPE:
@@ -185,7 +189,7 @@ def assess_repository(repo: str, output_dir: Path | None = None) -> tuple[dict[s
     evidence = {"schema_version": 1, "mode": "github", "target": target,
                 "collected_at": iso_time(collected_at), "normalized_payloads": payloads,
                 "observations": collection.get("observations", []),
-                "collection_errors": collection.get("errors", {}), "records": records,
+                "collection_errors": collection.get("errors", {}), "attribution_errors": attribution_errors, "records": records,
                 "limitations": limitations}
     _write_private_json(destination / "evidence.json", evidence)
     _write_private_json(destination / "report.json", report)
@@ -212,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     print("Open this report in the local workspace (run from the project directory):")
     print(f"python3 scripts/serve_workspace.py --report {shlex.quote(str(destination / 'report.json'))}")
     if incomplete:
-        print("Assessment is incomplete: unreadable settings or unavailable policy evaluation are marked MISSING. See local evidence.json diagnostics.")
+        print("Assessment is incomplete. See local evidence.json for collection, policy evaluation, or control attribution diagnostics.")
         return 2
     return 0
 

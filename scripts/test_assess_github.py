@@ -101,6 +101,20 @@ class GitHubAssessmentTests(unittest.TestCase):
             if control["id"] in actual:
                 self.assertEqual(control["status"], actual[control["id"]])
 
+    def test_all_known_failures_keep_package_attribution_diagnostic(self) -> None:
+        foreign = "CTRL-CHG-999: synthetic detail for another control"
+        (report, destination, incomplete), _, _ = self.run_assessment([
+            {"status": "FAIL", "findings": ["CTRL-CHG-001: protected", "CTRL-CHG-002: review count", foreign]},
+            {"status": "PASS", "findings": []},
+        ])
+        self.assertTrue(incomplete)
+        evidence = json.loads((destination / "evidence.json").read_text())
+        self.assertEqual([r["status"] for r in evidence["records"]], ["FAIL", "FAIL", "PASS"])
+        diagnostics = evidence["attribution_errors"]
+        self.assertEqual(set(diagnostics), {"change_mgmt.branch_protection_enforced"})
+        self.assertEqual(report["assessment"]["attribution_errors"], diagnostics)
+        self.assertNotIn(foreign, str(diagnostics))
+
     def test_unreadable_package_is_missing_without_erasing_independent_result(self) -> None:
         collection = copy.deepcopy(self.collection)
         collection["payloads"]["branch_protection"] = None
