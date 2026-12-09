@@ -4,6 +4,7 @@ import re
 import subprocess
 
 from engine.evidence_verdicts import VERDICTS
+from engine.policy_evidence import POLICY_EVIDENCE
 from engine.scorer import MISSING
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,7 +51,12 @@ def evaluate(package, payload_path, policies_dir="policies"):
         return _missing(load_err)
 
     py_empty = payload_is_empty(loaded)
-    query = f'{{"deny": data.{package}.deny, "empty": data.lib.payload.empty}}'
+    schema = POLICY_EVIDENCE.get(package)
+    empty_query = "data.lib.payload.empty"
+    if schema:
+        collection, identity = map(json.dumps, schema)
+        empty_query = f"data.lib.payload.package_empty({collection}, {identity})"
+    query = f'{{"deny": data.{package}.deny, "empty": {empty_query}}}'
     try:
         proc = subprocess.run(
             ["opa", "eval", "--format=json", "-d", _rel(policies_dir), "-i", _rel(payload_path), query],
@@ -92,6 +98,8 @@ def evaluate(package, payload_path, policies_dir="policies"):
     status = VERDICTS[not py_empty, rego_rows, denials]
     if status == MISSING:
         message = "empty input" if py_empty or empty is True else "OPA returned an invalid evaluation result"
+        if empty is True and schema:
+            message = f"missing or malformed evidence rows in {schema[0]}"
         return _missing(message, rego_empty=empty if isinstance(empty, bool) else None)
     return {"status": status, "findings": findings}
 

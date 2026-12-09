@@ -27,3 +27,17 @@ has_row if {
 	is_array(value)
 	count(value) > 0
 }
+
+# Shipped policies inspect a named collection and report findings by identifier.
+default package_empty(_, _) := true
+
+package_empty(collection, identity) := false if {
+	rows := input[collection]
+	is_array(rows)
+	count(rows) > 0
+	every row in rows {
+		is_object(row)
+		is_string(row[identity])
+		row[identity] != ""
+	}
+}

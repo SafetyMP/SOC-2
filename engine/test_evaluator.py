@@ -3,6 +3,7 @@ import os
 import shutil
 import sys
 import tempfile
+from pathlib import Path
 from subprocess import CompletedProcess
 from unittest.mock import patch
 
@@ -114,6 +115,21 @@ def test_incomplete_or_ambiguous_opa_results_are_missing():
             assert result["status"] == MISSING, (output, result)
 
 
+def compare_lean_cases() -> None:
+    import yaml
+
+    if not shutil.which("opa"):
+        raise RuntimeError("The Lean evidence comparison requires OPA.")
+    cases = json.load(sys.stdin)
+    jobs_file = Path(__file__).resolve().parents[1] / "engine" / "jobs.yaml"
+    shipped = {job["package"] for job in yaml.safe_load(jobs_file.read_text())["jobs"]}
+    assert {case["package"] for case in cases} == shipped
+    for case in cases:
+        result = _eval_doc(case["package"], case["input"])
+        assert (result["status"] != MISSING) == case["admitted"], (case, result)
+    print(f"{len(cases)} Lean evidence cases agreed with the evaluator and OPA.")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
@@ -129,4 +145,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--lean-evidence"]:
+        compare_lean_cases()
+    else:
+        main()
