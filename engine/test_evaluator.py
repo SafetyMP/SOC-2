@@ -1,8 +1,10 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
+from pathlib import Path
 from subprocess import CompletedProcess
 from unittest.mock import patch
 
@@ -60,6 +62,25 @@ def _eval_doc(package, doc):
         os.remove(path)
 
 
+def test_replaced_file_cannot_supply_rows_to_the_original_snapshot():
+    if not shutil.which("opa"):
+        print("SKIP file replacement (opa not on PATH)")
+        return
+    run = subprocess.run
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "input.json"
+        path.write_text('{"plans":[{"id":"terraform"}],"data_resources":[]}')
+
+        def replace_before_opa(*args, **kwargs):
+            path.write_text('{"data_resources":[{"id":"example","type":"rds","encrypted":true}]}')
+            return run(*args, **kwargs)
+
+        with patch("engine.evaluator.subprocess.run", side_effect=replace_before_opa):
+            result = evaluate("encryption.at_rest_required", str(path))
+        assert result["status"] == MISSING, result
+        assert evaluate("encryption.at_rest_required", str(path))["status"] == PASS
+
+
 def test_empty_payload_and_empty_list_score_missing():
     """Regression: deny-contains is vacuous on [] and used to return PASS."""
     opa = shutil.which("opa") is not None
@@ -114,6 +135,26 @@ def test_incomplete_or_ambiguous_opa_results_are_missing():
             assert result["status"] == MISSING, (output, result)
 
 
+def compare_lean_cases() -> None:
+    import yaml
+
+    if not shutil.which("opa"):
+        raise RuntimeError("The Lean evidence comparison requires OPA.")
+    cases = json.load(sys.stdin)
+    jobs_file = Path(__file__).resolve().parents[1] / "engine" / "jobs.yaml"
+    jobs = yaml.safe_load(jobs_file.read_text())["jobs"]
+    shipped = {job["package"] for job in jobs}
+    for job in jobs:
+        fixture = jobs_file.parents[1] / job["payload"]
+        result = evaluate(job["package"], str(fixture))
+        assert result["status"] != MISSING, (job["package"], fixture, result)
+    assert {case["package"] for case in cases} == shipped
+    for case in cases:
+        result = _eval_doc(case["package"], case["input"])
+        assert (result["status"] != MISSING) == case["admitted"], (case, result)
+    print(f"{len(cases)} Lean evidence cases agreed with the evaluator and OPA.")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
@@ -129,4 +170,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--lean-evidence"]:
+        compare_lean_cases()
+    else:
+        main()

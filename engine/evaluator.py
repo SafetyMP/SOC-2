@@ -4,6 +4,7 @@ import re
 import subprocess
 
 from engine.evidence_verdicts import VERDICTS
+from engine.policy_evidence import POLICY_EVIDENCE
 from engine.scorer import MISSING
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,14 +30,6 @@ def payload_is_empty(doc):
     return True
 
 
-def _load_payload(payload_path):
-    try:
-        with open(payload_path) as fh:
-            return json.load(fh), None
-    except (OSError, json.JSONDecodeError) as e:
-        return None, str(e)
-
-
 def _missing(error, rego_empty=None):
     out = {"status": MISSING, "findings": [], "error": error}
     if rego_empty is not None:
@@ -45,15 +38,33 @@ def _missing(error, rego_empty=None):
 
 
 def evaluate(package, payload_path, policies_dir="policies"):
-    loaded, load_err = _load_payload(payload_path)
-    if load_err:
-        return _missing(load_err)
+    try:
+        with open(payload_path, "rb") as fh:
+            payload_bytes = fh.read()
+    except OSError as err:
+        return _missing(str(err))
+    return evaluate_payload(package, payload_bytes, policies_dir)
+
+
+def evaluate_payload(package: str, payload_bytes: bytes, policies_dir: str = "policies") -> dict:
+    """Use one snapshot for Python's row check and OPA's package and evidence queries."""
+    try:
+        payload_text = payload_bytes.decode("utf-8")
+        loaded = json.loads(payload_text)
+    except (UnicodeDecodeError, json.JSONDecodeError) as err:
+        return _missing(str(err))
 
     py_empty = payload_is_empty(loaded)
-    query = f'{{"deny": data.{package}.deny, "empty": data.lib.payload.empty}}'
+    schema = POLICY_EVIDENCE.get(package)
+    empty_query = "data.lib.payload.empty"
+    if schema:
+        collection, identity = map(json.dumps, schema)
+        empty_query = f"data.lib.payload.package_empty({collection}, {identity})"
+    query = f'{{"deny": data.{package}.deny, "empty": {empty_query}}}'
     try:
         proc = subprocess.run(
-            ["opa", "eval", "--format=json", "-d", _rel(policies_dir), "-i", _rel(payload_path), query],
+            ["opa", "eval", "--format=json", "-d", _rel(policies_dir), "--stdin-input", query],
+            input=payload_text,
             capture_output=True,
             text=True,
             cwd=_REPO_ROOT,
@@ -92,6 +103,8 @@ def evaluate(package, payload_path, policies_dir="policies"):
     status = VERDICTS[not py_empty, rego_rows, denials]
     if status == MISSING:
         message = "empty input" if py_empty or empty is True else "OPA returned an invalid evaluation result"
+        if empty is True and schema:
+            message = f"missing or malformed evidence rows in {schema[0]}"
         return _missing(message, rego_empty=empty if isinstance(empty, bool) else None)
     return {"status": status, "findings": findings}
 

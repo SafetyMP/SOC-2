@@ -33,6 +33,19 @@ def test_empty_payload_is_missing_not_pass():
             os.remove(path)
 
 
+def test_gate_requires_evidence_for_each_policy():
+    # Both halves of a normalized plan can be scored independently.
+    doc = {"plans": [{"id": "plan", "mutating": False}], "data_resources": []}
+    path = _write(doc)
+    try:
+        code, message = decide("encryption.at_rest_required", path, "enforce")
+        assert code == 1 and message.startswith("MISSING"), (code, message)
+        code, message = decide("change_mgmt.iac_policy_gate", path, "enforce")
+        assert code == 0 and message.startswith("PASS"), (code, message)
+    finally:
+        os.remove(path)
+
+
 def test_iac_gate_script_empty_payload_skips_terraform():
     path = _write({"data_resources": []})
     try:

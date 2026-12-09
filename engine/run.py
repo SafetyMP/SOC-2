@@ -7,7 +7,7 @@ import yaml
 
 from engine import waivers
 from engine.catalog import Catalog
-from engine.evaluator import evaluate, attribute_findings
+from engine.evaluator import evaluate_payload, attribute_findings
 from engine.locker import LockerClient, build_record
 from engine.scorer import score, PASS, FAIL
 
@@ -64,7 +64,7 @@ def run(catalog_dir, policies_dir, jobs_path, locker, exceptions_dir="exceptions
             continue
         with open(payload, "rb") as fh:
             payload_bytes = fh.read()
-        result = evaluate(pkg, payload, _path(policies_dir))
+        result = evaluate_payload(pkg, payload_bytes, _path(policies_dir))
         sensor = job.get("sensor", pkg.split(".")[0])
         controls = catalog.pkg_to_controls.get(pkg, [])
         if result["status"] == "MISSING":

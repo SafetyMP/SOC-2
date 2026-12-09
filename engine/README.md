@@ -58,7 +58,7 @@ before using it; no production custody guarantee follows from this option.
 
 ## Verdicts and limits
 
-- A nonempty technical input can evaluate to PASS or FAIL.
+- Each shipped policy needs a nonempty array in its declared collection and a string identifier of positive length on every row before it can return PASS or FAIL. Additional packages supplied by callers retain the generic row check.
 - Empty input or unavailable evaluation becomes MISSING, not a vacuous pass.
 - A control without an evaluation is outside the scored scope; the workspace labels
   it UNWIRED / not evaluated rather than passing it.

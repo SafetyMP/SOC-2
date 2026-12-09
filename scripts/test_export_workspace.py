@@ -76,7 +76,7 @@ class ExportIntegrationTests(unittest.TestCase):
     def test_missing_evaluator_and_documents_fail_closed_without_retained_writes(self) -> None:
         evidence_dir = ROOT / "evidence/out"
         before = {str(path): path.read_bytes() for path in evidence_dir.rglob("*") if path.is_file()}
-        with patch("engine.run.evaluate", return_value={"status": "MISSING", "error": "test outage"}):
+        with patch("engine.run.evaluate_payload", return_value={"status": "MISSING", "error": "test outage"}):
             report = export_report(datetime(2026, 11, 14, tzinfo=timezone.utc))
         after = {str(path): path.read_bytes() for path in evidence_dir.rglob("*") if path.is_file()}
         self.assertEqual(before, after)
