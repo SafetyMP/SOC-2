@@ -447,3 +447,22 @@ test('collection drafts never echo private report data or synthetic packet concl
   assert.doesNotMatch(draft, /PRIVATE|REL-204|approved by/);
   assert.match(draft, /approved private channel/);
 });
+
+test('a citable finding keeps one release, the customer’s question and the outgoing request separate', async () => {
+  const { reviewedEvidenceHandoff } = await import('./model.mjs');
+  const finding = reviewedEvidenceHandoff('release','release','matched','supported');
+  assert.match(finding, /SYNTHETIC.*CC8\.1/);
+  assert.match(finding, /Source: Packet A.*REL-204/);
+  assert.match(finding, /09:24 UTC \(before merge\)/);
+  assert.match(finding, /One release does not establish what happened throughout the quarter/);
+  const narrow = reviewedEvidenceHandoff('quarter','release','matched','supported');
+  assert.match(narrow, /Population and sample still need review/);
+  assert.match(narrow, /Separate release finding: REL-204/);
+  const period = reviewedEvidenceHandoff('quarter','quarter','matched','supported');
+  assert.match(period, /Source: Packet D.*April–June/);
+  assert.match(period, /tested sample/);
+  assert.doesNotMatch(period, /all releases passed/i);
+  assert.equal(reviewedEvidenceHandoff('release','release','matched','exception'), null);
+  assert.equal(reviewedEvidenceHandoff('invalid','release','matched','supported'), null);
+  assert.equal(reviewedEvidenceHandoff('release','release','pending','gap'), null);
+});

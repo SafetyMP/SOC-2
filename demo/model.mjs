@@ -358,3 +358,27 @@ export function collectionRequest(scope) {
     'Please share the records and any necessary identifiers through your approved private channel. This request does not change the assessment or provide an audit opinion.',
   ].join('\n');
 }
+
+/** Only accepted synthetic workpapers get a finding. Never used for a real report. */
+export function reviewedEvidenceHandoff(scope, action, returned, mark) {
+  const result = evidenceDecision(scope, action, returned);
+  if (!result?.simulated || !reviewWorkpaper(action, returned, mark)?.accepted) return null;
+  const packet = action === 'release' ? releasePackets[returned] : quarterPackets[returned];
+  const period = 'April–June 2026';
+  const source = action === 'release' ? `${packet.label} · REL-204 release records` : `${packet.label} · ${period} deployment log and change register`;
+  const question = {settings:'Settings at collection', release:'Approval evidence for REL-204', quarter:`Changes during ${period}`}[scope];
+  const mismatch = scope !== action;
+  const reply = action === 'release' && scope === 'quarter'
+    ? 'Population and sample still need review. The evidence does not answer the quarter question.'
+    : result.claim;
+  const limit = action === 'release'
+    ? 'One release does not establish what happened throughout the quarter.'
+    : 'The period conclusion is limited to the tested sample and documented records, not every release.';
+  return [
+    'SYNTHETIC · CC8.1 change management · Reviewed case finding',
+    `Customer question: ${question}`, `Source: ${source}`, `Reply: ${reply}`,
+    ...(mismatch ? [`Separate ${action === 'release' ? 'release' : 'period'} finding: ${result.packetFinding}`] : []),
+    `Next owner: ${result.owner}. ${result.next}`,
+    `Limit: ${limit} Not a SOC 2 report, certification or audit opinion.`,
+  ].join('\n');
+}

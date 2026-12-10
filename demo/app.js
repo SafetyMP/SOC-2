@@ -1,4 +1,4 @@
-import {collectionRequest,reviewWorkpaper,packetTrace,quarterDeployments,quarterPackets,releasePackets,evidenceActions,evidenceReturns,evidenceDecision,pilotHours,ATTENTION,LABELS,STATUSES,domainLabel,escapeHTML as h,summarize,validateReport,filterControls,filtersForPage,parseWorkspaceImport,validateReviewNotes,REVIEW_PROGRESS,reviewProgress,prioritySort,sourceURL,nextAction,isLocalWorkspace} from './model.mjs';
+import {collectionRequest,reviewedEvidenceHandoff,reviewWorkpaper,packetTrace,quarterDeployments,quarterPackets,releasePackets,evidenceActions,evidenceReturns,evidenceDecision,pilotHours,ATTENTION,LABELS,STATUSES,domainLabel,escapeHTML as h,summarize,validateReport,filterControls,filtersForPage,parseWorkspaceImport,validateReviewNotes,REVIEW_PROGRESS,reviewProgress,prioritySort,sourceURL,nextAction,isLocalWorkspace} from './model.mjs';
 
 const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',flag:'M5 21V3m0 1h13l-3 5 3 5H5',shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6',file:'M14 3H5v18h14V8z M14 3v5h5 M8 12h8 M8 16h6',layers:'M12 3l9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',arrow:'M5 12h14 M13 6l6 6-6 6',down:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',book:'M12 5v16 M12 5C8 2 4 3 2 4v15c4-2 7-1 10 2 3-3 6-4 10-2V4c-3-1-6-2-10 1',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M6 18L18 6',clock:'M12 8v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',key:'M14 4a5 5 0 1 1-3 9L4 20H1v-3l8-8a5 5 0 0 1 5-5z',info:'M12 11v6 M12 7h.01 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',refresh:'M20 7v5h-5 M4 17v-5h5 M5 7a8 8 0 0 1 13-2l2 2 M4 17l2 2a8 8 0 0 0 13-2',code:'M8 5l-6 7 6 7 M16 5l6 7-6 7',external:'M14 3h7v7 M21 3L10 14 M10 3H3v18h18v-7'};
 const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]||paths.shield}"/></svg>`;
@@ -85,6 +85,7 @@ function actionOutcome() {
     <details><summary>Who follows up?</summary>${followUp}</details>`;
   if (!outcome.simulated) return `<div class="case-disposition" role="status"><h3>${outcome.title}</h3>${response}</div>`;
   const review = reviewWorkpaper(selectedAction, returnedEvidence, mark);
+  const finding = reviewedEvidenceHandoff(selectedRequest, selectedAction, returnedEvidence, mark);
   return `${selectedAction === 'release' ? releasePacketView() : quarterPacketView()}
     <div class="paper-signoff"><h3 id="mark-prompt">What does this record support?</h3>
       <div class="case-picks" role="group" aria-labelledby="mark-prompt">${Object.entries(markLabels[selectedAction]).map(([key,label]) =>
@@ -92,6 +93,14 @@ function actionOutcome() {
       <div role="status" aria-live="polite">${review ? review.accepted
         ? `<div class="case-disposition"><small>Second reviewer accepted your finding</small>${response}</div>`
         : `<p><b>Recheck the record.</b> ${review.feedback}</p>` : ''}</div>
+      ${finding ? `<section class="case-handoff" aria-labelledby="case-handoff-title">
+        <h3 id="case-handoff-title">What Priya can take to Friday’s meeting</h3>
+        <p>One release does not establish what happened throughout the quarter. A period review needs a reconciled release list and records for the agreed sample.</p>
+        <label class="field">Citable finding<textarea rows="8" readonly data-copy-text>${h(finding)}</textarea></label>
+        <button class="button secondary" type="button" data-action="copy-case-finding">Copy reviewed finding</button>
+        <p class="review-note" role="status" data-copy-status></p>
+        ${collectionPanel(selectedRequest, false, true)}
+      </section>` : ''}
       ${review?.accepted && returnedEvidence==='missing' ? `<button class="case-primary" id="owner-follow-up">${selectedAction==='quarter' ? 'Request the archived register entry' : 'Request the linked release records'}</button>` : ''}
     </div>`;
 }
@@ -125,9 +134,9 @@ function returnOptions() {
     `<button type="button" data-packet="${key}" aria-pressed="${returnedEvidence===key}">${label}</button>`).join('')}</div>`;
 }
 
-function collectionPanel(scope = 'release', chooseScope = false) {
-  return `<details class="collection-panel" data-collection-panel>
-    <summary>Draft an evidence request</summary>
+function collectionPanel(scope = 'release', chooseScope = false, inline = false) {
+  return `${inline ? '<section class="collection-panel" data-collection-panel><h4>Private evidence request</h4>' :
+    '<details class="collection-panel" data-collection-panel><summary>Draft an evidence request</summary>'}
     <p>Copy what to ask for, not the report. Repository identifiers, raw findings and notes are not inserted.</p>
     ${chooseScope ? `<label class="case-select">Question scope<select data-collection-scope>
       <option value="release">One release</option><option value="settings">Settings at a named time</option><option value="quarter">A review period</option>
@@ -135,7 +144,7 @@ function collectionPanel(scope = 'release', chooseScope = false) {
     <label class="field">Evidence request draft<textarea rows="8" readonly data-collection-note>${h(collectionRequest(scope))}</textarea></label>
     <button class="button secondary" type="button" data-action="copy-evidence-request">Copy evidence request</button>
     <p class="review-note" role="status" data-collection-status></p>
-  </details>`;
+  ${inline ? '</section>' : '</details>'}`;
 }
 
 function decisionForm(control) {
@@ -195,7 +204,7 @@ function caseView() {
         <div><dt>A focused request for the release owner</dt><dd>The settings describe what GitHub requires on the day of collection. To answer Alex’s June question, Priya asks for the deployed version and its approval history. She can now name the exact record she needs.</dd></div></dl>
       <button class="case-primary" id="open-brief">${briefOpen ? 'Return to the open record' : 'Read the June release record'}</button></section>
     ${briefOpen ? `<section class="case-section guided-case" aria-labelledby="brief-title"><p class="eyebrow">Eastbank’s evidence request</p><h2 id="brief-title" tabindex="-1">${selectedRequest==='release' ? 'The June release record' : requests[selectedRequest].label}</h2>
-    ${decisionForm(control)}${collectionPanel(selectedRequest)}</section>${sponsorView()}
+    ${decisionForm(control)}${reviewWorkpaper(selectedAction, returnedEvidence, mark)?.accepted ? '' : collectionPanel(selectedRequest)}</section>${sponsorView()}
     <p class="case-links"><a href="#technical">Trace this evidence in the technical guide</a></p>` : ''}
     <details class="case-reading"><summary>Case background and sources</summary><p>Cedarline, Eastbank and their records are fictional. The case draws on how provider assurance teams handle customer reviews and how GitHub records required reviews. SOC 2 examinations and opinions belong to independent CPAs.</p><p><a href="https://handbook.gitlab.com/handbook/security/security-assurance/field-security/customer-security-assessment-process/">Customer assessment workflow</a> · <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets">GitHub review rules</a> · <a href="https://www.aicpa-cima.com/resources/download/get-description-criteria-for-your-organizations-soc-2-r-report">AICPA description criteria</a> · <a href="https://www.aicpa-cima.com/resources/download/illustrative-soc-2-r-report-with-description-and-assertion">AICPA illustrative report</a></p></details>
   </article>`;
@@ -428,13 +437,15 @@ document.addEventListener('click',async event=>{
   const control=event.target.closest('[data-control]');if(control){openDetail(control.dataset.control);return;}
   const filter=event.target.closest('[data-filter-status]');if(filter){filters.status=filter.dataset.filterStatus;render();document.querySelector(`[data-filter-status="${filters.status}"]`)?.focus();return;}
   const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;
-  if(action==='copy-evidence-request') {
-    const panel=event.target.closest('[data-collection-panel]');
-    const field=panel?.querySelector('[data-collection-note]');
-    const message=panel?.querySelector('[data-collection-status]');
+  if(action==='copy-evidence-request' || action==='copy-case-finding') {
+    const finding=action==='copy-case-finding';
+    const label=finding ? 'Finding' : 'Request';
+    const panel=event.target.closest(finding ? '.case-handoff' : '[data-collection-panel]');
+    const field=panel?.querySelector(finding ? '[data-copy-text]' : '[data-collection-note]');
+    const message=panel?.querySelector(finding ? '[data-copy-status]' : '[data-collection-status]');
     if (!field || !message) return;
-    try {await navigator.clipboard.writeText(field.value); message.textContent='Request copied.';}
-    catch {field.focus(); field.select(); message.textContent='Request selected. Copy it using your device controls.';}
+    try {await navigator.clipboard.writeText(field.value); message.textContent=`${label} copied.`;}
+    catch {field.focus(); field.select(); message.textContent=`${label} selected. Copy it using your device controls.`;}
     return;
   }
   if(action==='queue')navigate('attention');
