@@ -333,3 +333,52 @@ export function packetTrace(scope,key) {
   if (!linked) return `<p>${events[0].event} The ticket cannot be joined to an approval trail.</p>`;
   return `<ol class="trace-events">${events.map(row => `<li><time>${row.time}</time> ${row.event}</li>`).join('')}</ol><p>${linked.before.size} distinct reviewer${linked.before.size===1?'':'s'} before the ${linked.merge.time} UTC merge.</p>`;
 }
+
+// The outgoing request is intentionally independent of the report, reviewer
+// notes, and fixture findings. Fill identifiers in an approved private channel.
+const collectionRequirements = Object.freeze({
+  settings: ['Repository settings at a named time',
+    'Identify the repository, branch and time the question covers.',
+    'Provide the repository settings and collection time, with the source of the observation.',
+    'A dated settings observation does not prove that a particular change followed those settings.'],
+  release: ['Approval evidence for one release',
+    'Identify the named release and provide the deployment record with the deployed commit.',
+    'Link that commit to its merged pull request and provide the merge time and approval records dated before merge.',
+    'If anything cannot be linked or an approval is unavailable, say what is missing. Today’s settings do not prove who approved the release.'],
+  quarter: ['Evidence for a review period',
+    'Agree the dates and reconcile the deployment list with the change register before choosing a sample.',
+    'Record the sample selection method and provide linked deployment, merge and approval records for the selected changes.',
+    'Identify exclusions and missing records. A sample does not prove the result for changes outside the sample.'],
+});
+
+export function collectionRequest(scope) {
+  if (!Object.hasOwn(collectionRequirements, scope)) return null;
+  const [title, ...items] = collectionRequirements[scope];
+  return [`Evidence request: ${title}`, '', ...items, '',
+    'Please share the records and any necessary identifiers through your approved private channel. This request does not change the assessment or provide an audit opinion.',
+  ].join('\n');
+}
+
+/** Only accepted synthetic workpapers get a finding. Never used for a real report. */
+export function reviewedEvidenceHandoff(scope, action, returned, mark) {
+  const result = evidenceDecision(scope, action, returned);
+  if (!result?.simulated || !reviewWorkpaper(action, returned, mark)?.accepted) return null;
+  const packet = action === 'release' ? releasePackets[returned] : quarterPackets[returned];
+  const period = 'April–June 2026';
+  const source = action === 'release' ? `${packet.label} · REL-204 release records` : `${packet.label} · ${period} deployment log and change register`;
+  const question = {settings:'Settings at collection', release:'Approval evidence for REL-204', quarter:`Changes during ${period}`}[scope];
+  const mismatch = scope !== action;
+  const reply = action === 'release' && scope === 'quarter'
+    ? 'Population and sample still need review. The evidence does not answer the quarter question.'
+    : result.claim;
+  const limit = action === 'release'
+    ? 'One release does not establish what happened throughout the quarter.'
+    : 'The period conclusion is limited to the tested sample and documented records, not every release.';
+  return [
+    'SYNTHETIC · CC8.1 change management · Reviewed case finding',
+    `Customer question: ${question}`, `Source: ${source}`, `Reply: ${reply}`,
+    ...(mismatch ? [`Separate ${action === 'release' ? 'release' : 'period'} finding: ${result.packetFinding}`] : []),
+    `Next owner: ${result.owner}. ${result.next}`,
+    `Limit: ${limit} Not a SOC 2 report, certification or audit opinion.`,
+  ].join('\n');
+}

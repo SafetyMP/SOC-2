@@ -79,6 +79,8 @@ prove that every change received review or every deployment was reproducible.
 Unreadable or unsupported settings become **MISSING**. See the
 [permissions, exit codes, and privacy guide](docs/local-github-assessment.md).
 
+**Ask for operating evidence separately.** Open **Draft an evidence request** in the local assessment overview. Choose a settings question, one release, or a period review. The copyable template leaves repository names, commits, reviewer identities, findings and notes out. Add the details only in your approved private channel. It never marks a control passing or claims that a change was approved.
+
 ## Review, export, and resume
 
 Open a finding to inspect its measurement scope, source, and recommended next
