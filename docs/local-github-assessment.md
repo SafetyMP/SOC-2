@@ -1,5 +1,8 @@
 # Assess a real GitHub repository locally
 
+For a customer question about settings, one release, or a period, use **Draft an evidence request** in the local overview. This copies a template without repository identifiers, findings, or notes. It does not collect approval records, contact anyone, or change a measured verdict. Add only the necessary details in the authorized private channel.
+
+
 The repository workflow collects read-only GitHub settings for **one explicitly
 named repository** and evaluates three checks. It does not use the bundled sample,
 procedural fixtures, or example waivers. Every other catalog control stays outside

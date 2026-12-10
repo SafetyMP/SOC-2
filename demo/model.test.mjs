@@ -425,3 +425,25 @@ test('customer replies keep an off-scope finding separate and route the original
     }
   }
 });
+
+test('collection drafts separate a settings observation from one release or a period', async () => {
+  const { collectionRequest } = await import('./model.mjs');
+  const settings = collectionRequest('settings');
+  const release = collectionRequest('release');
+  const quarter = collectionRequest('quarter');
+  assert.match(settings, /repository settings and collection time/);
+  assert.doesNotMatch(settings, /deployed commit/);
+  assert.match(release, /deployed commit/);
+  assert.match(release, /approval records dated before merge/);
+  assert.match(quarter, /reconcile the deployment list/);
+  assert.match(quarter, /sample/);
+  assert.ok([settings, release, quarter].every(x => /does not change the assessment|does not prove/.test(x)));
+  assert.equal(collectionRequest('invalid'), null);
+});
+
+test('collection drafts never echo private report data or synthetic packet conclusions', async () => {
+  const { collectionRequest } = await import('./model.mjs');
+  const draft = collectionRequest('release', {target: { repository:'PRIVATE/repo' }, notes:'PRIVATE review note', approvedBy:'PRIVATE identity', fixture:'REL-204'});
+  assert.doesNotMatch(draft, /PRIVATE|REL-204|approved by/);
+  assert.match(draft, /approved private channel/);
+});

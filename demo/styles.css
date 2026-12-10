@@ -372,3 +372,8 @@ nav .count {background: #50454b; color: #fff;}
   .policy-flow {grid-template-columns: 1fr;}
   .trace-stages button {flex: 1; padding-inline: .35rem;}
 }
+
+.collection-panel { margin-block: 1rem; padding: 1rem; border: 1px solid var(--line, #d8dce1); border-radius: .5rem; }
+.collection-panel summary { cursor: pointer; font-weight: 700; }
+.collection-panel textarea { box-sizing: border-box; width: 100%; min-width: 0; }
+.collection-panel button { margin-top: .5rem; }

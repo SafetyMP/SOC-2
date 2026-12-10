@@ -1,4 +1,4 @@
-import {reviewWorkpaper,packetTrace,quarterDeployments,quarterPackets,releasePackets,evidenceActions,evidenceReturns,evidenceDecision,pilotHours,ATTENTION,LABELS,STATUSES,domainLabel,escapeHTML as h,summarize,validateReport,filterControls,filtersForPage,parseWorkspaceImport,validateReviewNotes,REVIEW_PROGRESS,reviewProgress,prioritySort,sourceURL,nextAction,isLocalWorkspace} from './model.mjs';
+import {collectionRequest,reviewWorkpaper,packetTrace,quarterDeployments,quarterPackets,releasePackets,evidenceActions,evidenceReturns,evidenceDecision,pilotHours,ATTENTION,LABELS,STATUSES,domainLabel,escapeHTML as h,summarize,validateReport,filterControls,filtersForPage,parseWorkspaceImport,validateReviewNotes,REVIEW_PROGRESS,reviewProgress,prioritySort,sourceURL,nextAction,isLocalWorkspace} from './model.mjs';
 
 const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',flag:'M5 21V3m0 1h13l-3 5 3 5H5',shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6',file:'M14 3H5v18h14V8z M14 3v5h5 M8 12h8 M8 16h6',layers:'M12 3l9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',arrow:'M5 12h14 M13 6l6 6-6 6',down:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',book:'M12 5v16 M12 5C8 2 4 3 2 4v15c4-2 7-1 10 2 3-3 6-4 10-2V4c-3-1-6-2-10 1',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M6 18L18 6',clock:'M12 8v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',key:'M14 4a5 5 0 1 1-3 9L4 20H1v-3l8-8a5 5 0 0 1 5-5z',info:'M12 11v6 M12 7h.01 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',refresh:'M20 7v5h-5 M4 17v-5h5 M5 7a8 8 0 0 1 13-2l2 2 M4 17l2 2a8 8 0 0 0 13-2',code:'M8 5l-6 7 6 7 M16 5l6 7-6 7',external:'M14 3h7v7 M21 3L10 14 M10 3H3v18h18v-7'};
 const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]||paths.shield}"/></svg>`;
@@ -125,6 +125,19 @@ function returnOptions() {
     `<button type="button" data-packet="${key}" aria-pressed="${returnedEvidence===key}">${label}</button>`).join('')}</div>`;
 }
 
+function collectionPanel(scope = 'release', chooseScope = false) {
+  return `<details class="collection-panel" data-collection-panel>
+    <summary>Draft an evidence request</summary>
+    <p>Copy what to ask for, not the report. Repository identifiers, raw findings and notes are not inserted.</p>
+    ${chooseScope ? `<label class="case-select">Question scope<select data-collection-scope>
+      <option value="release">One release</option><option value="settings">Settings at a named time</option><option value="quarter">A review period</option>
+    </select></label>` : ''}
+    <label class="field">Evidence request draft<textarea rows="8" readonly data-collection-note>${h(collectionRequest(scope))}</textarea></label>
+    <button class="button secondary" type="button" data-action="copy-evidence-request">Copy evidence request</button>
+    <p class="review-note" role="status" data-collection-status></p>
+  </details>`;
+}
+
 function decisionForm(control) {
   const current = sourceLabels[selectedAction];
   const sameScope = selectedAction === selectedRequest || (selectedAction === 'snapshot' && selectedRequest === 'settings');
@@ -182,7 +195,7 @@ function caseView() {
         <div><dt>A focused request for the release owner</dt><dd>The settings describe what GitHub requires on the day of collection. To answer Alex’s June question, Priya asks for the deployed version and its approval history. She can now name the exact record she needs.</dd></div></dl>
       <button class="case-primary" id="open-brief">${briefOpen ? 'Return to the open record' : 'Read the June release record'}</button></section>
     ${briefOpen ? `<section class="case-section guided-case" aria-labelledby="brief-title"><p class="eyebrow">Eastbank’s evidence request</p><h2 id="brief-title" tabindex="-1">${selectedRequest==='release' ? 'The June release record' : requests[selectedRequest].label}</h2>
-    ${decisionForm(control)}</section>${sponsorView()}
+    ${decisionForm(control)}${collectionPanel(selectedRequest)}</section>${sponsorView()}
     <p class="case-links"><a href="#technical">Trace this evidence in the technical guide</a></p>` : ''}
     <details class="case-reading"><summary>Case background and sources</summary><p>Cedarline, Eastbank and their records are fictional. The case draws on how provider assurance teams handle customer reviews and how GitHub records required reviews. SOC 2 examinations and opinions belong to independent CPAs.</p><p><a href="https://handbook.gitlab.com/handbook/security/security-assurance/field-security/customer-security-assessment-process/">Customer assessment workflow</a> · <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets">GitHub review rules</a> · <a href="https://www.aicpa-cima.com/resources/download/get-description-criteria-for-your-organizations-soc-2-r-report">AICPA description criteria</a> · <a href="https://www.aicpa-cima.com/resources/download/illustrative-soc-2-r-report-with-description-and-assertion">AICPA illustrative report</a></p></details>
   </article>`;
@@ -377,7 +390,7 @@ function render() {
   }
   nav();
   const view = page === 'overview' ? overview() : ['attention','controls'].includes(page) ? listView() : page === 'evidence' ? evidenceView() : guideView();
-  main.innerHTML = repositoryBanner() + view;
+  main.innerHTML = repositoryBanner() + (real() && page === 'overview' ? collectionPanel('release', true) : '') + view;
   if (['attention','controls'].includes(page)) renderResults();
 }
 function navigate(target) {if(location.hash===`#${target}`){page=target;render();}else location.hash=target;}
@@ -415,6 +428,15 @@ document.addEventListener('click',async event=>{
   const control=event.target.closest('[data-control]');if(control){openDetail(control.dataset.control);return;}
   const filter=event.target.closest('[data-filter-status]');if(filter){filters.status=filter.dataset.filterStatus;render();document.querySelector(`[data-filter-status="${filters.status}"]`)?.focus();return;}
   const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;
+  if(action==='copy-evidence-request') {
+    const panel=event.target.closest('[data-collection-panel]');
+    const field=panel?.querySelector('[data-collection-note]');
+    const message=panel?.querySelector('[data-collection-status]');
+    if (!field || !message) return;
+    try {await navigator.clipboard.writeText(field.value); message.textContent='Request copied.';}
+    catch {field.focus(); field.select(); message.textContent='Request selected. Copy it using your device controls.';}
+    return;
+  }
   if(action==='queue')navigate('attention');
   if(action==='evidence')navigate('evidence');
   if(action==='unwired'){filters={query:'',status:'UNWIRED',domain:'all',progress:'all'};navigate('controls');}
@@ -525,3 +547,12 @@ document.querySelector('#import-file').addEventListener('change',async e=>{
 window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(next==='main'){main.focus({preventScroll:true});return;}page=visibleNavItems().some(n=>n[0]===next)?next:(canShowCase()?'case':'overview');render();main.focus({preventScroll:true});window.scrollTo(0,0);});
 for(const dialog of [detail,help])dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(dialog===detail)requestCloseDetail();else dialog.close();}}});
 try {const response=await fetch('./data/sample-report.json');if(!response.ok)throw new Error('Sample report could not be loaded.');sample=validateReport(await response.json());const target=location.hash.slice(1);page=visibleNavItems().some(n=>n[0]===target)?target:(canShowCase()?'case':'overview');if(new URLSearchParams(location.search).get('local')==='1'){if(!localWorkspace)throw new Error('Real reports open only in the local workspace.');const localResponse=await fetch('./local-report.json');if(!localResponse.ok)throw new Error('Local report could not be loaded. Restart the local server with --report.');const localData=parseWorkspaceImport(await localResponse.json(),{allowReal:true});await setReport(localData.report,localData.notes);}else await setReport(sample);}catch(error){main.innerHTML=`<div class="empty"><h1>Unable to open the workspace</h1><p>${h(error.message)}</p><p>Serve the demo through HTTP, or use the hosted GitHub Pages demo.</p><a class="button secondary" href="${repo}">Open repository</a></div>`;}
+
+
+document.addEventListener('change', event => {
+  if (!event.target.matches('[data-collection-scope]')) return;
+  const draft=collectionRequest(event.target.value);
+  const panel=event.target.closest('[data-collection-panel]');
+  panel.querySelector('[data-collection-note]').value=draft ?? '';
+  panel.querySelector('[data-collection-status]').textContent='';
+});

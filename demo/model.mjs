@@ -333,3 +333,28 @@ export function packetTrace(scope,key) {
   if (!linked) return `<p>${events[0].event} The ticket cannot be joined to an approval trail.</p>`;
   return `<ol class="trace-events">${events.map(row => `<li><time>${row.time}</time> ${row.event}</li>`).join('')}</ol><p>${linked.before.size} distinct reviewer${linked.before.size===1?'':'s'} before the ${linked.merge.time} UTC merge.</p>`;
 }
+
+// The outgoing request is intentionally independent of the report, reviewer
+// notes, and fixture findings. Fill identifiers in an approved private channel.
+const collectionRequirements = Object.freeze({
+  settings: ['Repository settings at a named time',
+    'Identify the repository, branch and time the question covers.',
+    'Provide the repository settings and collection time, with the source of the observation.',
+    'A dated settings observation does not prove that a particular change followed those settings.'],
+  release: ['Approval evidence for one release',
+    'Identify the named release and provide the deployment record with the deployed commit.',
+    'Link that commit to its merged pull request and provide the merge time and approval records dated before merge.',
+    'If anything cannot be linked or an approval is unavailable, say what is missing. Today’s settings do not prove who approved the release.'],
+  quarter: ['Evidence for a review period',
+    'Agree the dates and reconcile the deployment list with the change register before choosing a sample.',
+    'Record the sample selection method and provide linked deployment, merge and approval records for the selected changes.',
+    'Identify exclusions and missing records. A sample does not prove the result for changes outside the sample.'],
+});
+
+export function collectionRequest(scope) {
+  if (!Object.hasOwn(collectionRequirements, scope)) return null;
+  const [title, ...items] = collectionRequirements[scope];
+  return [`Evidence request: ${title}`, '', ...items, '',
+    'Please share the records and any necessary identifiers through your approved private channel. This request does not change the assessment or provide an audit opinion.',
+  ].join('\n');
+}
