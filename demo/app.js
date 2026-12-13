@@ -189,9 +189,10 @@ function sponsorView() {
 function caseView() {
   const control = report.controls.find(item => item.id === 'CTRL-CHG-002');
   return `<article class="change-case">
-    <header class="case-head"><div class="case-intro"><p class="eyebrow">Cedarline Dispatch · Fictional customer assurance case</p>
+    <header class="case-head"><div class="case-intro" data-case-opening="soc"><p class="eyebrow">Cedarline Dispatch · Fictional customer assurance case</p>
     <h1>One dispatch system. Three depots?</h1><p>Every morning, Eastbank Food Co-op uses Cedarline’s software to tell its drivers which stores to visit. One depot relies on those routes today. On Friday, Eastbank decides whether to move two more depots onto the same system.</p>
-    <p>A faulty update could send drivers to the wrong stores. Before more deliveries depend on Cedarline, Alex, Eastbank’s risk reviewer, asks Cedarline’s compliance lead, Priya, for one example. Who checked the June update before it reached the drivers?</p></div>
+    <p>A faulty update could send drivers to the wrong stores. Alex, Eastbank’s risk reviewer, asks Priya, Cedarline’s compliance lead, who checked the June update before it reached the drivers.</p>
+    <button class="case-primary" id="open-brief">${briefOpen ? 'Return to the open record' : 'Read the June release record'}</button></div>
     <figure class="depot-map"><figcaption>Who would depend on the next update?</figcaption><div class="dispatch-hub">Cedarline’s dispatch software</div>
       <ul>${['Using it today','Proposed','Proposed'].map((label,i)=>`<li class="${i?'planned':'live'}"><i aria-hidden="true"><span></span></i><strong>Depot ${i+1}</strong><small>${label}</small></li>`).join('')}</ul></figure></header>
 
@@ -203,7 +204,7 @@ function caseView() {
       <dl class="evidence-bridge">
         <div><dt>A settings check the team can reuse</dt><dd>Priya runs the local collector on one repository. It reads the settings, applies the same policy each time and saves a dated result with its source. Another reviewer can reopen it. If access is missing, the owner can restore access and rerun the check.</dd></div>
         <div><dt>A focused request for the release owner</dt><dd>The settings describe what GitHub requires on the day of collection. To answer Alex’s June question, Priya asks for the deployed version and its approval history. She can now name the exact record she needs.</dd></div></dl>
-      <button class="case-primary" id="open-brief">${briefOpen ? 'Return to the open record' : 'Read the June release record'}</button></section>
+    </section>
     ${briefOpen ? `<section class="case-section guided-case" aria-labelledby="brief-title"><p class="eyebrow">Eastbank’s evidence request</p><h2 id="brief-title" tabindex="-1">${selectedRequest==='release' ? 'The June release record' : requests[selectedRequest].label}</h2>
     ${decisionForm(control)}${reviewWorkpaper(selectedAction, returnedEvidence, mark)?.accepted ? '' : collectionPanel(selectedRequest)}</section>${sponsorView()}
     <p class="case-links"><a href="#technical">Trace this evidence in the technical guide</a></p>` : ''}
@@ -315,7 +316,7 @@ function caseGuide() {
   const tabs = traceStages.map((name,i) => `<button type="button" data-stage="${i}" aria-controls="trace-record" aria-pressed="${i===stage}">${name}</button>`).join('');
   const panel = stage===0 ? settingsLab(control) : stage===1 ? recordLab(source, key, control) : reviewHandoff();
   return `<article class="change-case trace-guide"><p class="eyebrow">Technical guide · Cedarline Dispatch</p><h1>Trace ${target}</h1>
-    <p>${questions[selectedRequest]} Follow the evidence from repository settings to Priya’s reply.</p>
+    <p data-case-opening="soc">Eastbank is considering Cedarline’s routing software for two more depots. Help Priya, the compliance lead, answer the customer’s question. ${questions[selectedRequest]} Follow the evidence from repository settings to her reply.</p>
     <p class="trace-context"><b>${briefOpen ? 'From your case' : 'June example'}</b> · ${sourceLabels[source]} · ${file}</p>
     <div class="trace-stages" role="group" aria-label="Evidence workflow">${tabs}</div>
     <section class="trace-panel" id="trace-record">${panel}</section>

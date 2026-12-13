@@ -1,6 +1,8 @@
 # SOC-2 release evidence and local readiness
 
-Can a customer rely on the approvals for the exact file they received? Trace two independent reviews through the build and deployment, change one byte, then compare the customer reply with the private follow-up.
+**Can Priya confirm who approved the update running at Eastbank?** On Friday, Eastbank Food Co-op decides whether to put two more depots on Cedarline’s routing software. A bad update could send drivers to the wrong stores. Priya, Cedarline’s compliance lead, needs to show that two independent reviewers approved the version Eastbank received.
+
+In this fictional case, Alice approved version B. Start with Bob’s approval, then trace the code through the build to the deployed file. Decide what Priya can tell the customer and what she still needs from engineering.
 
 **[Try the release review](https://safetymp.github.io/SOC-2/#release)** · [Review a sanitized packet offline](docs/release-evidence.md) · [June timeline](https://safetymp.github.io/SOC-2/#case)
 
