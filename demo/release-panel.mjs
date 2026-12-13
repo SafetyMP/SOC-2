@@ -81,10 +81,11 @@ function saveText(kind, text) {
 
 export function mountReleasePanel(main) {
   main.innerHTML = `<article class="release-desk">
-    <header>
+    <header data-case-opening="soc">
       <p class="desk-tag">Cedarline Dispatch <span>·</span> REL-204 <span>·</span> Synthetic example</p>
       <h1>Did Eastbank get the approved update?</h1>
-      <p>Eastbank wants proof that two independent reviewers approved the code its drivers received. Alice approved candidate B. Change the other records to see what Priya, the compliance lead, can confirm.</p>
+      <p>On Friday, Eastbank Food Co-op decides whether to use Cedarline’s routing software at two more depots. A bad update could send drivers to the wrong stores.</p>
+      <p>Help Priya, Cedarline’s compliance lead, check whether two independent reviewers approved the version Eastbank received. Alice approved version B. <strong>Start with Bob’s approval</strong> and watch the customer reply change.</p>
     </header>
     <button type="button" class="reply-jump" aria-controls="release-verdict"><span></span>View reply ↓</button>
     <div class="desk-columns">

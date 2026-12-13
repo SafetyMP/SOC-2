@@ -158,7 +158,7 @@ nav .count {background: #50454b; color: #fff;}
 .change-case .eyebrow {font-size: .8rem; letter-spacing: .11em; font-weight: 650; margin: 0 0 .9rem;}
 .case-head {display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(15rem, 1fr); align-items: center; gap: 2rem; padding: clamp(1.35rem, 3.4vw, 3.5rem); background: #fff; color: #231d20; border: 1px solid #d1c9cb; border-top: .4rem solid #741b37; border-radius: .15rem;}
 .case-head h1 {font-size: clamp(2.4rem, 4.3vw, 4.5rem); font-family: Georgia, serif; font-weight: 550; text-wrap: balance; max-width: 15ch;}
-.case-intro > p:last-child {max-width: 52ch; margin: 1.25rem 0 0; color: #443d40;}
+.case-intro > p:last-of-type {max-width: 52ch; margin: 1.25rem 0; color: #443d40;}
 .case-intro .eyebrow {color: #741b37;}
 .case-record {background: #5d172d; color: #fff; padding: clamp(1rem, 2vw, 1.8rem); border-radius: .15rem;}
 .case-record h2 {margin-bottom: 1rem; font-size: 1.4rem;}
@@ -403,7 +403,8 @@ nav .count {background: #50454b; color: #fff;}
   text-wrap:balance;
   margin:.48rem 0 .75rem;
 }
-.release-desk header > p:last-child {max-width:83ch;color:#534449;font-size:1.065rem;}
+.release-desk header > p:not(.desk-tag) {max-width:83ch;color:#534449;font-size:1.065rem;}
+.release-desk header > p + p {margin-top:.55rem;}
 .desk-columns {display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(1.5rem,4vw,3.4rem);margin:1.75rem 0;}
 .desk-columns > * {min-width:0;}
 .desk-evidence {border-top:3px solid var(--wine);}
@@ -464,7 +465,7 @@ nav .count {background: #50454b; color: #fff;}
   .case-mast > a {flex-shrink:0;}
   .reply-jump {width:100%;margin-top:1rem;display:flex;justify-content:space-between;gap:.75rem;min-height:2.75rem;align-items:center;border:0;background:#552139;color:white;padding:.6rem .8rem;font-size:.94rem;font-weight:600;}
   .desk-columns {grid-template-columns:minmax(0,1fr);gap:1rem;margin:1.1rem 0;}
-  .release-desk header > p:last-child {font-size:1rem;}
+  .release-desk header > p:not(.desk-tag) {font-size:1rem;}
   .link-step,.file-review {padding-left:0;}
   .link-step {padding-block:.7rem;}
   .link-heading label span {position:static;font-size:1.05rem;margin-right:.5rem;}
