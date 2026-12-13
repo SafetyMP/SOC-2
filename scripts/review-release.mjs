@@ -4,12 +4,15 @@ import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readSy
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { assessRelease, releaseExample } from "../demo/release.mjs";
+import { assessRelease, compareRelease, releaseExample } from "../demo/release.mjs";
 
-const help = `Usage: node scripts/review-release.mjs --example
+const help = `Usage: node scripts/review-release.mjs --example | --example-supported
        node scripts/review-release.mjs INPUT.json NEW_DIRECTORY
+       node scripts/review-release.mjs --compare PREVIOUS.json CURRENT.json NEW_DIRECTORY
 
 Review one sanitized release-v1 JSON file under the two-reviewer policy.
+Comparison requires an earlier supported packet and the same release scope.
+Check the order of the packets and whether a confirmation was sent.
 Use absolute paths outside Git checkouts. The output parent must exist.
 Keep both drafts private pending human review. No network calls.
 Exit 0 supported, 2 incomplete or conflicting, 1 invalid file or paths.`;
@@ -61,30 +64,37 @@ function run(args) {
     console.log(help);
     return 0;
   }
-  if (args.length === 1 && args[0] === "--example") {
-    console.log(JSON.stringify(releaseExample(), null, 2));
+  if (args.length === 1 && ["--example", "--example-supported"].includes(args[0])) {
+    const review = args[0] === "--example-supported" ? "matched" : "stale";
+    console.log(JSON.stringify(releaseExample({ review }), null, 2));
     return 0;
   }
-  if (args.length !== 2) {
+  const compare = args[0] === "--compare";
+  if (args.length !== (compare ? 4 : 2)) {
     console.error(help);
     return 1;
   }
-  const [input, output] = args;
+  const [input, output] = args.slice(-2);
+  if (compare) checkLocation(args[1]);
   checkLocation(input);
   checkLocation(output);
   const { packet, fingerprint } = readPacket(input);
-  const result = assessRelease(packet);
+  const previous = compare ? readPacket(args[1]) : null;
+  const result = previous ? compareRelease(previous.packet, packet) : assessRelease(packet);
+  const hashes = previous
+    ? "Earlier packet SHA-256 " + previous.fingerprint + "\nCurrent packet SHA-256 " + fingerprint
+    : "Packet SHA-256 " + fingerprint;
   mkdirSync(output, { mode: 0o700 });
   const mode = { flag: "wx", mode: 0o600 };
-  writeFileSync(join(output, "internal.txt"), result.internal + "\nPacket SHA-256 " + fingerprint + "\n", mode);
+  writeFileSync(join(output, "internal.txt"), result.internal + "\n" + hashes + "\n", mode);
   writeFileSync(join(output, "customer-draft.txt"), result.customer + "\n", mode);
-  console.log(result.supported ? "Supported by the supplied packet." : "Unconfirmed. Review internal.txt.");
+  console.log(result.action ?? (result.supported ? "Supported by the supplied packet." : "Unconfirmed. Review internal.txt."));
   return result.supported ? 0 : 2;
 }
 
 try {
   process.exitCode = run(process.argv.slice(2));
 } catch {
-  console.error("Review failed. Check release-v1 fields, input size, permissions and fresh private paths. See --help.");
+  console.error("Review failed. Check release-v1 fields, earlier support and scope, input size, permissions and fresh private paths. See --help.");
   process.exitCode = 1;
 }

@@ -21,7 +21,7 @@ A passing check describes the settings observed at collection time. To establish
 
 | Workflow | What it checks | Where the data goes |
 | --- | --- | --- |
-| [Release review](docs/release-evidence.md) | One candidate, its approvals, build and deployed artifact | Fictional public cases or a separate private Node.js 22 command for sanitized records |
+| [Release review](docs/release-evidence.md) | One candidate, its approvals, build, deployed artifact and any earlier confirmation | Fictional public cases or a separate private Node.js 22 command for sanitized records |
 | [Synthetic demo](https://safetymp.github.io/SOC-2/) | 11 technical and 9 procedural checks against examples | Public sample in your browser. Real reports are rejected. |
 | [Local assessment](docs/local-github-assessment.md) | 3 GitHub checks on one named repository | Read-only GitHub requests, then private files outside Git checkouts. |
 
@@ -30,6 +30,8 @@ The [catalog](catalog/README.md) contains 37 controls. Missing evidence and cont
 ## Try the release evidence case
 
 Start with [matching approvals](https://safetymp.github.io/SOC-2/?release-review=matched#release). Under **Deployed file**, choose **One byte changed**. The filename and repository settings stay fixed, but the customer reply changes. Download the two synthetic drafts and compare their scope.
+
+[Recheck Priya’s earlier draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release) when engineering revises both the build record and the deployment record. Clear **Compare with Priya’s earlier draft** to see why the new packet passes by itself. Turn it back on. Two different files now have the same release label. Priya needs to check what Eastbank received and whether a reply went out. [Compare two sanitized packets privately](docs/release-evidence.md#recheck-an-earlier-draft).
 
 In the [earlier Eastbank timeline](https://safetymp.github.io/SOC-2/#case), help Priya answer who checked a June software update. Mark what the release timeline supports, then switch to the quarterly register. [Trace the selected evidence](https://safetymp.github.io/SOC-2/#technical) to see why a policy result and a reviewer's conclusion can differ.
 

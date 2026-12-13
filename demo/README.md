@@ -2,6 +2,8 @@
 
 The [release review](https://safetymp.github.io/SOC-2/#release) opens first. Switch the second approval to candidate B, change one byte of the deployed file, then compare the customer draft with the internal follow-up. The [release guide](../docs/release-evidence.md) explains the synthetic alternatives and separate private CLI.
 
+[Compare the revised records with Priya’s earlier draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release). Both packets pass in isolation. The deployed bytes differ between them. Check the conditional customer wording, then restore the original file to clear the follow-up.
+
 ## [June timeline and quarter review](https://safetymp.github.io/SOC-2/#case)
 
 Cedarline Dispatch is preparing for Eastbank Food Co-op’s Friday rollout review. Start with the depot rollout and the purpose of SOC 2. See which settings the local collector can check for Priya, then open the June timeline and decide what the record supports. Switch records to compare the outcomes. The optional evidence-source controls also cover settings at collection and a quarter of changes. A simulated second reviewer returns a finding for revision or releases a scoped reply, a citable finding, and a separate private evidence request. The finding can cite fictional record IDs; the request omits report IDs, findings and notes. Revisit a missing file with a simulated owner follow-up.

@@ -113,6 +113,43 @@ export function assessRelease(packet) {
   return { supported, checks, customer, internal };
 }
 
+// Re-evaluate both packets independently. Earlier facts cannot fill a current gap.
+export function compareRelease(previous, current) {
+  const prior = assessRelease(previous);
+  const result = assessRelease(current);
+  if (!prior.supported) throw Error("The earlier packet must support the confirmation.");
+  if (!matches(current, previous, ["repository", "pr", "release", "environment", "candidate", "author"]))
+    throw Error("Cannot compare different release scopes.");
+
+  // A revised build and deployment can agree with each other yet identify
+  // different bytes from the earlier confirmation of the same release.
+  const continuity = !current.deployment
+    ? missing("Obtain the deployed digest before relying on the earlier reply.")
+    : current.deployment.sha256 !== previous.deployment.sha256
+      ? conflict("Reconcile the two deployed digests for this release with the recipient.")
+      : matched("Both deployment records identify the same bytes.");
+  const checks = [...result.checks, { label: "Artifact continuity", owner: "Release owner", ...continuity }];
+  const supported = result.supported && continuity.status === "matched";
+  const followUp = !supported;
+  const action = followUp
+    ? "Hold the earlier draft. Check the sent record. If a confirmation went out, review the correction with the release owner."
+    : "Both packets support the claim. No correction indicated by this comparison.";
+  const customer = followUp
+    ? "If you received confirmation for this release, please set it aside. We cannot currently verify that two independent approvals cover the deployed artifact."
+    : result.customer;
+  const internal = [
+    "PRIVATE · Same-release comparison",
+    action,
+    ...result.checks.map(c => c.label + " · matched → " + c.status),
+    "Artifact continuity · " + continuity.status + " · Release owner · " + continuity.detail,
+    "Earlier deployed SHA-256 " + previous.deployment.sha256,
+    "Current deployed SHA-256 " + (current.deployment?.sha256 ?? "missing"),
+    "", "Earlier packet", prior.internal,
+    "", "Current packet", result.internal,
+  ].join("\n");
+  return { supported, checks, followUp, action, customer, internal };
+}
+
 export function releaseExample({ review = "stale", build = "direct", deployment = "same" } = {}) {
   if (!oneOf("stale", "matched", "self", "missing")(review) ||
       !oneOf("direct", "squash", "unmapped")(build) ||

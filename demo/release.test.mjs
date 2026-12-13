@@ -2,11 +2,11 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { releaseExample, assessRelease } from "./release.mjs";
+import { releaseExample, assessRelease, compareRelease } from "./release.mjs";
 import { releasePackets, reviewWorkpaper } from "./model.mjs";
 
 const good = () => releaseExample({ review: "matched" });
@@ -134,4 +134,78 @@ test("the local CLI isolates exports and rejects malformed, duplicate and oversi
   assert.equal(statSync(draft).mode & 0o077, 0);
   writeFileSync(input, run("--example").stdout);
   assert.equal(run(input, join(dir, "incomplete")).status, 2);
+});
+
+test("a later matching build and deployment can conflict with the earlier confirmation", () => {
+  const earlier = good();
+  const revised = releaseExample({ review: "matched", deployment: "changed" });
+  revised.build.sha256 = revised.deployment.sha256;
+  assert.equal(assessRelease(revised).supported, true);
+  const result = compareRelease(earlier, revised);
+  assert.equal(result.supported, false);
+  assert.equal(result.followUp, true);
+  assert.deepEqual(result.checks.map(c => c.status), ["matched", "matched", "matched", "conflict"]);
+  assert.match(result.customer, /^If you received confirmation/);
+  assert.match(result.internal, /Artifact continuity · conflict/);
+  for (const packet of [earlier, revised]) {
+    assert(result.internal.includes(packet.deployment.sha256));
+    assert(!result.customer.includes(packet.deployment.sha256));
+  }
+});
+
+test("the comparison preserves missing and conflicting findings and rejects unrelated packets", () => {
+  for (const build of ["direct", "squash"]) {
+    const earlier = releaseExample({ review: "matched", build });
+    assert.equal(compareRelease(earlier, good()).followUp, false);
+    for (const deployment of ["missing", "changed"]) {
+      const current = releaseExample({ review: "matched", deployment });
+      const result = compareRelease(earlier, current);
+      assert.equal(result.followUp, true);
+      assert.equal(result.checks[3].status, deployment === "missing" ? "missing" : "conflict");
+      assert.match(result.action, /If a confirmation went out/);
+      assert.doesNotMatch(result.customer, /R-1|REL-204|cedarline|PR-42|Alice|Bob|Dana|[a-f0-9]{40}/);
+    }
+    const gaps = compareRelease(earlier, releaseExample({ build: "unmapped", deployment: "missing" }));
+    assert.deepEqual(gaps.checks.map(c => c.status), ["conflict", "missing", "missing", "missing"]);
+  }
+  assert.throws(() => compareRelease(releaseExample(), good()), /earlier/);
+  for (const field of ["repository", "release", "environment", "pr", "candidate", "author"]) {
+    const revised = { ...good(), [field]: field === "candidate" ? "a".repeat(40) : "other" };
+    assert.throws(() => compareRelease(good(), revised), /scope/);
+  }
+});
+
+test("offline comparisons check both private inputs before writing any draft", t => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "comparison-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL("../scripts/review-release.mjs", import.meta.url));
+  const run = (...args) => {
+    const r = spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+    assert.doesNotMatch(r.stdout + r.stderr, /PRIVATE-ID/);
+    return r;
+  };
+  const a = join(dir, "a.json"), b = join(dir, "b.json"), output = join(dir, "drafts");
+  const packet = JSON.parse(run("--example-supported").stdout);
+  packet.author = "PRIVATE-ID";
+  const raw = JSON.stringify(packet);
+  writeFileSync(b, raw);
+  const alias = join(dir, "alias");
+  symlinkSync(b, alias);
+  assert.equal(run("--compare", alias, b, output).status, 1);
+  for (const bad of [raw.replace("{", '{"author":"private",'), raw + " ".repeat(65536),
+    JSON.stringify(releaseExample()), JSON.stringify({ ...good(), author: "other" })]) {
+    writeFileSync(a, bad);
+    assert.equal(run("--compare", a, b, output).status, 1);
+    assert(!existsSync(output));
+  }
+  writeFileSync(a, raw);
+  assert.equal(run("--compare", a, b, join(dir, "control")).status, 0);
+  writeFileSync(b, JSON.stringify({ ...packet, deployment: null }));
+  assert.equal(run("--compare", a, b, output).status, 2);
+  const work = readFileSync(join(output, "internal.txt"), "utf8");
+  for (const path of [a, b]) assert(work.includes(createHash("sha256").update(readFileSync(path)).digest("hex")));
+  const reply = readFileSync(join(output, "customer-draft.txt"), "utf8");
+  assert.match(reply, /^If you received confirmation/);
+  assert.doesNotMatch(reply, /PRIVATE-ID|[a-f0-9]{40}/);
+  assert.equal(run("--compare", a, b, output).status, 1);
 });
