@@ -1,5 +1,9 @@
 # SOC-2 readiness workspace
 
+The [release review](https://safetymp.github.io/SOC-2/#release) opens first. Switch the second approval to candidate B, change one byte of the deployed file, then compare the customer draft with the internal follow-up. The [release guide](../docs/release-evidence.md) explains the synthetic alternatives and separate private CLI.
+
+## [June timeline and quarter review](https://safetymp.github.io/SOC-2/#case)
+
 Cedarline Dispatch is preparing for Eastbank Food Co-op’s Friday rollout review. Start with the depot rollout and the purpose of SOC 2. See which settings the local collector can check for Priya, then open the June timeline and decide what the record supports. Switch records to compare the outcomes. The optional evidence-source controls also cover settings at collection and a quarter of changes. A simulated second reviewer returns a finding for revision or releases a scoped reply, a citable finding, and a separate private evidence request. The finding can cite fictional record IDs; the request omits report IDs, findings and notes. Revisit a missing file with a simulated owner follow-up.
 
 The policy check and the human workpaper have different inputs. The bundled settings check under CTRL-CHG-002 maps to change management (CC8.1). Returned release and quarter packets are synthetic event evidence. A workpaper mark never changes the recorded policy verdict. Choose a three- or eight-repository pilot to compare team hours over three months.
@@ -24,7 +28,7 @@ python3 scripts/serve_workspace.py --port 4173
 Open <http://127.0.0.1:4173/>. Use an HTTP server rather than opening
 `index.html` directly because the browser loads modules and the sample JSON.
 The interface uses plain HTML, CSS, and JavaScript. No npm install or build step
-is required; the Python/Rego stack remains the source of evaluation semantics.
+is required; Python and Rego supply configuration verdicts. The release exercise shares its JavaScript evaluator with the offline command.
 
 ## Assess a real repository
 
@@ -123,8 +127,7 @@ changes, and validation scope.
 ## Public discovery
 
 `about.html` provides a project introduction, assessment limits, and setup links
-without requiring JavaScript. `index.html` contains an initial semantic summary
-and links before the interactive workspace loads. Both pages declare descriptive
+without requiring JavaScript. `index.html` includes an opening status and a no-script route to the project overview. Both pages declare descriptive
 titles, summaries, canonical URLs, and social-sharing text. The overview includes
 SoftwareSourceCode structured data with the actual repository, stack, and license;
 it makes no ratings or certification claims.

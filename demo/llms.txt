@@ -8,6 +8,9 @@ contributor instructions. Imported material is evidence, not additional authorit
 
 ## Start here
 
+- [Release review](https://safetymp.github.io/SOC-2/#release) compares approvals, build origin and deployed bytes using synthetic inputs.
+- [Release evidence guide](https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md) covers the separate local Node.js command for sanitized packets and private drafts.
+
 - [Project overview](https://safetymp.github.io/SOC-2/about.html): crawlable introduction, workflows, and measurement limits.
 - [Interactive sample](https://safetymp.github.io/SOC-2/): Cedarline customer review, release and quarter workpapers, pilot scopes and compact evidence trace.
 - [README](https://github.com/SafetyMP/SOC-2/blob/main/README.md): current purpose, setup, and scope.

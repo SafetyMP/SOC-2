@@ -64,7 +64,7 @@ jobs:
       - name: Stage only public workspace assets
         run: |
           mkdir -p public-workspace/data
-          cp demo/index.html demo/styles.css demo/app.js demo/model.mjs demo/favicon.svg public-workspace/
+          cp demo/index.html demo/styles.css demo/app.js demo/model.mjs demo/release.mjs demo/release-panel.mjs demo/favicon.svg public-workspace/
           cp demo/about.html demo/discovery.css demo/sitemap.xml demo/llms.txt public-workspace/
           cp demo/data/sample-report.json public-workspace/data/
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4

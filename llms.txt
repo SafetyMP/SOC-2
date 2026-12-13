@@ -9,6 +9,9 @@ protocol. Read the current source and applicable instructions before acting.
 
 ## Start here
 
+- [Release review](https://safetymp.github.io/SOC-2/#release) compares approvals, build origin and deployed bytes using synthetic inputs.
+- [Release evidence guide](https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md) covers the separate local Node.js command for sanitized packets and private drafts.
+
 - [README](https://github.com/SafetyMP/SOC-2/blob/main/README.md): purpose, workflow comparison, setup, and scope.
 - [Local GitHub assessment](https://github.com/SafetyMP/SOC-2/blob/main/docs/local-github-assessment.md): credentials, permissions, private outputs, and report/review startup.
 - [Current architecture](https://github.com/SafetyMP/SOC-2/blob/main/docs/architecture.md): implementation and data boundaries.
