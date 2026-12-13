@@ -10,7 +10,9 @@ In this fictional case, Alice approved version B. Start with Bob’s approval, t
 
 Inspect one GitHub repository’s branch protection, review requirements and active workflows. A Python collector reads the settings, Open Policy Agent (OPA) evaluates three checks, and a local viewer opens the dated report for review.
 
-**[Try the synthetic demo](https://safetymp.github.io/SOC-2/)** · [Assess a repository](#assess-a-repository) · [Documentation](docs/README.md) · [Project overview](https://safetymp.github.io/SOC-2/about.html)
+As the repository owner, [compare three synthetic settings checks](https://safetymp.github.io/SOC-2/#settings). The team fixes a one-reviewer rule, but the next collection cannot read the workflow list. Decide who needs to act and download the dated handoff. Even when all three checks pass, Eastbank’s release question stays open.
+
+**[Try the settings review](https://safetymp.github.io/SOC-2/#settings)** · [Assess a repository](#assess-a-repository) · [Documentation](docs/README.md) · [Project overview](https://safetymp.github.io/SOC-2/about.html)
 
 [![Workspace checks](https://github.com/SafetyMP/SOC-2/actions/workflows/demo.yml/badge.svg?branch=main)](https://github.com/SafetyMP/SOC-2/actions/workflows/demo.yml)
 [![Policy checks](https://github.com/SafetyMP/SOC-2/actions/workflows/policy-ci.yml/badge.svg?branch=main)](https://github.com/SafetyMP/SOC-2/actions/workflows/policy-ci.yml)
@@ -22,7 +24,8 @@ A passing check describes the settings observed at collection time. To establish
 | Workflow | What it checks | Where the data goes |
 | --- | --- | --- |
 | [Release review](docs/release-evidence.md) | One candidate, its approvals, build, deployed artifact and any earlier confirmation | Fictional public cases or a separate private Node.js 22 command for sanitized records |
-| [Synthetic demo](https://safetymp.github.io/SOC-2/) | 11 technical and 9 procedural checks against examples | Public sample in your browser. Real reports are rejected. |
+| [Settings exercise](https://safetymp.github.io/SOC-2/#settings) | Three fictional reads of the same GitHub repository | Public examples and optional synthetic handoff |
+| [Fixture viewer](demo/README.md#generate-and-inspect-a-fixture-report) | 11 technical and 9 procedural checks against examples | Sample report in the loopback viewer. |
 | [Local assessment](docs/local-github-assessment.md) | 3 GitHub checks on one named repository | Read-only GitHub requests, then private files outside Git checkouts. |
 
 The [catalog](catalog/README.md) contains 37 controls. Missing evidence and controls outside scope never count as passes.

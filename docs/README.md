@@ -6,6 +6,7 @@
 
 | Task | Guide |
 | --- | --- |
+| Decide whether to close a repository settings ticket | [Repository owner exercise](../demo/README.md#repository-owner) |
 | Check a release or compare two sanitized packets for an earlier reply | [Release evidence](release-evidence.md) |
 | Walk through a fictional release or regenerate a sample report | [Workspace guide](../demo/README.md) |
 | Collect three GitHub checks for one real repository and reopen a review | [Local assessment](local-github-assessment.md#collect-and-open) |

@@ -382,3 +382,42 @@ export function reviewedEvidenceHandoff(scope, action, returned, mark) {
     `Limit: ${limit} Not a SOC 2 report, certification or audit opinion.`,
   ].join('\n');
 }
+
+// Three independent, fictional reads of the same repository. The Python contract
+// test replays these observations through the private assessor with a mock sensor.
+// These are fixed teaching examples, never inputs to a real assessment.
+export const settingsReads = [
+  {time:'09:00', reviewers:1, workflow:true, results:['PASS','FAIL','PASS']},
+  {time:'11:00', reviewers:2, workflow:null, results:['PASS','PASS','MISSING']},
+  {time:'14:00', reviewers:2, workflow:true, results:['PASS','PASS','PASS']}
+];
+
+export function settingsHandoff(read, choice) {
+  if (!settingsReads.includes(read)) throw new Error('Choose a synthetic settings snapshot.');
+  const [branch, review, workflow] = read.results;
+  const action = review === 'FAIL' ? 'fix' : workflow === 'MISSING' ? 'read' : 'close';
+  if (branch !== 'PASS' || (action === 'close' && (review !== 'PASS' || workflow !== 'PASS'))) {
+    throw new Error('Unrecognized synthetic settings result.');
+  }
+  const [title, task] = {
+    fix: ['Raise the review requirement',
+      'The rule requires one approval. Cedarline requires at least two. The repository owner should update the rule and collect a new snapshot.'],
+    read: ['Get a fresh workflow reading',
+      'The approval rule now meets the threshold. The collector could not read workflows. Ask the GitHub administrator to check access and rerun collection. The earlier reading cannot fill this gap.'],
+    close: ['Close the settings ticket',
+      'All three checks passed at this collection. Send Priya the dated settings note. She still needs the release owner’s evidence before answering Eastbank.']
+  }[action];
+  const limit = 'These settings cannot establish who approved REL-204, whether checks ran or which file Eastbank received.';
+  const feedback = choice === 'release' ? 'A separate release review is required.'
+    : choice === action ? 'Your next step fits the evidence.' : 'Reconsider the next step.';
+  const text = [
+    'Synthetic internal handoff · Cedarline Dispatch · routing/main',
+    '9 July 2026 · ' + read.time + ' UTC',
+    'CTRL-CHG-001 · ' + branch + ' · Protected branch, force pushes disabled',
+    'CTRL-CHG-002 · ' + review + ' · Required approvals ' + read.reviewers + ', status checks required',
+    'CTRL-CHG-008 · ' + workflow + ' · ' + (read.workflow ? 'Active workflow observed' : 'Workflow list unreadable'),
+    '', title, task, '', limit, '34 catalog controls outside scope. No audit opinion or certification.'
+  ].join('\n');
+  const filename = 'synthetic-settings-2026-07-09-' + read.time.replace(':','') + '.txt';
+  return {action, title, task, feedback, limit, text, filename};
+}
