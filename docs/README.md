@@ -6,7 +6,7 @@
 
 | Task | Guide |
 | --- | --- |
-| Compare review, build and deployment evidence or import a sanitized packet offline | [Release evidence](release-evidence.md) |
+| Check a release or compare two sanitized packets for an earlier reply | [Release evidence](release-evidence.md) |
 | Walk through a fictional release or regenerate a sample report | [Workspace guide](../demo/README.md) |
 | Collect three GitHub checks for one real repository and reopen a review | [Local assessment](local-github-assessment.md#collect-and-open) |
 | Understand a failure or investigate missing evidence | [Results and scope](local-github-assessment.md#what-the-results-mean) · [Evidence verdicts](evidence-verdicts.md) |

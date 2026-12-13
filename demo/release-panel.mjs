@@ -1,4 +1,4 @@
-import { releaseExample, assessRelease } from './release.mjs';
+import { releaseExample, assessRelease, compareRelease } from './release.mjs';
 import { escapeHTML as h } from './model.mjs';
 
 const steps = [
@@ -52,11 +52,11 @@ function fileRecord(label, digest, changed = false) {
   return `<div><strong>${label}</strong>${content}</div>`;
 }
 
-function fingerprints(packet, changed) {
+function fingerprints(packet, changed, revisedBuild) {
   const built = packet.build.sha256;
   const deployed = packet.deployment?.sha256;
   return `<div class="file-readings">
-    ${fileRecord('Built', built)}
+    ${fileRecord('Built', built, revisedBuild)}
     ${fileRecord('Deployed', deployed, changed)}
   </div>
   <details>
@@ -85,12 +85,18 @@ export function mountReleasePanel(main) {
       <p class="desk-tag">Cedarline Dispatch <span>·</span> REL-204 <span>·</span> Synthetic example</p>
       <h1>Did Eastbank get the approved update?</h1>
       <p>On Friday, Eastbank Food Co-op decides whether to use Cedarline’s routing software at two more depots. A bad update could send drivers to the wrong stores.</p>
-      <p>Help Priya, Cedarline’s compliance lead, check whether two independent reviewers approved the version Eastbank received. Alice approved version B. <strong>Start with Bob’s approval</strong> and watch the customer reply change.</p>
+      <p>Help Priya, Cedarline’s compliance lead, check whether two independent reviewers approved the version Eastbank received. Alice approved version B. <span id="release-start"><strong>Start with Bob’s approval</strong> and watch the customer reply change.</span><span id="release-tip" hidden></span></p>
     </header>
     <button type="button" class="reply-jump" aria-controls="release-verdict"><span></span>View reply ↓</button>
     <div class="desk-columns">
       <section class="desk-evidence" aria-label="Release evidence">
         ${controls()}
+        <div class="prior-check">
+          <label><input type="checkbox" id="release-compare" aria-describedby="prior-evidence">Compare with Priya’s earlier draft</label>
+          <p id="prior-evidence">Alice and Bob approved B. The direct build matched the deployed file. Can Priya still stand behind that answer?</p>
+          <label id="revised-option" hidden><input type="checkbox" id="release-rebuilt">The new build record also says route=3</label>
+          <p id="continuity" hidden></p>
+        </div>
         <section class="file-review" aria-label="Artifact comparison">
           <h2>Inside <code>dispatch.txt</code></h2>
           <div id="file-comparison"></div>
@@ -103,7 +109,8 @@ export function mountReleasePanel(main) {
           <p id="release-next"></p>
         </div>
         <section class="desk-output">
-          <h3>Customer reply</h3>
+          <h3 id="release-title">Customer reply</h3>
+          <p id="release-action" hidden></p>
           <p id="release-customer"></p>
           <button type="button" data-release-export="customer">Download reply</button>
         </section>
@@ -128,24 +135,55 @@ export function mountReleasePanel(main) {
   const desk = main.querySelector('.release-desk');
   const fields = [...desk.querySelectorAll('select')];
   const verdict = desk.querySelector('#release-verdict');
+  const tip = desk.querySelector('#release-tip');
+  const start = desk.querySelector('#release-start');
+  const compare = desk.querySelector('#release-compare');
+  const revised = desk.querySelector('#release-rebuilt');
+  const params = new URLSearchParams(location.search);
+  compare.checked = params.get('release-compare') === 'prior';
+  revised.checked = params.get('release-rebuilt') === 'yes';
+  const earlier = releaseExample({ review: 'matched' });
   desk.querySelector('.reply-jump').addEventListener('click', () => verdict.focus());
   function update() {
     const inputs = Object.fromEntries(fields.map(field => [field.name, field.value]));
     const packet = releaseExample(inputs);
-    const result = assessRelease(packet);
-    result.checks.forEach(({ status, detail }, index) => {
+    const changed = inputs.deployment === 'changed';
+    if (!changed) revised.checked = false;
+    desk.querySelector('#revised-option').hidden = !changed;
+    if (revised.checked) packet.build.sha256 = packet.deployment.sha256;
+    const result = compare.checked ? compareRelease(earlier, packet) : assessRelease(packet);
+    start.hidden = compare.checked;
+    tip.hidden = !compare.checked;
+    tip.textContent = revised.checked && result.checks.slice(0, 3).every(c => c.status === 'matched')
+      ? 'Both packets pass alone, but they show different contents for the same file. Which version reached Eastbank?'
+      : 'Priya has a draft based on earlier records. Check whether she can still use it.';
+    const action = desk.querySelector('#release-action');
+    action.hidden = !compare.checked;
+    action.textContent = result.action ?? '';
+    desk.querySelector('#release-title').textContent = result.followUp
+      ? 'Possible correction if already shared' : 'Customer reply';
+    desk.querySelector('[data-release-export="customer"]').textContent = result.followUp
+      ? 'Download correction draft' : 'Download reply';
+    const continuity = desk.querySelector('#continuity');
+    continuity.hidden = !compare.checked;
+    continuity.textContent = compare.checked ? 'The earlier file read route=2. ' + result.checks.at(-1).detail : '';
+    result.checks.slice(0, fields.length).forEach(({ status, detail }, index) => {
       const step = fields[index].closest('.link-step');
       step.dataset.status = status;
-      step.querySelector('.link-status').textContent = {matched:'Matched', missing:'Missing', conflict:'Conflict'}[status];
+      const label = {matched:'Matched', missing:'Missing', conflict:'Conflict'}[status];
+      step.querySelector('.link-status').textContent = compare.checked
+        ? (status === 'matched' ? 'Still matched' : 'Matched → ' + label) : label;
       step.querySelector('p').textContent = detail;
     });
     const comparison = desk.querySelector('#file-comparison');
     const expanded = comparison.querySelector('details')?.open;
-    comparison.innerHTML = fingerprints(packet, inputs.deployment === 'changed');
+    comparison.innerHTML = fingerprints(packet, changed, revised.checked);
     if (expanded) comparison.querySelector('details').open = true;
 
     const gaps = result.checks.filter(check => check.status !== 'matched');
-    verdict.textContent = result.supported ? 'Supported for this release' : 'Release unconfirmed';
+    verdict.textContent = compare.checked
+      ? (result.followUp ? 'Revisit the earlier reply' : 'Reply still supported')
+      : (result.supported ? 'Supported for this release' : 'Release unconfirmed');
     desk.querySelector('.reply-jump span').textContent = result.supported ? 'Claim supported' : 'Claim unconfirmed';
     desk.querySelector('#release-next').textContent = result.supported
       ? 'Both approvals trace through the build to the deployed file.'
@@ -164,10 +202,14 @@ export function mountReleasePanel(main) {
   }
 
   desk.addEventListener('change', event => {
-    if (!fields.includes(event.target)) return;
+    if (!fields.includes(event.target) && event.target !== compare && event.target !== revised) return;
     update();
     const url = new URL(location.href);
     for (const field of fields) url.searchParams.set(field.id, field.value);
+    if (compare.checked) url.searchParams.set('release-compare', 'prior');
+    else url.searchParams.delete('release-compare');
+    if (revised.checked) url.searchParams.set('release-rebuilt', 'yes');
+    else url.searchParams.delete('release-rebuilt');
     url.hash = 'release';
     history.replaceState(null, '', url);
   });

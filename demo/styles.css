@@ -432,6 +432,12 @@ nav .count {background: #50454b; color: #fff;}
   cursor:pointer;
 }
 .link-step p,.file-review {font-size:.94rem;color:var(--quiet);}
+.prior-check {background:#f6eef1;border-left:3px solid var(--wine);margin-top:1rem;padding:.3rem 1rem .95rem;}
+.prior-check label:not([hidden]) {display:flex;align-items:center;gap:.6rem;min-height:2.75rem;cursor:pointer;font-weight:650;color:var(--wine);}
+.prior-check input {accent-color:var(--wine);width:1.15rem;height:1.15rem;flex-shrink:0;margin:0;}
+#continuity {margin-top:.55rem;color:var(--wine);font-weight:600;}
+.prior-check p {font-size:.95rem;}
+#release-action {padding:.75rem;background:#f6eef1;color:#552139;font-weight:550;}
 .file-review {padding:1rem 0 0 2.45rem;}
 .file-review h2 {font:650 1rem/1.4 system-ui,sans-serif;color:#302329;}
 .file-readings {margin:.7rem 0;}
