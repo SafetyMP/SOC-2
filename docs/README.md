@@ -6,6 +6,7 @@
 
 | Task | Guide |
 | --- | --- |
+| Compare review, build and deployment evidence or import a sanitized packet offline | [Release evidence](release-evidence.md) |
 | Walk through a fictional release or regenerate a sample report | [Workspace guide](../demo/README.md) |
 | Collect three GitHub checks for one real repository and reopen a review | [Local assessment](local-github-assessment.md#collect-and-open) |
 | Understand a failure or investigate missing evidence | [Results and scope](local-github-assessment.md#what-the-results-mean) · [Evidence verdicts](evidence-verdicts.md) |
@@ -14,7 +15,7 @@
 
 ## Current reference
 
-The [architecture guide](architecture.md) traces the private assessment, public demo and reference runner. The latter two use example inputs. Only the private assessment isolates observations from the named repository.
+The [architecture guide](architecture.md) separates the private release review, GitHub settings assessment, public demo and reference runner. Only the settings assessment collects observations from a named repository.
 
 | Component | What to look for |
 | --- | --- |

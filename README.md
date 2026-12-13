@@ -1,4 +1,10 @@
-# SOC-2 local readiness workspace
+# SOC-2 release evidence and local readiness
+
+Can a customer rely on the approvals for the exact file they received? Trace two independent reviews through the build and deployment, change one byte, then compare the customer reply with the private follow-up.
+
+**[Try the release review](https://safetymp.github.io/SOC-2/#release)** · [Review a sanitized packet offline](docs/release-evidence.md) · [June timeline](https://safetymp.github.io/SOC-2/#case)
+
+## Check the repository settings separately
 
 Inspect one GitHub repository’s branch protection, review requirements and active workflows. A Python collector reads the settings, Open Policy Agent (OPA) evaluates three checks, and a local viewer opens the dated report for review.
 
@@ -13,6 +19,7 @@ A passing check describes the settings observed at collection time. To establish
 
 | Workflow | What it checks | Where the data goes |
 | --- | --- | --- |
+| [Release review](docs/release-evidence.md) | One candidate, its approvals, build and deployed artifact | Fictional public cases or a separate private Node.js 22 command for sanitized records |
 | [Synthetic demo](https://safetymp.github.io/SOC-2/) | 11 technical and 9 procedural checks against examples | Public sample in your browser. Real reports are rejected. |
 | [Local assessment](docs/local-github-assessment.md) | 3 GitHub checks on one named repository | Read-only GitHub requests, then private files outside Git checkouts. |
 
@@ -20,7 +27,9 @@ The [catalog](catalog/README.md) contains 37 controls. Missing evidence and cont
 
 ## Try the release evidence case
 
-In the [fictional Eastbank case](https://safetymp.github.io/SOC-2/), help Priya answer who checked a June software update. Mark what the release timeline supports, then switch to the quarterly register. [Trace the selected evidence](https://safetymp.github.io/SOC-2/#technical) to see why a policy result and a reviewer's conclusion can differ.
+Start with [matching approvals](https://safetymp.github.io/SOC-2/?release-review=matched#release). Under **Deployed file**, choose **One byte changed**. The filename and repository settings stay fixed, but the customer reply changes. Download the two synthetic drafts and compare their scope.
+
+In the [earlier Eastbank timeline](https://safetymp.github.io/SOC-2/#case), help Priya answer who checked a June software update. Mark what the release timeline supports, then switch to the quarterly register. [Trace the selected evidence](https://safetymp.github.io/SOC-2/#technical) to see why a policy result and a reviewer's conclusion can differ.
 
 To preview the sample locally, run these commands with Python 3.11+ and open the printed URL. You can skip the collector setup and GitHub login for the sample.
 

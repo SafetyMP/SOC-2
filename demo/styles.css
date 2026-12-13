@@ -186,7 +186,7 @@ nav .count {background: #50454b; color: #fff;}
 .case-mast {display: none;}
 .case-layout .case-mast {display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #d1c9cb; background: #fff; padding: .85rem max(1rem, calc((100% - 72rem) / 2));}
 .case-mast a {color: #741b37; font-size: .95rem; font-weight: 650; text-underline-offset: .2em;}
-.case-mast a:first-child {text-decoration: none; font-family: Georgia, serif; font-size: 1.5rem;}
+.case-mast > a:first-child {text-decoration: none; font-family: Georgia, serif; font-size: 1.5rem;}
 .case-mast span {margin-inline-start: .5rem; color: #483e43; font: 500 1rem system-ui, sans-serif;}
 .case-layout .sidebar, .case-layout .topbar {display: none;}
 .case-layout .shell {margin: 0;}
@@ -381,3 +381,99 @@ nav .count {background: #50454b; color: #fff;}
 .case-handoff { margin-top: 1.2rem; padding-block: .85rem; border-block: 1px solid currentColor; }
 .case-handoff textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
 .case-handoff h4 { margin: .7rem 0; }
+
+/* Public release review. Private assessment and June timeline keep their own layouts. */
+.case-layout .case-mast[hidden], .reply-jump {display:none;}
+.desk-links {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.75rem 1.5rem;}
+.case-mast .desk-links a {min-height:2.75rem;align-content:center;}
+.case-layout .case-mast {padding-block:.35rem;}
+.release-desk {
+  --wine:#612239;
+  --hairline:#d9ced0;
+  --quiet:#65575b;
+  font:1rem/1.5 system-ui,sans-serif;
+  color:#302329;
+  overflow-wrap:anywhere;
+}
+.release-desk :is(h1,h2,h3,p) {margin:0;}
+.release-desk .desk-tag {color:var(--wine);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;font-weight:650;}
+.release-desk h1 {
+  font:500 clamp(2.1rem,4.4vw,3.55rem)/1.06 Georgia,serif;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+  margin:.48rem 0 .75rem;
+}
+.release-desk header > p:last-child {max-width:83ch;color:#534449;font-size:1.065rem;}
+.desk-columns {display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(1.5rem,4vw,3.4rem);margin:1.75rem 0;}
+.desk-columns > * {min-width:0;}
+.desk-evidence {border-top:3px solid var(--wine);}
+.link-step {position:relative;padding:.85rem 0 1.1rem 2.45rem;border-bottom:1px solid var(--hairline);}
+.link-heading {display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.link-heading label {font-weight:670;font-size:1.07rem;}
+.link-heading label span {position:absolute;left:0;font:italic 1.2rem/1.4 Georgia,serif;color:var(--wine);}
+.link-heading .link-status {display:inline-flex;align-items:center;gap:.42rem;color:#8a3110;font-weight:610;font-size:.9rem;}
+.link-status::before {content:"";width:.55rem;height:.55rem;background:currentColor;transform:rotate(45deg);}
+.link-step[data-status="matched"] .link-status {color:#235d4b;}
+.link-step[data-status="matched"] .link-status::before {border-radius:50%;}
+.link-step[data-status="missing"] .link-status::before {background:none;border:1px solid currentColor;}
+.link-step select {
+  display:block;
+  width:100%;
+  min-width:0;
+  font:inherit;
+  padding:.55rem;
+  min-height:2.8rem;
+  border:1px solid #ad9ca3;
+  border-radius:.25rem;
+  color:inherit;
+  background:#fff;
+  margin:.5rem 0;
+  cursor:pointer;
+}
+.link-step p,.file-review {font-size:.94rem;color:var(--quiet);}
+.file-review {padding:1rem 0 0 2.45rem;}
+.file-review h2 {font:650 1rem/1.4 system-ui,sans-serif;color:#302329;}
+.file-readings {margin:.7rem 0;}
+.file-readings > div {display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:.5rem;align-items:center;padding-block:.3rem;}
+.file-readings mark {background:#ffde99;color:#552509;}
+.file-review summary,.desk-output summary {cursor:pointer;min-height:2.75rem;display:list-item;padding:.6rem 0;font-weight:600;color:var(--wine);}
+.file-review dl {margin:0;}
+.file-review dd {margin:0 0 .5rem;}
+.desk-response {align-self:start;border:1px solid var(--hairline);background:white;box-shadow:4px 4px 0 #e7dfe1;}
+.desk-response > * {padding:clamp(1.1rem,2.25vw,1.8rem);}
+.desk-decision {background:#552139;color:white;}
+.desk-decision .desk-tag {color:#f2cbd7;}
+.desk-decision h2 {font:500 clamp(1.65rem,2.5vw,2.1rem)/1.18 Georgia,serif;letter-spacing:-.02em;margin:.55rem 0;}
+.desk-decision p:last-child {white-space:pre-line;color:#fae7ed;}
+.desk-output h3 {font:600 1.24rem/1.3 Georgia,serif;}
+.desk-output p {margin:.65rem 0 1rem;white-space:pre-line;}
+.desk-output + .desk-output {border-top:1px dashed #baa8af;background:#fdfafb;}
+.desk-output + .desk-output p {font-size:.93rem;color:#52444a;}
+.desk-output ul {margin:.65rem 0 0;padding-left:1.1rem;}
+.desk-output li + li {margin-top:.35rem;}
+.desk-output details {margin:.25rem 0 .52rem;}
+.desk-output button {border:1px solid var(--wine);padding:.55rem .95rem;min-height:2.75rem;background:var(--wine);color:white;font-weight:600;border-radius:.25rem;}
+.desk-output button[data-release-export="internal"] {background:white;color:var(--wine);}
+.desk-output button:hover {background:#3e1124;color:white;}
+.release-desk footer {border-top:1px solid var(--hairline);padding:1rem 0;color:var(--quiet);font-size:.95rem;}
+.release-desk footer div {display:flex;flex-wrap:wrap;gap:0 1.5rem;margin-top:.5rem;}
+.release-desk footer a {color:var(--wine);font-weight:600;text-underline-offset:.18rem;display:flex;align-items:center;min-height:2.75rem;}
+@media(max-width:760px) {
+  .desk-links {gap:0 1rem;}
+  .case-mast .desk-links a {font-size:.9rem;}
+  .case-mast > a {flex-shrink:0;}
+  .reply-jump {width:100%;margin-top:1rem;display:flex;justify-content:space-between;gap:.75rem;min-height:2.75rem;align-items:center;border:0;background:#552139;color:white;padding:.6rem .8rem;font-size:.94rem;font-weight:600;}
+  .desk-columns {grid-template-columns:minmax(0,1fr);gap:1rem;margin:1.1rem 0;}
+  .release-desk header > p:last-child {font-size:1rem;}
+  .link-step,.file-review {padding-left:0;}
+  .link-step {padding-block:.7rem;}
+  .link-heading label span {position:static;font-size:1.05rem;margin-right:.5rem;}
+  .link-heading label {font-size:1rem;}
+  .link-step p {font-size:.91rem;}
+  .file-readings > div {grid-template-columns:1fr .95fr 1.4fr;font-size:.84rem;}
+  .release-desk .desk-tag {letter-spacing:.04em;font-size:.75rem;}
+}
+@media(max-width:420px) {
+  .case-layout .case-mast {gap:.5rem;}
+  .case-mast .desk-links {flex-direction:column;align-items:flex-end;}
+}

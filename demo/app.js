@@ -1,3 +1,4 @@
+import { mountReleasePanel } from './release-panel.mjs';
 import {collectionRequest,reviewedEvidenceHandoff,reviewWorkpaper,packetTrace,quarterDeployments,quarterPackets,releasePackets,evidenceActions,evidenceReturns,evidenceDecision,pilotHours,ATTENTION,LABELS,STATUSES,domainLabel,escapeHTML as h,summarize,validateReport,filterControls,filtersForPage,parseWorkspaceImport,validateReviewNotes,REVIEW_PROGRESS,reviewProgress,prioritySort,sourceURL,nextAction,isLocalWorkspace} from './model.mjs';
 
 const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',flag:'M5 21V3m0 1h13l-3 5 3 5H5',shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6',file:'M14 3H5v18h14V8z M14 3v5h5 M8 12h8 M8 16h6',layers:'M12 3l9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',arrow:'M5 12h14 M13 6l6 6-6 6',down:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',book:'M12 5v16 M12 5C8 2 4 3 2 4v15c4-2 7-1 10 2 3-3 6-4 10-2V4c-3-1-6-2-10 1',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M6 18L18 6',clock:'M12 8v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',key:'M14 4a5 5 0 1 1-3 9L4 20H1v-3l8-8a5 5 0 0 1 5-5z',info:'M12 11v6 M12 7h.01 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',refresh:'M20 7v5h-5 M4 17v-5h5 M5 7a8 8 0 0 1 13-2l2 2 M4 17l2 2a8 8 0 0 0 13-2',code:'M8 5l-6 7 6 7 M16 5l6 7-6 7',external:'M14 3h7v7 M21 3L10 14 M10 3H3v18h18v-7'};
@@ -38,7 +39,7 @@ async function setReport(data,restoredNotes=null,isImported=false) {
   render();
 }
 function header(title,description,eyebrow='READINESS AT A GLANCE',extra='') {return `<div class="page-heading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${description}</p></div><div class="heading-actions">${extra}<button class="button secondary" data-action="export">${icon('down')} Export review</button></div></div>`;}
-function visibleNavItems() {return canShowCase() ? [['case','book','Release case'], ['technical','code','Technical guide']] : navItems;}
+function visibleNavItems() {return canShowCase() ? [['release','layers','Release review'], ['case','book','June timeline'], ['technical','code','Technical guide']] : navItems;}
 function nav() {document.querySelector('#navigation').innerHTML=visibleNavItems().map(([id,i,label])=>`<a href="#${id}" class="${page===id?'active':''}" ${page===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span>${id==='attention'?`<span class="count">${report.controls.filter(c=>ATTENTION.includes(c.status)).length}</span>`:''}</a>`).join('');document.querySelector('#breadcrumb').textContent=visibleNavItems().find(n=>n[0]===page)[2];}
 function row(c) {const note=notes[c.id];const saved=note && (note.owner||note.note||reviewProgress(note)!=='Not started');return `<tr><td><div class="control-title-row"><span class="control-icon">${icon(c.kind==='technical'?'shield':'file')}</span><div><button class="control-title" data-control="${c.id}">${h(controlTitle(c))}</button><span class="control-id">${c.id}</span>${saved?`<div class="plan-summary"><span class="plan-badge">${icon('check')} Plan saved · ${h(reviewProgress(note))}</span>${note.owner?`<span>${h(note.owner)}</span>`:''}${note.note?`<span class="plan-excerpt">${h(note.note.length>110?note.note.slice(0,107)+'…':note.note)}</span>`:''}</div>`:''}</div></div></td><td class="domain-col">${h(domainLabel(c.domain))}</td><td>${status(c)}</td><td class="criticality-col"><span class="criticality ${c.criticality<3?'medium':''}"><i aria-hidden="true"><b></b><b></b><b></b></i>${c.criticality===3?'High':c.criticality===2?'Medium':'Low'}</span></td><td><button class="row-open" data-control="${c.id}" aria-label="Inspect ${c.id}">${icon('arrow')}</button></td></tr>`;}
 function table(controls) {return `<div class="table-wrap"><table class="control-table"><thead><tr><th scope="col">Control</th><th scope="col" class="domain-col">Domain</th><th scope="col">Result</th><th scope="col" class="criticality-col">Priority</th><th scope="col"><span class="muted" aria-label="Actions"></span></th></tr></thead><tbody>${controls.map(row).join('')}</tbody></table></div>`;}
@@ -387,12 +388,18 @@ function repositoryBanner(){return real()?`<section class="assessment-banner" ar
 function workflowPanel(){return `<section class="panel real-workflow"><div class="eyebrow">YOUR REPOSITORY · ON YOUR COMPUTER</div><h2>Assess a real GitHub repository</h2><p>Run from a local checkout of this project. Requires Python, PyYAML, OPA, and the GitHub CLI. Use your existing <code>gh</code> login, or sign in locally with <code>gh auth login --hostname github.com</code>.</p><ol><li><strong>Collect and assess one repository.</strong><pre>python3 scripts/assess_github.py --repo OWNER/REPO</pre><p>The command prints the private report path and the command to open it. GitHub requests are read-only. Credentials remain with your local GitHub CLI.</p></li><li><strong>Open the local workspace.</strong><pre>python3 scripts/serve_workspace.py --report /absolute/path/report.json</pre><p>Open the localhost URL printed in your terminal. Reports and sanitized evidence stay outside the checkout; the public demo does not accept real reports.</p></li><li><strong>Review, fix, and rerun.</strong><p>Inspect branch protection, required reviews and status checks, and active workflow presence. These three checks do not establish deployment reproducibility or complete SOC 2 readiness. Unreadable settings appear as missing evidence. Export a review to keep your notes.</p></li></ol><a class="text-button" href="${repo}/blob/main/docs/local-github-assessment.md" target="_blank" rel="noreferrer">Setup, permissions & privacy ${icon('external')}</a></section>`;}
 function showWorkflow(){help.innerHTML=`<div class="help-body"><div class="help-header"><span class="eyebrow">LOCAL ASSESSMENT</span><button class="close-button" data-action="close-help" aria-label="Close local assessment instructions">${icon('close')}</button></div><h2 id="help-title">Bring your own repository.</h2>${workflowPanel()}</div>`;help.showModal();}
 function render() {
-  if (['case','technical'].includes(page) && !canShowCase()) page = 'overview';
-  const readingCase = page === 'case' || page === 'technical';
+  const readingCase = canShowCase() && ['release','case','technical'].includes(page);
+  if (!readingCase && !navItems.some(([id]) => id === page)) page = 'overview';
+  document.querySelector('.case-mast').hidden = !readingCase;
   document.body.classList.toggle('case-layout', readingCase);
+  document.querySelector('#timeline-link').hidden = page !== 'release';
   document.querySelector('#case-switch').href = page === 'technical' ? '#case' : '#technical';
   document.querySelector('#case-switch').textContent = page === 'technical' ? 'Back to the case' : 'Technical guide';
   filters = filtersForPage(filters, page);
+  if (page === 'release') {
+    mountReleasePanel(main);
+    return;
+  }
   if (readingCase) {
     main.innerHTML = page === 'case' ? caseView() : caseGuide();
     return;
@@ -555,9 +562,16 @@ document.querySelector('#import-file').addEventListener('change',async e=>{
   }catch(error){pendingImport=null;openImport(error instanceof SyntaxError?'This file is not valid JSON. Your current workspace is unchanged.':error.message);}
   finally{e.target.value='';}
 });
-window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(next==='main'){main.focus({preventScroll:true});return;}page=visibleNavItems().some(n=>n[0]===next)?next:(canShowCase()?'case':'overview');render();main.focus({preventScroll:true});window.scrollTo(0,0);});
+function route(target) {
+  if (visibleNavItems().some(([id]) => id === target)) return target;
+  if (!canShowCase()) return 'overview';
+  // Preserve old timeline bookmarks that encoded selections without a hash.
+  return ['brief','scope','action','packet','stage','policy','mark','sponsor','trial','compare','followup',...Object.keys(pilotAssumptions)]
+    .some(key => caseQuery.has(key)) ? 'case' : 'release';
+}
+window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(next==='main'){main.focus({preventScroll:true});return;}page=route(next);render();main.focus({preventScroll:true});window.scrollTo(0,0);});
 for(const dialog of [detail,help])dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(dialog===detail)requestCloseDetail();else dialog.close();}}});
-try {const response=await fetch('./data/sample-report.json');if(!response.ok)throw new Error('Sample report could not be loaded.');sample=validateReport(await response.json());const target=location.hash.slice(1);page=visibleNavItems().some(n=>n[0]===target)?target:(canShowCase()?'case':'overview');if(new URLSearchParams(location.search).get('local')==='1'){if(!localWorkspace)throw new Error('Real reports open only in the local workspace.');const localResponse=await fetch('./local-report.json');if(!localResponse.ok)throw new Error('Local report could not be loaded. Restart the local server with --report.');const localData=parseWorkspaceImport(await localResponse.json(),{allowReal:true});await setReport(localData.report,localData.notes);}else await setReport(sample);}catch(error){main.innerHTML=`<div class="empty"><h1>Unable to open the workspace</h1><p>${h(error.message)}</p><p>Serve the demo through HTTP, or use the hosted GitHub Pages demo.</p><a class="button secondary" href="${repo}">Open repository</a></div>`;}
+try {const response=await fetch('./data/sample-report.json');if(!response.ok)throw new Error('Sample report could not be loaded.');sample=validateReport(await response.json());const target=location.hash.slice(1);page=route(target);if(new URLSearchParams(location.search).get('local')==='1'){if(!localWorkspace)throw new Error('Real reports open only in the local workspace.');const localResponse=await fetch('./local-report.json');if(!localResponse.ok)throw new Error('Local report could not be loaded. Restart the local server with --report.');const localData=parseWorkspaceImport(await localResponse.json(),{allowReal:true});await setReport(localData.report,localData.notes);}else await setReport(sample);}catch(error){main.innerHTML=`<div class="empty"><h1>Unable to open the workspace</h1><p>${h(error.message)}</p><p>Serve the demo through HTTP, or use the hosted GitHub Pages demo.</p><a class="button secondary" href="${repo}">Open repository</a></div>`;}
 
 
 document.addEventListener('change', event => {

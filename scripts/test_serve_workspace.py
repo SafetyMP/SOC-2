@@ -77,7 +77,7 @@ class ViewerTests(unittest.TestCase):
         self.assertEqual(headers["Content-Type"], "application/json")
 
     def test_public_assets_are_exact_and_root_query_does_not_select_files(self) -> None:
-        for path in ("/?local=1", "/index.html", "/app.js", "/model.mjs",
+        for path in ("/?local=1", "/index.html", "/app.js", "/model.mjs", "/release.mjs", "/release-panel.mjs",
                      "/styles.css", "/favicon.svg", "/data/sample-report.json",
                      "/about.html", "/discovery.css", "/sitemap.xml", "/llms.txt"):
             with self.subTest(path=path):

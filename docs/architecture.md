@@ -1,15 +1,17 @@
 # Current architecture and data boundaries
 
 SOC-2 combines an inspectable policy engine with a browser workspace for moving
-from findings to a recorded next action. The existing Python/Rego stack remains
-the source of measured verdicts; the browser presents results and planning notes.
+from findings to a recorded next action. Python and Rego evaluate the GitHub settings.
+The JavaScript release model checks the link between approvals and deployment
+without altering configuration verdicts.
 No result is a SOC 2 report, CPA opinion, or certification.
 
-## Three distinct paths
+## Four distinct paths
 
 | Path | Entry point | Inputs and scope | Output |
 | --- | --- | --- | --- |
-| Public sample | [GitHub Pages workspace](https://safetymp.github.io/SOC-2/) | Bundled synthetic snapshot: 20 evaluated controls of 37; 11 technical and 9 procedural | Interactive sample and optional browser-local review export |
+| Private [release review](release-evidence.md) | `node scripts/review-release.mjs INPUT.json NEW_DIRECTORY` | One sanitized packet, separate from the catalog | Customer draft and private workpaper |
+| Public sample | [GitHub Pages workspace](https://safetymp.github.io/SOC-2/) | Synthetic release review and bundled snapshot with 20 evaluated controls of 37; 11 technical and 9 procedural | Interactive sample and optional browser-local review export |
 | Real repository assessment | `python3 scripts/assess_github.py --repo OWNER/REPO` | Read-only GitHub API observations for one repository; exactly CTRL-CHG-001, CTRL-CHG-002, and CTRL-CHG-008 | Private `report.json` and sanitized `evidence.json` outside Git checkouts; 34 controls remain outside scope |
 | Reference engine | `python3 -m engine.run` or `soc2-score` | Jobs, fixtures, procedural manifests, and example waivers configured in the checkout | Terminal score and reference records under `evidence/out/`; optional demo-locker push |
 
