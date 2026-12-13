@@ -1,7 +1,7 @@
 # Design pivot — readiness-sensor example pack
 
 **Historical record — September 2026 positioning, superseded by the current
-[project overview](../README.md) and [architecture](architecture.md).** The
+[project overview](../../README.md) and [architecture](../architecture.md).** The
 sensor-pack/factory framing below records an earlier direction; it is not the
 current product or integration commitment. Today's entry point is the local
 readiness workspace with clearly separated synthetic and real GitHub workflows.
@@ -58,8 +58,8 @@ the two.
 - A replacement for an ISMS, SIEM, or production evidence locker
 - A second corporate-site-harness or a new factory program in this repo
 
-See the current [project overview](../README.md) and
-[SECURITY.md](../SECURITY.md).
+See the current [project overview](../../README.md) and
+[SECURITY.md](../../SECURITY.md).
 
 ## Next slice (not this change)
 

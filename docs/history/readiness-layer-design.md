@@ -3,7 +3,7 @@
 **Historical design record — not the current capability reference.** The broad
 scope, schedules, production storage, and implementation-status language below
 preserve the original proposal and its early follow-up. Use the
-[current architecture](architecture.md) and [local GitHub guide](local-github-assessment.md)
+[current architecture](../architecture.md) and [local GitHub guide](../local-github-assessment.md)
 for implemented behavior and commands.
 
 | Earlier design language | Current implementation boundary |

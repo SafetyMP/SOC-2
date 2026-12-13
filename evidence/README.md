@@ -67,6 +67,6 @@ expiry overlays are applied when the reference commands run.
 Historical July 2026 smoke tests explored GOVERNANCE retention, delete-marker
 behavior, and a delete-denying writer policy. Those observations motivated the
 reference configuration; they are not fresh verification of any current deployment.
-The earlier [readiness-layer design](../docs/readiness-layer-design.md) also describes
+The earlier [readiness-layer design](../docs/history/readiness-layer-design.md) also describes
 signed bundles and published transparency logs as planned capabilities. Consult the
 [current architecture](../docs/architecture.md) for what is implemented today.

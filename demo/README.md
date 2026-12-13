@@ -117,7 +117,7 @@ policy results. Blank owners remain blank when reopened.
 
 Mobile navigation exposes every destination, with larger task text and touch
 targets. Readiness explanations are available beside the summary metrics. See
-[the usability review](../docs/workspace-usability-review.md) for observed issues,
+[the usability review](../docs/history/workspace-usability-review.md) for observed issues,
 changes, and validation scope.
 
 ## Public discovery
