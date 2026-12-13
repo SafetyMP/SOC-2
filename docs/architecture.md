@@ -105,5 +105,5 @@ collect a fresh report and inspect the new findings.
 | Scheduled collection, external transparency publication, production replication | Historical design proposals; not current workspace features |
 | SaaS accounts, shared evidence storage, reviewer identity verification | Not implemented |
 
-The [historical design](readiness-layer-design.md) explains earlier ideas. It must
+The [historical design](history/readiness-layer-design.md) explains earlier ideas. It must
 not be used to infer current capabilities, permissions, or collection schedules.
