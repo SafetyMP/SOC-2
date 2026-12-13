@@ -7,8 +7,11 @@
 
 services:
   minio:
-    # Docker Hub deleted minio/minio. This digest started the four-drive command below.
-    image: pgsty/silo@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46
+    # Build development binaries from the pinned Silo and client commits.
+    build:
+      context: ./docker/silo
+    image: soc2-silo:local
+    pull_policy: build
     # Four development drives exercise the reference object-lock setup.
     # This does not establish production retention or custody guarantees.
     command: server /data{1...4} --console-address ":9001"
@@ -25,8 +28,9 @@ services:
       - minio-data4:/data4
 
   locker-init:
-    # Same image: it has /bin/sh and mc. Docker Hub deleted minio/mc.
-    image: pgsty/silo@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46
+    # Reuse the local image built by minio, including /bin/sh and mc.
+    image: soc2-silo:local
+    pull_policy: never
     depends_on:
       - minio
     entrypoint: /bin/sh
