@@ -1,5 +1,5 @@
 import { releaseExample, assessRelease, compareRelease } from './release.mjs';
-import { escapeHTML as h } from './model.mjs';
+import { escapeHTML as h, settingsHandoff, settingsReads } from './model.mjs';
 
 const steps = [
   {
@@ -68,19 +68,30 @@ function fingerprints(packet, changed, revisedBuild) {
   </details>`;
 }
 
-function saveText(kind, text) {
+function saveText(kind, text, filename = 'synthetic-' + kind + '.txt') {
   const file = new Blob(['Synthetic example · ' + (kind === 'internal' ? 'Internal only' : 'Customer draft') + '\n\n', text, '\n'],
     { type:'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'synthetic-' + kind + '.txt';
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function roles(active) {
+  return `<nav class="desk-roles" aria-label="Choose your role">
+    <a href="#release" ${active === 'release' ? 'aria-current="page"' : ''}>
+      <strong>Compliance lead</strong><span>Verify a release</span>
+    </a>
+    <a href="#settings" ${active === 'settings' ? 'aria-current="page"' : ''}>
+      <strong>Repository owner</strong><span>Check GitHub settings</span>
+    </a>
+  </nav>`;
+}
+
 export function mountReleasePanel(main) {
-  main.innerHTML = `<article class="release-desk">
+  main.innerHTML = `${roles('release')}<article class="release-desk">
     <header data-case-opening="soc">
       <p class="desk-tag">Cedarline Dispatch <span>·</span> REL-204 <span>·</span> Synthetic example</p>
       <h1>Did Eastbank get the approved update?</h1>
@@ -214,4 +225,82 @@ export function mountReleasePanel(main) {
     history.replaceState(null, '', url);
   });
   update();
+}
+
+export function mountSettingsPanel(main) {
+  main.innerHTML = `${roles('settings')}<article class="release-desk settings-desk">
+    <header data-case-opening="soc">
+      <p class="desk-tag">Cedarline Dispatch · Synthetic repository</p>
+      <h1>Can you close the settings ticket?</h1>
+      <p>On Friday, Eastbank decides whether to use Cedarline’s routing software at two more depots. Priya, Cedarline’s compliance lead, needs a report on your GitHub repository. Your team requires two approvals and status checks before a merge.</p>
+      <p>Start at 09:00 and choose a next step. Then compare the later readings. Each stands on its own.</p>
+    </header>
+    <div class="desk-columns">
+      <section class="desk-evidence" aria-label="GitHub settings snapshot">
+        <h2>routing / main</h2>
+        <p id="reading-day">9 July 2026 · Collection time (UTC)</p>
+        <div role="group" aria-labelledby="reading-day" class="read-times">
+          ${settingsReads.map(r=>`<button type="button">${r.time}</button>`).join('')}
+        </div>
+        <div id="readings" aria-live="polite" aria-atomic="true"></div>
+        <p class="settings-scope">Three checks on one repository. The other 34 catalog controls are outside scope.</p>
+      </section>
+      <section class="desk-response" aria-label="Decision and handoff">
+        <div class="desk-decision">
+          <p class="desk-tag">Your call</p>
+          <h2 id="next-step">What needs to happen next?</h2>
+          <div class="settings-choices" role="group" aria-labelledby="next-step">
+            <button type="button" data-choice="fix">Change the review rule</button>
+            <button type="button" data-choice="read">Check access and collect again</button>
+            <button type="button" data-choice="close">Close the settings ticket</button>
+            <button type="button" data-choice="release">Confirm the release approvals</button>
+          </div>
+        </div>
+        <div class="desk-output" id="settings-result" aria-live="polite" aria-atomic="true"></div>
+        <button type="button" class="time-return">Return to the readings ↑</button>
+      </section>
+    </div>
+    <footer>
+      <p>These fictional readings illustrate the three local GitHub checks. No credentials or uploads. The exercise provides no audit opinion or certification.</p>
+      <div>
+        <a href="#release">Check REL-204 separately</a>
+        <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/local-github-assessment.md">Run these checks privately</a>
+      </div>
+    </footer>
+  </article>`;
+  const times = [...main.querySelectorAll('.read-times button')];
+  const choices = [...main.querySelectorAll('[data-choice]')];
+  const result = main.querySelector('#settings-result');
+  let current;
+  function select(read) {
+    current = read;
+    times.forEach((b,i)=>b.setAttribute('aria-pressed', settingsReads[i] === read));
+    choices.forEach(b=>b.setAttribute('aria-pressed', 'false'));
+    const rows = [
+      ['Branch protection', 'Protected. Force pushes disabled.'],
+      ['Merge rule', `${read.reviewers} approval${read.reviewers === 1 ? '' : 's'} required. Status checks required.`],
+      ['GitHub Actions', read.workflow ? 'Active workflow observed.' : 'The collector could not read the workflow list.']
+    ];
+    main.querySelector('#readings').innerHTML = rows.map(([name,detail],i)=>
+      `<div class="setting-row"><strong>${name}</strong><b data-verdict="${read.results[i]}">${read.results[i]}</b><p>${detail}</p></div>`
+    ).join('');
+    result.innerHTML = '<p>Choose a next step to prepare a dated handoff for Priya.</p>';
+  }
+  times.forEach((b,i)=>b.addEventListener('click',()=>select(settingsReads[i])));
+  main.querySelector('.time-return').addEventListener('click',()=>{
+    const selected = times[settingsReads.indexOf(current)];
+    selected.focus({preventScroll:true});
+    selected.scrollIntoView({block:'center'});
+  });
+  choices.forEach(b=>b.addEventListener('click',()=>{
+    choices.forEach(other=>other.setAttribute('aria-pressed', other === b));
+    const note = settingsHandoff(current, b.dataset.choice);
+    result.innerHTML = `<p class="settings-feedback">${h(note.feedback)}</p>
+      <h3>${h(note.title)}</h3>
+      <p>${h(note.task)}</p><p>${h(note.limit)}</p>
+      <button type="button">Download ${current.time} handoff</button>`;
+    result.querySelector('button').addEventListener('click',()=>saveText('internal', note.text, note.filename));
+    result.scrollIntoView({block:'nearest'});
+  }));
+  select(settingsReads[0]);
 }

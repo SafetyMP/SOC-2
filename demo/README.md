@@ -4,6 +4,14 @@ The [release review](https://safetymp.github.io/SOC-2/#release) opens first. Swi
 
 [Compare the revised records with Priya’s earlier draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release). Both packets pass in isolation. The deployed bytes differ between them. Check the conditional customer wording, then restore the original file to clear the follow-up.
 
+## [Repository owner](https://safetymp.github.io/SOC-2/#settings)
+
+Compare three collections on July 9. At **09:00**, the rule requires only one reviewer. Ask the owner to raise the requirement. At **11:00**, the new rule passes, but the workflow list is unreadable. Request a new collection. At **14:00**, close the settings ticket. Try **Confirm the release approvals** at each time and see why that conclusion needs a separate record.
+
+The download is a fictional internal note for the selected time. The exercise asks for your judgment and always exports the recommendation supported by the evidence. It does not store a decision, change GitHub or open a real report. Switching readings clears the choice.
+
+The [assessor test](../scripts/test_assess_github.py) reads the [fixed examples](model.mjs) with Node.js 22, mocks collection and checks the three control results against the Python assessor and OPA. The browser displays those sample results without running OPA or contacting GitHub.
+
 ## [June timeline and quarter review](https://safetymp.github.io/SOC-2/#case)
 
 Cedarline Dispatch is preparing for Eastbank Food Co-op’s Friday rollout review. Start with the depot rollout and the purpose of SOC 2. See which settings the local collector can check for Priya, then open the June timeline and decide what the record supports. Switch records to compare the outcomes. The optional evidence-source controls also cover settings at collection and a quarter of changes. A simulated second reviewer returns a finding for revision or releases a scoped reply, a citable finding, and a separate private evidence request. The finding can cite fictional record IDs; the request omits report IDs, findings and notes. Revisit a missing file with a simulated owner follow-up.

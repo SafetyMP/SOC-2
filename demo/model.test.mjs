@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateReport,summarize,filterControls,filtersForPage,prioritySort,escapeHTML,sourceURL,parseWorkspaceImport,reviewProgress,validateReviewNotes,GITHUB_CONTROL_IDS,isLocalWorkspace} from './model.mjs';
+import {settingsReads,settingsHandoff,validateReport,summarize,filterControls,filtersForPage,prioritySort,escapeHTML,sourceURL,parseWorkspaceImport,reviewProgress,validateReviewNotes,GITHUB_CONTROL_IDS,isLocalWorkspace} from './model.mjs';
 const sample=JSON.parse(readFileSync(new URL('./data/sample-report.json',import.meta.url)));
 const copy=()=>structuredClone(sample);
 test('sample agrees with engine and keeps unwired controls outside score',()=>{
@@ -465,4 +465,28 @@ test('a citable finding keeps one release, the customer’s question and the out
   assert.equal(reviewedEvidenceHandoff('release','release','matched','exception'), null);
   assert.equal(reviewedEvidenceHandoff('invalid','release','matched','supported'), null);
   assert.equal(reviewedEvidenceHandoff('release','release','pending','gap'), null);
+});
+
+test('repository owner can distinguish a rule change, a missing read and a dated result',()=>{
+  const expected = ['fix','read','close'];
+  settingsReads.forEach((snapshot,i)=>{
+    const before = structuredClone(snapshot);
+    const note = settingsHandoff(snapshot,expected[i]);
+    assert.equal(note.action,expected[i]);
+    assert.match(note.feedback,/fits the evidence/);
+    assert.ok(note.text.includes(snapshot.time + ' UTC'));
+    assert.equal(note.filename, 'synthetic-settings-2026-07-09-' + snapshot.time.replace(':','') + '.txt');
+    assert.match(note.text,/34 catalog controls outside scope/);
+    snapshot.results.forEach((s,j)=>assert.ok(note.text.includes(GITHUB_CONTROL_IDS[j] + ' · ' + s)));
+    for (const choice of expected) {
+      const reply = settingsHandoff(snapshot,choice);
+      assert.equal(reply.feedback === note.feedback,choice === expected[i]);
+      assert.equal(reply.text,note.text,'a selection cannot change the check results');
+    }
+    const claim = settingsHandoff(snapshot,'release');
+    assert.match(claim.feedback,/separate release review/);
+    assert.match(claim.text,/cannot establish who approved/);
+    assert.deepEqual(snapshot,before);
+  });
+  assert.throws(()=>settingsHandoff({results:['PASS','PASS','PASS']},'close'),/synthetic settings/);
 });

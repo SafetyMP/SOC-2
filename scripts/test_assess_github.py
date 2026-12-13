@@ -7,6 +7,7 @@ import json
 import shlex
 from pathlib import Path
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -44,6 +45,32 @@ class GitHubAssessmentTests(unittest.TestCase):
              patch("export_workspace.run", side_effect=AssertionError("fixture runner must not execute")):
             result = assessor.assess_repository("example/real-repo", self.destination)
         return result, collect, evaluate
+
+    def test_demo_settings_match_local_policy_on_mock_observations(self) -> None:
+        """Evaluate the public examples with the real evaluator and a synthetic collector."""
+        reads = json.loads(subprocess.check_output([
+            "node", "--input-type=module", "--eval",
+            "import {settingsReads} from './demo/model.mjs'; console.log(JSON.stringify(settingsReads))",
+        ], cwd=assessor.ROOT, text=True))
+        self.assertEqual([read["time"] for read in reads], ["09:00", "11:00", "14:00"])
+        for read in reads:
+            with self.subTest(time=read["time"]):
+                collection = copy.deepcopy(self.collection)
+                collection["collected_at"] = f"2026-07-09T{read['time']}:00Z"
+                branch = collection["payloads"]["branch_protection"]["repositories"][0]
+                branch["required_reviewers"] = read["reviewers"]
+                if read["workflow"] is None:
+                    collection["payloads"]["ci"] = None
+                    collection["errors"]["ci"] = "unreadable"
+                else:
+                    collection["payloads"]["ci"]["repositories"][0]["ci_workflow"] = read["workflow"]
+                with patch.object(assessor, "collect_repository", return_value=collection):
+                    report, _, incomplete = assessor.assess_repository(
+                        "example/real-repo", self.root / read["time"].replace(":", ""))
+                actual = {c["id"]: c["status"] for c in report["controls"]}
+                self.assertEqual([actual[c] for c in assessor.CONTROL_IDS], read["results"])
+                self.assertEqual(incomplete, read["workflow"] is None)
+                self.assertEqual(report["summary"]["unwired_count"], 34)
 
     def test_real_report_has_only_three_scoped_controls_without_demo_overlays(self) -> None:
         (report, destination, incomplete), collect, evaluate = self.run_assessment()
