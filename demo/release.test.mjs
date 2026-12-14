@@ -128,7 +128,11 @@ test("the local CLI isolates exports and rejects malformed, duplicate and oversi
   assert.equal(run(input, dest).status, 0);
   assert.equal(run(input, dest).status, 1);
   const draft = join(dest, "customer-draft.txt");
-  assert.equal(readFileSync(draft, "utf8").trim(), assessRelease(packet).customer);
+  const confirmation = readFileSync(draft, "utf8").trim();
+  assert.equal(confirmation, assessRelease(packet).customer);
+  assert.match(confirmation, /file listed in the delivery record/);
+  assert.match(confirmation, /do not establish which file reached you/);
+  assert.doesNotMatch(confirmation, /file you received/);
   assert(readFileSync(join(dest, "internal.txt"), "utf8").includes("PR-42"));
   assert.equal(statSync(dest).mode & 0o077, 0);
   assert.equal(statSync(draft).mode & 0o077, 0);
@@ -200,6 +204,9 @@ test("offline comparisons check both private inputs before writing any draft", t
   }
   writeFileSync(a, raw);
   assert.equal(run("--compare", a, b, join(dir, "control")).status, 0);
+  const retained = readFileSync(join(dir, "control", "customer-draft.txt"), "utf8");
+  assert.match(retained, /do not establish which file reached you/);
+  assert.doesNotMatch(retained, /file you received/);
   writeFileSync(b, JSON.stringify({ ...packet, deployment: null }));
   assert.equal(run("--compare", a, b, output).status, 2);
   for (const prior of ["sent", "unsent", "unknown", "invalid"]) {

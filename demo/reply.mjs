@@ -48,12 +48,12 @@ function recordRow(label, packet) {
 const explanations = {
   revised: 'Yesterday’s record says Alice and Bob approved Route 2. Today’s says Route 3. Eastbank needs to know which version they approved and which one its drivers received before Friday’s decision.',
   missing: 'Both records say Alice and Bob approved Route 2. Today’s record leaves out what the drivers received. Eastbank still needs that answer before Friday’s decision.',
-  same: 'Both records say Alice and Bob approved Route 2 and Eastbank received Route 2. Once Priya checks the sources, Eastbank can use that answer in Friday’s decision.',
+  same: 'Both records say Alice and Bob approved Route 2 and list Route 2 for delivery. Priya can confirm the approval. Eastbank still needs to check what its drivers received before Friday’s decision.',
 };
 const nextSteps = {
   revised: 'Ask the software team to compare what Alice and Bob reviewed with the instructions on Eastbank’s devices.',
   missing: 'Ask the software team for a copy of the instructions Eastbank received.',
-  same: 'Check who supplied each record and verify the reviewers’ identities.',
+  same: 'Verify the reviewers’ identities and ask Eastbank to check the route on its drivers’ devices.',
 };
 const titles = {
   retain: 'The confirmation holds.',

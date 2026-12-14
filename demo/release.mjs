@@ -96,7 +96,7 @@ export function assessRelease(packet) {
   const supported = checks.every(c => c.status === "matched");
   // Closed vocabulary. No input value is interpolated into the customer text.
   const customer = supported
-    ? "For this update, the records show that two independent reviewers approved the file you received. This review does not cover other releases or certify compliance."
+    ? "For this update, the records link two independent approvals to the file listed in the delivery record. They do not establish which file reached you or certify compliance."
     : "We cannot yet confirm that two independent reviewers approved the file installed for this release. Additional evidence is needed.";
   const internal = [
     "PRIVATE · Release evidence workpaper · release-v1",
