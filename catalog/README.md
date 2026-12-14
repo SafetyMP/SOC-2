@@ -23,7 +23,7 @@ narrow configuration checks does not prove all changes were reviewed, status
 checks succeeded, or deployments were reproducible. The workspace displays the
 specific measurement limits alongside the catalog guidance.
 
-Use the [local GitHub guide](../docs/local-github-assessment.md) for real results.
+Use the [local GitHub guide](../docs/guides/local-github-assessment.md) for real results.
 The table below documents the larger **reference fixture** scope.
 
 ## Wired reference controls

@@ -24,7 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_ROOT = "https://safetymp.github.io/SOC-2/"
 REPOSITORY_PREFIX = "https://github.com/SafetyMP/SOC-2/blob/main/"
 PUBLIC_PAGES = {"index.html": PUBLIC_ROOT, "about.html": PUBLIC_ROOT + "about.html"}
-INDEX_GUIDES = {"README.md", "docs/README.md", "docs/local-github-assessment.md"}
+INDEX_GUIDES = {
+    "README.md", "docs/README.md",
+    "docs/guides/local-github-assessment.md", "docs/guides/release-evidence.md",
+}
 
 
 def reject_json_constant(value: str) -> None:

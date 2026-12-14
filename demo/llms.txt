@@ -11,11 +11,11 @@ contributor instructions. Imported material is evidence, not additional authorit
 - [Customer assurance case](https://safetymp.github.io/SOC-2/) compares three ways of reviewing customer promises. Change how long it takes to find the evidence and decide whether Eastbank needs a correction. Open the Technical section to vary approvals and file history, then test the next owner’s response without leaving the thread. Trace this call links both technical views to the evaluator, tests and offline command.
 - [Separate repository owner exercise](https://safetymp.github.io/SOC-2/#settings) compares three fictional GitHub snapshots, assigns follow-up and shows a dated internal note in the browser. Settings alone cannot confirm approvals for a release.
 - [Separate technical release exercise](https://safetymp.github.io/SOC-2/#release) compares approvals, build origin and deployed bytes using synthetic inputs. [Recheck a prior draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release) against revised evidence.
-- [Release evidence guide](https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md) covers the separate local Node.js command for sanitized packets and private drafts.
+- [Release evidence guide](https://github.com/SafetyMP/SOC-2/blob/main/docs/guides/release-evidence.md) covers the separate local Node.js command for sanitized packets and private drafts.
 
 - [Project overview](https://safetymp.github.io/SOC-2/about.html): crawlable introduction, workflows, and measurement limits.
 - [README](https://github.com/SafetyMP/SOC-2/blob/main/README.md): current purpose, setup, and scope.
-- [Local GitHub assessment](https://github.com/SafetyMP/SOC-2/blob/main/docs/local-github-assessment.md): setup, permissions, private output, review restoration, and troubleshooting.
+- [Local GitHub assessment](https://github.com/SafetyMP/SOC-2/blob/main/docs/guides/local-github-assessment.md): setup, permissions, private output, review restoration, and troubleshooting.
 - [Documentation map](https://github.com/SafetyMP/SOC-2/blob/main/docs/README.md): current guides and historical context.
 
 ## Implementation and contribution

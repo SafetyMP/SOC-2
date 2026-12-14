@@ -1,27 +1,12 @@
-# Was the file listed in the delivery record approved?
+# Release evidence
 
-Start with the [Eastbank email](https://safetymp.github.io/SOC-2/). Open **Technical · Inspect and change the evidence** in the attachment to vary reviewer independence, the connection between versions, the prepared file and the delivery listing. Preview a reply and expand **Technical evidence for this reply** in the private note. Compare the source records and choose a follow-up. The exercise updates the evidence in place and asks for a fresh decision.
+[Documentation](../README.md) · [Architecture](../reference/architecture.md) · [Input contract](#input-contract)
 
-## How Priya chooses what to reopen
-
-The [inbox model](../demo/reply.mjs) runs the same release comparison separately for each of three fictional deliveries. Eastbank’s evidence and correspondence are editable. Brook Foods has matching records. Field Market has a draft and lacks a current delivery listing. Each comparison covers only one delivery. This simulation does not monitor email or discover other customers.
-
-The exercise counts an unresolved answer left alone as a missed issue. It counts reopening a supported answer as a needless review. The same comparison supplies the reference result for all three plans. That makes the tradeoff easy to inspect, but cannot measure the tool’s accuracy against actual customer outcomes.
-
-Assume a full review takes 15 minutes. The third plan adds the chosen preparation time for all three comparisons and includes a full review of each unresolved answer. Gathering the evidence can erase the advantage. Give a reviewer unseen cases with independently checked answers to test whether a checklist could do the same work for less.
-
-## Separate technical exercises
-
-The [release review](https://safetymp.github.io/SOC-2/#release) tests a single customer claim. It uses synthetic records for Eastbank. The [June timeline](https://safetymp.github.io/SOC-2/#case) shows a separate version of the same fictional release. Its quarter register spans multiple changes. Never combine their records.
-
-1. Set **Second approval** to **Bob approved candidate B**. Two independent reviewers now cover B.
-2. Select the verified squash link. The commit ID changes, but the qualified mapping still connects the reviewed content to the build.
-3. Select **One byte changed**. The filename stays the same. The contents change from `route=2` to `route=3` with no trailing newline. The customer draft withdraws confirmation. Check the full SHA-256 values and the internal request for the release owner.
-4. Switch to an earlier approval and remove the deployment record. Both gaps need follow-up. The reply never includes the internal references.
+Use the offline reviewer to check a single release or compare an earlier supported packet with a new account of the same delivery. The [comparison tests](../../demo/release.test.mjs) cover records that agree individually but identify different files. Set the prior reply state only after checking the correspondence.
 
 ## Review a sanitized packet offline
 
-Use Node.js 22 in a checkout. The [local command](../scripts/review-release.mjs) reads a single UTF-8 JSON packet of at most 65,536 bytes. There are no dependencies to install, network calls, GitHub tokens, database writes or upload forms. It uses the [same evaluator](../demo/release.mjs) as the public example. It never imports a report, adds sample facts to a packet or changes the three GitHub configuration checks.
+Use Node.js 22 in a checkout. The [local command](../../scripts/review-release.mjs) reads a single UTF-8 JSON packet of at most 65,536 bytes. There are no dependencies to install, network calls, GitHub tokens, database writes or upload forms. It uses the [same evaluator](../../demo/release.mjs) as the public example. It never imports a report, adds sample facts to a packet or changes the three GitHub configuration checks.
 
 Try a deliberately stale synthetic approval in a private scratch directory outside all Git checkouts. Exit 2 is expected for this example.
 
@@ -96,9 +81,9 @@ The operator supplies identity resolution, source authentication, completeness a
 
 ## Comparison and checks
 
-The [configuration collector](../sensors/github_assessment.py) does not read individual deployments. The [earlier workpaper](../demo/model.mjs) checks two distinct reviewers before the merge on a linked PR. Hold that timeline fixed and substitute a single deployed byte. The timeline still supports its original review finding. The release review withholds the broader artifact claim.
+The [configuration collector](../../sensors/github_assessment.py) does not read individual deployments. The [earlier workpaper](../../demo/model.mjs) checks two distinct reviewers before the merge on a linked PR. Hold that timeline fixed and substitute a single deployed byte. The timeline still supports its original review finding. The release review withholds the broader artifact claim.
 
-The [tests](../demo/release.test.mjs) exercise the original 36 synthetic combinations. Nine meet the new reviewer condition alone. Only two also connect the build and unchanged deployment. These counts describe the authored matrix, not customer error rates. The [Lean model](../lean/ReleaseEvidence.lean) proves the finite exercise admits only a matched review, a direct or qualified squash path and unchanged bytes. The model also shows why a revised build and deployment can pass independently while failing continuity. The replay checks 48 current examples and 96 same-release comparisons against JavaScript, assuming an earlier supported packet of the same scope. The finite reply model also establishes that only an unsupported claim with an earlier sent confirmation routes to a correction. The JavaScript replay checks all three reply states per comparison. The proof does not establish parser correctness, evidence authenticity or correctness for arbitrary imports.
+The [tests](../../demo/release.test.mjs) exercise the original 36 synthetic combinations. Nine meet the new reviewer condition alone. Only two also connect the build and unchanged deployment. These counts describe the authored matrix, not customer error rates. The [Lean model](../../lean/ReleaseEvidence.lean) proves the finite exercise admits only a matched review, a direct or qualified squash path and unchanged bytes. The model also shows why a revised build and deployment can pass independently while failing continuity. The replay checks 48 current examples and 96 same-release comparisons against JavaScript, assuming an earlier supported packet of the same scope. The finite reply model also establishes that only an unsupported claim with an earlier sent confirmation routes to a correction. The JavaScript replay checks all three reply states per comparison. The proof does not establish parser correctness, evidence authenticity or correctness for arbitrary imports.
 
 ```sh
 node --test demo/release.test.mjs
@@ -106,3 +91,24 @@ node --test demo/release.test.mjs
 ```
 
 A credible baseline is a signed artifact verifier plus a structured response template. Compare the same unseen cases on unsupported confirmations, necessary holds, omitted follow-up, disclosure of internal references and time to a usable reply. A clean synthetic run alone cannot establish a practical advantage.
+
+## Browser simulation
+
+Start with the [Eastbank email](https://safetymp.github.io/SOC-2/). Open **Technical · Inspect and change the evidence** in the attachment to vary reviewer independence, the connection between versions, the prepared file and the delivery listing. Preview a reply and expand **Technical evidence for this reply** in the private note. Compare the source records and choose a follow-up. The exercise updates the evidence in place and asks for a fresh decision.
+
+## How Priya chooses what to reopen
+
+The [inbox model](../../demo/reply.mjs) runs the same release comparison separately for each of three fictional deliveries. Eastbank’s evidence and correspondence are editable. Brook Foods has matching records. Field Market has a draft and lacks a current delivery listing. Each comparison covers only one delivery. This simulation does not monitor email or discover other customers.
+
+The exercise counts an unresolved answer left alone as a missed issue. It counts reopening a supported answer as a needless review. The same comparison supplies the reference result for all three plans. That makes the tradeoff easy to inspect, but cannot measure the tool’s accuracy against actual customer outcomes.
+
+Assume a full review takes 15 minutes. The third plan adds the chosen preparation time for all three comparisons and includes a full review of each unresolved answer. Gathering the evidence can erase the advantage. Give a reviewer unseen cases with independently checked answers to test whether a checklist could do the same work for less.
+
+## Separate technical exercises
+
+The [release review](https://safetymp.github.io/SOC-2/#release) tests a single customer claim. It uses synthetic records for Eastbank. The [June timeline](https://safetymp.github.io/SOC-2/#case) shows a separate version of the same fictional release. Its quarter register spans multiple changes. Never combine their records.
+
+1. Set **Second approval** to **Bob approved candidate B**. Two independent reviewers now cover B.
+2. Select the verified squash link. The commit ID changes, but the qualified mapping still connects the reviewed content to the build.
+3. Select **One byte changed**. The filename stays the same. The contents change from `route=2` to `route=3` with no trailing newline. The customer draft withdraws confirmation. Check the full SHA-256 values and the internal request for the release owner.
+4. Switch to an earlier approval and remove the deployment record. Both gaps need follow-up. The reply never includes the internal references.

@@ -5,7 +5,7 @@ The scope, observations, verification counts, and deployment sequence below are
 retained for provenance. The workspace now also supports private real GitHub
 assessments and exported-review restoration; Pages deploys from `main` through
 GitHub Actions. Use the [current architecture](../reference/architecture.md),
-[local assessment guide](../local-github-assessment.md), and [workspace guide](../../demo/README.md)
+[local assessment guide](../guides/local-github-assessment.md), and [workspace guide](../../demo/README.md)
 for current behavior.
 
 ---

@@ -1,6 +1,6 @@
 # How the evaluator assigns a verdict
 
-[Documentation](../README.md) · [Architecture](architecture.md) · [Reading a GitHub report](../local-github-assessment.md#what-the-results-mean)
+[Documentation](../README.md) · [Architecture](architecture.md) · [Reading a GitHub report](../guides/local-github-assessment.md#what-the-results-mean)
 
 A repository that requires a single approving review can fail the two-reviewer rule. If the collector cannot read the rule, the result is missing evidence. Those two outcomes call for different follow-up. Check the observed settings for a failure and the collection diagnostics for missing evidence.
 
@@ -14,13 +14,13 @@ For multi-control packages, the real GitHub assessment and reference runner use 
 
 ## Collector limits
 
-A repeated workflow ID makes the [GitHub workflow inventory](../../lean/WorkflowInventory.lean) incomplete even if the row count matches the reported total. See [collection rules and limits](../local-github-assessment.md).
+A repeated workflow ID makes the [GitHub workflow inventory](../../lean/WorkflowInventory.lean) incomplete even if the row count matches the reported total. See [collection rules and limits](../guides/local-github-assessment.md).
 
 The Terraform sensor credits an S3 bucket with encryption evidence only when it sees a supported default algorithm and one configuration attributable to that bucket. Its Lean-generated rule rejects conflicting configurations and ambiguous owners. Unknown target values earn no credit. The plan records a proposed configuration. Deployed encryption and KMS key ownership need separate observations. [Model](../../lean/S3Binding.lean) · [Sensor](../../sensors/terraform.py)
 
 ## Verify the rules
 
-From the repository root, install the [Python and OPA prerequisites](../local-github-assessment.md#collect-and-open) and Elan for the pinned Lean toolchain. Run the checks below.
+From the repository root, install the [Python and OPA prerequisites](../guides/local-github-assessment.md#collect-and-open) and Elan for the pinned Lean toolchain. Run the checks below.
 
 ```sh
 ./scripts/check-lean.sh

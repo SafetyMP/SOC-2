@@ -553,7 +553,7 @@ export function replyThread() {
       </div>
     </div>
     <nav aria-label="Technical documentation">
-      <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md" target="_blank" rel="noopener noreferrer">Technical guide to private reviews ↗</a>
+      <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/guides/release-evidence.md" target="_blank" rel="noopener noreferrer">Technical guide to private reviews ↗</a>
     </nav>
     <p class="reply-note">SOC-2 helps teams check their own records before answering customers. This exercise uses fictional records. It cannot prove receipt or certify compliance.</p>
   </article>`;

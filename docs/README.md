@@ -1,30 +1,27 @@
 # SOC-2 documentation
 
-[Project README](../README.md) · [Try the synthetic demo](https://safetymp.github.io/SOC-2/) · [Technical evidence guide](release-evidence.md)
+[Project overview](../README.md) · [Architecture and data boundaries](reference/architecture.md) · [Contributing](../.github/CONTRIBUTING.md)
 
-## Choose a path
+## Local workflows
 
-| Task | Guide |
+| Guide | Start here |
 | --- | --- |
-| Revisit a customer confirmation after a correction | [Interactive business case](https://safetymp.github.io/SOC-2/) · [Reply history and follow-up](release-evidence.md#route-the-reply) |
-| Decide whether to close a repository settings ticket | [Repository owner exercise](../demo/README.md#repository-owner) |
-| Check a release or compare two sanitized packets for an earlier reply | [Release evidence](release-evidence.md) |
-| Walk through a fictional release or regenerate a sample report | [Workspace guide](../demo/README.md) |
-| Collect three GitHub checks for one real repository and reopen a review | [Local assessment](local-github-assessment.md#collect-and-open) |
-| Understand a failure or investigate missing evidence | [Results and scope](local-github-assessment.md#what-the-results-mean) · [Evidence verdicts](reference/evidence-verdicts.md) |
-| Check where reports and notes are stored | [Local data boundary](local-github-assessment.md#local-data-boundary) · [Security policy](../.github/SECURITY.md) |
-| Change a policy or contribute a fix | [Contributing](../.github/CONTRIBUTING.md) · [Code of conduct](../.github/CODE_OF_CONDUCT.md) · [Agent guide](../AGENTS.md) · [Reading index](../llms.txt) |
+| [Release evidence](guides/release-evidence.md) | [Review one packet](guides/release-evidence.md#review-a-sanitized-packet-offline) · [Compare revisions](guides/release-evidence.md#recheck-an-earlier-draft) · [Route a reply](guides/release-evidence.md#route-the-reply) · [Input contract](guides/release-evidence.md#input-contract) |
+| [GitHub assessment](guides/local-github-assessment.md) | [Collect and open a report](guides/local-github-assessment.md#collect-and-open) · [Read the results](guides/local-github-assessment.md#what-the-results-mean) · [Troubleshoot](guides/local-github-assessment.md#permissions-and-troubleshooting) · [Protect private evidence](guides/local-github-assessment.md#local-data-boundary) |
 
-## Current reference
-
-The [architecture guide](reference/architecture.md) separates the private release review, GitHub settings assessment, public demo and reference runner. Only the settings assessment collects observations from a named repository.
+## Implementation reference
 
 | Component | What to look for |
 | --- | --- |
+| [Evidence verdicts](reference/evidence-verdicts.md) | How the policy engine distinguishes a passing observation from an unavailable or conflicting input |
 | [Catalog](../catalog/README.md) and [policies](../policies/) | Control IDs, coverage by workflow and executable Rego checks |
 | [Sensors](../sensors/README.md) and [engine](../engine/README.md) | Normalized inputs, collector limits, evaluation and scoring |
 | [Procedural evidence](../procedural/README.md) | Sample file-presence and review-date checks |
 | [Evidence utilities](../evidence/README.md) | Optional reference locker and packaging outside the private workflow |
 | [Exception examples](../exceptions/README.md) | Waiver overlays for the reference runner. Review notes grant no waiver. |
 
-[Historical designs and past validation](history/README.md) are preserved separately.
+## Simulation and development
+
+The [business demo](https://safetymp.github.io/SOC-2/) runs entirely on fictional records. The [workspace guide](../demo/README.md) covers the customer case, [repository owner exercise](../demo/README.md#repository-owner), fixture generation and local web development.
+
+[Security](../.github/SECURITY.md) · [Code of conduct](../.github/CODE_OF_CONDUCT.md) · [Agent instructions](../AGENTS.md) · [Reading index](../llms.txt) · [Historical designs and validation](history/README.md)

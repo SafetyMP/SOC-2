@@ -131,7 +131,7 @@ export function mountReleasePanel(main) {
       <p>GitHub settings stay the same in every example. Only the records for this release change. These fictional records cannot establish SOC 2 compliance.</p>
       <div>
         <a href="#case">Explore the June timeline and quarter register</a>
-        ${projectLink('docs/release-evidence.md','Review rules and local use')}
+        ${projectLink('docs/guides/release-evidence.md','Review rules and local use')}
         ${projectLink('demo/release.mjs','release.mjs · assessRelease and compareRelease')}
         ${projectLink('demo/release.test.mjs','release.test.mjs · regression cases')}
         ${projectLink('scripts/review-release.mjs','review-release.mjs · offline CLI')}
@@ -272,7 +272,7 @@ export function mountSettingsPanel(main) {
       <p>These fictional readings illustrate the three local GitHub checks. No credentials or uploads. The exercise provides no audit opinion or certification.</p>
       <div>
         <a href="#release">Check REL-204 separately</a>
-        ${projectLink('docs/local-github-assessment.md','Run these checks privately')}
+        ${projectLink('docs/guides/local-github-assessment.md','Run these checks privately')}
         ${projectLink('demo/model.mjs','model.mjs · settingsHandoff')}
         ${projectLink('scripts/assess_github.py','assess_github.py · local assessment')}
         ${projectLink('scripts/test_assess_github.py','test_assess_github.py · coverage')}

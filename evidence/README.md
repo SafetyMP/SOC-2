@@ -1,6 +1,6 @@
 # Evidence files and reference locker
 
-The current [real GitHub assessment](../docs/local-github-assessment.md) writes
+The current [real GitHub assessment](../docs/guides/local-github-assessment.md) writes
 private `report.json` and sanitized `evidence.json` files outside Git checkouts.
 It does not use Docker, the legacy locker, sample waivers, or framework packaging.
 The local workspace reads only an explicitly selected report or exported review;

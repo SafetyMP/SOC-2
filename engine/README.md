@@ -18,7 +18,7 @@ python3 scripts/export_workspace.py --output workspace-report.json
 The real command evaluates exactly three GitHub controls, leaves the other 34
 catalog controls outside scope, and applies no sample waivers. Unreadable settings
 or unavailable evaluation become MISSING. See the
-[setup and privacy guide](../docs/local-github-assessment.md).
+[setup and privacy guide](../docs/guides/local-github-assessment.md).
 
 ## Reference runner
 

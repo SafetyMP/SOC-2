@@ -2,6 +2,8 @@
 
 The [customer assurance case](https://safetymp.github.io/SOC-2/) opens in Priya’s fictional inbox. She leads customer assurance at a routing software company.
 
+[SafetyMP · When should a supplier revisit a customer promise?](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/soc.md)
+
 ### Compare three ways to handle three replies
 
 1. **Reuse every answer** leaves a sent claim at Eastbank uncorrected and risks letting an unsupported draft go to Field Market.
@@ -42,7 +44,7 @@ The separate exercises below remain available for earlier bookmarks. Use **Back 
 
 ### Release evidence
 
-Open the [release review](https://safetymp.github.io/SOC-2/#release). Switch the second approval to candidate B, change one byte of the deployed file, then compare the customer draft with the internal follow-up. The [release guide](../docs/release-evidence.md) explains the synthetic alternatives and separate private CLI.
+Open the [release review](https://safetymp.github.io/SOC-2/#release). Switch the second approval to candidate B, change one byte of the deployed file, then compare the customer draft with the internal follow-up. The [release guide](../docs/guides/release-evidence.md) explains the synthetic alternatives and separate private CLI.
 
 [Compare the revised records with Priya’s earlier draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release). Both packets pass in isolation. The deployed bytes differ between them. Check the conditional customer wording, then restore the original file to clear the follow-up.
 
@@ -84,7 +86,7 @@ is required; Python and Rego supply configuration verdicts. The release exercise
 
 ## Assess a real repository
 
-Follow the [local GitHub assessment guide](../docs/local-github-assessment.md). The
+Follow the [local GitHub assessment guide](../docs/guides/local-github-assessment.md). The
 local collector evaluates three GitHub checks with private evidence files. Start
 the viewer with `--report /absolute/path/report.json` to open those results.
 Use `--report /absolute/path/review.json` to open an exported review and restore

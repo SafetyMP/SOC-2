@@ -10,7 +10,7 @@ plan a verifiable next action. Start with the [project overview](../README.md),
 
 - Explore the [public sample](https://safetymp.github.io/SOC-2/) without accounts or
   credentials. Its source data is synthetic.
-- Follow the [local assessment guide](../docs/local-github-assessment.md) for one real
+- Follow the [local assessment guide](../docs/guides/local-github-assessment.md) for one real
   GitHub repository. That workflow assesses three configuration checks, leaves
   other controls outside scope, and keeps evidence outside the checkout.
 - Use the [workspace guide](../demo/README.md) for browser development, fixture
