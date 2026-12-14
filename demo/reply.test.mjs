@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { customerCase, followUps, nextDecision, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
+import { customerCase, expansionDecision, followUps, nextDecision, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
 import { replyState } from "./release-panel.mjs";
 import { compareRelease, releaseExample } from "./release.mjs";
 
@@ -147,4 +147,38 @@ test("all 270 proof and correspondence states route the unresolved issues and pr
     count++;
   }
   assert.equal(count, 270);
+});
+
+
+test("Eastbank compares a paper trial with changing both depots, separately from approval", () => {
+  const ready = customerCase('same','sent');
+  const decision = (plan, north, south) => expansionDecision(ready, 'retain', {device:'2', north, south}, plan);
+  assert.equal(decision('south','trial','unknown').verdict, 'wait');
+  assert.equal(decision('north','trial','unknown').verdict, 'north');
+  assert.match(decision('north','trial','unknown').note, /Paper still directs drivers/);
+  assert.match(decision('both','tested','trial').note, /South still needs/);
+  assert.match(decision('wait','tested','tested').note, /copying stops/);
+  assert.equal(decision('both','tested','tested').verdict, 'both');
+  assert.throws(() => decision('undefined','tested','tested'), /Unknown expansion plan/);
+});
+
+test("no dispatch proposal can override unresolved supplier evidence or missing site checks", () => {
+  for (const record of ['same','revised','missing'])
+  for (const prior of ['sent','unsent','unknown'])
+  for (const action of ['retain','correct','verify','hold',undefined])
+  for (const device of ['unknown','2','3'])
+  for (const north of ['unknown','trial','tested'])
+  for (const south of ['unknown','trial','tested']) {
+    const data = customerCase(record,prior);
+    const reports = {device,north,south};
+    const confirmed = record === 'same' && action === 'retain' && device === '2';
+    for (const plan of ['wait','north','south','both']) {
+      const ready = plan === 'both' ? north === 'tested' && south === 'tested' : ['tested','trial'].includes(reports[plan]);
+      assert.equal(expansionDecision(data,action,reports,plan).verdict, confirmed && ready ? plan : 'wait');
+    }
+  }
+  const changed = customerCase('same','sent',{review:'duplicate'});
+  const reports = { device:'2',north:'tested',south:'tested' };
+  assert.equal(expansionDecision(changed,'retain',reports,'both').verdict,'wait');
+  assert.match(outcome(changed,'same','stand'), /SafetyMP\/SafetyMP\/blob\/main\/docs\/lessons\/soc[.]md" target="_blank" rel="noopener noreferrer"/);
 });

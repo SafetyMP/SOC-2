@@ -185,3 +185,24 @@
 #proof-restore { margin-right:1rem; }
 #inspect-proof { padding-top:.2rem; }
 #inspect-proof summary { min-height:2.75rem; }
+
+/* Eastbank's internal dispatch message stays distinct from the customer draft. */
+.eastbank-note { border-left:.3rem solid #d5a134; padding:.95rem 1rem; background:#fffbf0; margin:1rem 0 1.4rem; }
+.eastbank-note .mail-sender { padding-bottom:.7rem; border-bottom:1px solid #ddcfaa; }
+.eastbank-note h3 { font-size:1.15rem; }
+.depot-buttons { margin:.7rem 0; display:flex; gap:.5rem; flex-wrap:wrap; }
+.depot-buttons button {
+  color:var(--navy); background:white; border:1px solid #889aaa; border-radius:.45rem;
+  padding:.5rem .8rem; text-decoration:none;
+}
+.depot-buttons button:hover { border-color:var(--navy); background:#e8eff5; }
+.depot-buttons button[aria-pressed=true] { color:white; background:var(--navy); border-color:var(--navy); }
+#device-response { margin-bottom:1rem; color:#685019; font-weight:550; }
+#depot-decision { padding:.8rem 1rem; background:white; border:1px solid #ddcfaa; border-radius:.5rem; }
+.review-test { border-top:1px solid var(--rule); padding-top:1rem; margin-top:1.5rem; }
+.review-test a { display:inline-block; padding-top:.6rem; }
+@media (max-width:40rem) {
+  .eastbank-note { padding:.8rem .7rem; }
+  .depot-buttons button { flex:1 1 8rem; }
+  .depot-buttons [data-device] { flex-basis:10rem; }
+}

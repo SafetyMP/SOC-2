@@ -168,6 +168,118 @@ const ownerActions = {
   verify: ['Check the sent folder', 'Priya needs the message history before deciding whether Alex needs a correction.'],
 };
 
+// Eastbank's fictional operating rules are separate from Cedarline's release checks.
+// Each depot reports on Route 2. A displayed route name cannot authenticate a file.
+const plans = {
+  wait: 'Keep paper at both',
+  north: 'Trial North',
+  south: 'Trial South',
+  both: 'Switch both depots',
+};
+
+export function expansionDecision({ result, fields }, action, { device, north, south }, plan) {
+  if (!Object.hasOwn(plans, plan)) throw Error('Unknown expansion plan.');
+  const waiting = plan === 'wait';
+  const blocked = reason => ({
+    verdict: 'wait',
+    title: waiting ? 'Keep both depots on paper.' : 'Postpone this plan.',
+    note: reason + ' Dispatchers still have to copy each stop by hand.',
+  });
+  if (!result.supported) {
+    return blocked({
+      correct:'Priya needs to correct the earlier answer and resolve the disputed approval before Alex can rely on it.',
+      hold:'Priya needs to hold the unsent draft and resolve the gap in the records before confirming the route.',
+      verify:'Priya needs to check her sent folder and resolve the approval question.',
+    }[result.disposition]);
+  }
+  if (action !== 'retain') return blocked('Choose the device check in Priya’s reply above. Alex needs to know which listed route to compare with the one on screen.');
+  if (!['2','3'].includes(device)) return blocked('Alex still needs a report from the drivers at the existing depot.');
+  if (device !== fields.listed) return blocked('The delivery manager must explain why the drivers see a different route.');
+  const ready = state => state === 'trial' || state === 'tested';
+  const both = north === 'tested' && south === 'tested';
+  const first = ready(north) ? 'North' : ready(south) ? 'South' : '';
+  if (!first) return blocked('Neither depot manager has checked Route 2 against the store list.');
+  if (waiting) return { verdict:'wait', title:'Paper stays in use.',
+    note: both ? 'Both depots have rehearsed the switch. Waiting leaves both teams copying stops. Alex should name the remaining concern before delaying.'
+      : first + ' could test Route 2 alongside paper dispatch this week. Waiting delays that comparison.' };
+  if (plan === 'both') {
+    if (both) return { verdict:'both', title:'Both depots can switch in this exercise.',
+      note:'North and South can retire hand-copied dispatch sheets. Each manager checks the first dispatch against the store list and returns to paper if any stop differs.' };
+    const missing = north === 'tested' ? 'South still needs' : south === 'tested' ? 'North still needs' : 'Both depots still need';
+    return { verdict:'wait', title:'Keep paper in charge.',
+      note: missing + ' a successful rehearsal and a paper backup. Try a parallel run at ' + first + ' while the managers finish their checks.' };
+  }
+  const site = plan === 'north' ? 'North' : 'South';
+  const other = plan === 'north' ? 'South' : 'North';
+  if (!ready({north,south}[plan])) return blocked(site + ' has no store check. Try ' + other + ' instead.');
+  return { verdict:plan, title:'Run a parallel trial at ' + site + '.',
+    note:'Paper still directs drivers at both depots. The ' + site + ' manager compares every proposed stop with the dispatch sheet before the next shift.' +
+      (both ? ' Repeating a completed rehearsal delays the switch.' : ' A difference keeps that depot on paper.') };
+}
+
+function eastbankNote() {
+  return `<section class="eastbank-note" aria-label="Eastbank dispatch decision">
+    <div class="mail-sender">
+      <span class="mail-avatar" aria-hidden="true">A</span>
+      <div><strong>Alex · Eastbank operations</strong><p>To North and South depot managers</p></div>
+      <span>Friday, 7:00 AM · Simulation</span>
+    </div>
+    <h3>Which depots should switch on Monday?</h3>
+    <p>Take Alex’s seat. Suppose Priya follows through on your choice above. Check what our drivers see at the existing depot.</p>
+    <div class="depot-buttons" role="group" aria-label="Existing depot device report">
+      <button data-device="unknown">No report</button>
+      <button data-device="2">Drivers see Route 2</button>
+      <button data-device="3">Drivers see Route 3</button>
+    </div>
+    <p id="device-response" role="status"></p>
+    <p>Before a trial, the manager checks Route 2 against the depot’s store list. A switch also needs a successful trial and paper instructions ready as a backup.</p>
+    <div class="proof-fields">
+      ${['north','south'].map(site => `<label>${site === 'north' ? 'North' : 'South'} depot
+        <select id="depot-${site}">
+          <option value="unknown">No check yet</option>
+          <option value="trial">Store list checked</option>
+          <option value="tested">Trial passed with backup</option>
+        </select>
+      </label>`).join('')}
+    </div>
+    <div class="depot-buttons" role="group" aria-label="Propose a plan for Monday">
+      ${Object.entries(plans).map(([plan,label]) => `<button data-plan="${plan}">${label}</button>`).join('')}
+    </div>
+    <div id="depot-decision" role="status"></div>
+  </section>`;
+}
+
+function mountEastbank(panel, selected, reports) {
+  const note = panel.querySelector('.eastbank-note');
+  let action;
+  let plan;
+  function render() {
+    for (const b of note.querySelectorAll('[data-device]')) b.setAttribute('aria-pressed', b.dataset.device === reports.device);
+    for (const b of note.querySelectorAll('[data-plan]')) b.setAttribute('aria-pressed', b.dataset.plan === plan);
+    const message = note.querySelector('#device-response');
+    message.textContent = reports.device === 'unknown' ? 'No device report yet.'
+      : selected.fields.listed === 'none' ? 'Cedarline has no listed file to compare with this report.'
+      : reports.device === selected.fields.listed ? 'The displayed route matches today’s listing. A name on screen cannot prove which file arrived.'
+      : 'The displayed route differs from today’s listing. Keep the expansion question open while the delivery manager investigates.';
+    const box = note.querySelector('#depot-decision');
+    if (!plan) {
+      box.textContent = 'Choose Monday’s plan to see what it would change for dispatch.';
+      return;
+    }
+    const decision = expansionDecision(selected, action, reports, plan);
+    box.innerHTML = `<strong>${h(decision.title)}</strong><p>${h(decision.note)}</p>`;
+  }
+  for (const site of ['north','south']) {
+    const field = note.querySelector('#depot-' + site);
+    field.value = reports[site];
+    field.onchange = () => { reports[site] = field.value; render(); };
+  }
+  for (const b of note.querySelectorAll('[data-device]')) b.onclick = () => { reports.device = b.dataset.device; render(); };
+  for (const b of note.querySelectorAll('[data-plan]')) b.onclick = () => { plan = b.dataset.plan; render(); };
+  render();
+  return choice => { action = choice; render(); };
+}
+
 export function outcome(caseData, record, choice) {
   const { result, latest } = caseData;
   const issues = followUps(caseData);
@@ -186,12 +298,13 @@ export function outcome(caseData, record, choice) {
       <p id="reply-text">${h(result.customer)}</p>
     </section>
     <section class="mail-decision">
-      <h3>What happens next?</h3>
+      <h3>What should Priya do before Friday?</h3>
       <p>Choose what Priya does with the draft. No message leaves this exercise.</p>
       <div class="reply-actions">${Object.entries(ownerActions).map(([action, [label]]) =>
         `<button data-next="${action}">${label}</button>`).join('')}</div>
       <div id="reply-consequence" aria-live="polite"></div>
     </section>
+    ${eastbankNote()}
     <section aria-label="Private next steps" class="mail-private">
       <h3>Keep inside Cedarline</h3>
       ${issues.length ? `<p>Try a possible response from the team. Each new fact needs a fresh decision.</p>
@@ -202,6 +315,11 @@ export function outcome(caseData, record, choice) {
       ${technicalEvidence(caseData)}
     </section>
     <button id="reply-reset">Try another record</button>
+    <aside class="review-test">
+      <h3>Would a checklist work just as well?</h3>
+      <p>Priya can give two review teams the same past questions. One uses a checklist beside the sent folder. The other uses this tool to compare the same records and reply history. Count unsupported confirmations, missed corrections and needless escalations separately. Keep the checklist if it catches the same mistakes with less work.</p>
+      <a href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/soc.md" target="_blank" rel="noopener noreferrer">SafetyMP · Why a customer promise needs a second look ↗</a>
+    </aside>
   </div>`;
 }
 
@@ -234,7 +352,7 @@ export function replyThread() {
           <span>Yesterday, 9:12 AM</span>
         </div>
         <p>Hi Priya,</p>
-        <p>On Friday we decide whether to use your routing software at two more depots. A wrong route could send drivers to the wrong store. <strong>Did two people approve the route file listed in your delivery record?</strong></p>
+        <p>North and South still copy stops onto paper. We want to use Route 2. On Friday we decide whether to switch both to your software, try one alongside paper or wait. A wrong route could send a driver to the wrong store. <strong>Did two people approve the route file listed in your delivery record?</strong></p>
       </section>
       <section class="reply-work" aria-label="Reply to Alex">
         <div id="reply-form">
@@ -249,7 +367,7 @@ export function replyThread() {
             <div><strong>Software team</strong><p>To Priya only · Internal</p></div>
             <span>Today, 8:30 AM</span>
           </div>
-          <p>Priya, we updated our records for the same delivery. Can you check yesterday’s answer for Eastbank? Open the evidence below to change one fact at a time.</p>
+          <p>Priya, we usually reuse the last answer to save a second review. We updated the record for this same delivery. Can we still use yesterday’s reply?</p>
           <section id="mail-evidence" tabindex="-1" class="mail-attachment" aria-label="Internal attachment">
             <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m20 11-9 9a6 6 0 1 1-9-8l10-10a4 4 0 0 1 6 6L8 18a2 2 0 1 1-3-3l9-9"/></svg>
               Driver instructions <span>Compare records</span></h2>
@@ -274,7 +392,7 @@ export function replyThread() {
             ${proofControls()}
           </section>
           <p id="reply-update" tabindex="-1" hidden></p>
-          <p class="mail-remit"><strong>Your job as Priya</strong> &nbsp; Review the records inside Cedarline. Give Alex an answer about this one update without sharing staff names or internal files.</p>
+          <p class="mail-remit"><strong>Your job as Priya</strong> &nbsp; Check this one update inside Cedarline. Keep staff names and files private. Then take Alex’s seat and decide what changes at the depots.</p>
           <div class="reply-actions" role="group" aria-label="Would you stand by yesterday’s answer?">
             <button data-call="stand">${replyArrow} Stand by the answer</button>
             <button data-call="reopen">${replyArrow} Reopen the review</button>
@@ -293,6 +411,7 @@ export function replyThread() {
 
 export function mountReply(main) {
   main.innerHTML = replyThread();
+  const reports = { device:'unknown', north:'unknown', south:'unknown' };
   const form = main.querySelector('#reply-form');
   const record = form.querySelector('#reply-record');
   const prior = form.querySelector('#reply-prior');
@@ -364,26 +483,6 @@ export function mountReply(main) {
         box.append(button);
       }
     }
-    if (action === 'retain') {
-      const prompt = document.createElement('p');
-      prompt.textContent = 'Suppose Alex reports what the drivers see. Compare their account with the delivery record.';
-      const message = document.createElement('p');
-      message.id = 'device-response';
-      box.append(prompt);
-      for (const route of ['2', '3']) {
-        const button = document.createElement('button');
-        button.textContent = 'Drivers see Route ' + route;
-        button.dataset.device = route;
-        button.onclick = () => {
-          for (const other of box.querySelectorAll('button')) other.setAttribute('aria-pressed', other === button);
-          message.textContent = route === selected.fields.listed
-            ? 'Alex’s report agrees with the listed route. The approval record alone still cannot prove receipt.'
-            : 'Alex reports a different route. Keep the expansion question open and have the delivery manager reconcile the device record. The two approvals cover only the listed file.';
-        };
-        box.append(button);
-      }
-      box.append(message);
-    }
   }
 
   form.querySelector('#proof-restore').onclick = () => {
@@ -405,8 +504,12 @@ export function mountReply(main) {
       panel.innerHTML = outcome(selected, record.value, button.dataset.call);
       jump.textContent = 'Review reply and next steps';
       jump.setAttribute('aria-controls', 'reply-outcome');
+      const updateEastbank = mountEastbank(panel, selected, reports);
       for (const action of panel.querySelectorAll('[data-next]')) {
-        action.onclick = () => showConsequence(selected, action.dataset.next);
+        action.onclick = () => {
+          showConsequence(selected, action.dataset.next);
+          updateEastbank(action.dataset.next);
+        };
       }
       panel.querySelector('#review-inputs').onclick = () => {
         returnToReview();

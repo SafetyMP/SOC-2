@@ -2,11 +2,13 @@
 
 [**Try the Eastbank case**](https://safetymp.github.io/SOC-2/) · [Review a release privately](docs/release-evidence.md) · [Documentation](docs/README.md)
 
-Check approval records on your own computer before answering a customer. Replace names with codes and keep the technical findings private. The customer draft covers one update. A separate local check helps repository owners see which settings need attention.
+Eastbank’s dispatchers copy delivery stops onto paper. They could save time by switching two depots to routing software, but a wrong route could send a driver to the wrong store. Their supplier has already answered a question about approvals. Now two records of the same delivery identify different files.
 
-Eastbank is deciding whether to expand its routing software to two more depots. Two reviewers approved the update. Engineering now has two delivery records for the same release, and they identify different files. Can the customer rely on yesterday’s confirmation?
+**As Priya**, check whether yesterday’s answer still holds. Review the records inside the company and keep names and technical findings out of the customer reply. Compare the same discrepancy with a sent message and an unsent draft. Open **Technical · Inspect and change the evidence** to trace the difference to a reviewer, a version or a file.
 
-Open the fictional email thread as Priya, the supplier’s compliance lead. Compare each approved route with the file listed in that delivery record. Eastbank needs a separate check to establish what reached its drivers. **Stand by the answer** or **reopen the review**. Try the same evidence with a sent reply and an unsent draft. Open **Technical · Inspect and change the evidence** in the attachment. Remove the second approval, restore it, then change just the route listed for delivery. Choose how Priya should respond and see what happens when the next person checks the records. Nothing is sent.
+**As Alex**, propose a trial at one depot, switch both or stay on paper. Change the drivers’ report and each manager’s rehearsal results. A supported answer about the listed file alone cannot tell you what reached a device or whether a depot can switch. All records are fictional and nothing is sent.
+
+[SafetyMP · When should a supplier revisit a customer promise?](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/soc.md)
 
 ## Use the project
 

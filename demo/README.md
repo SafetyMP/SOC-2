@@ -4,6 +4,14 @@ The [customer assurance case](https://safetymp.github.io/SOC-2/) opens first as 
 
 Choose **Lists the original route** for **Today’s record**, **Sent to Eastbank** for **Yesterday’s reply**, then **Stand by the answer**. The listed file has two approvals. Neither record can establish which file reached the drivers. Eastbank must check its devices separately.
 
+### Make the Friday dispatch decision
+
+Choose **Ask Eastbank to check its devices** and switch roles to Alex. Suppose the current depot reports **Drivers see Route 2**. Set North to **Store list checked**. Try a parallel run at North and compare it with switching both depots. Paper still directs the drivers during the trial.
+
+Set both managers to **Trial passed with backup**. Try switching both again, then change the device report to Route 3. Which team needs to explain the difference? Return to Priya’s records. The independent depot reports remain in place for the same delivery. Review the new answer and make a fresh plan.
+
+These are Eastbank’s fictional conditions for a rollout. An on-screen route name cannot authenticate a file. The release comparator itself only checks the supplier’s records.
+
 ### Change one fact at a time
 
 1. Open **Technical · Inspect and change the evidence** in the attachment. Start with Route 2 in both records. Choose **Alice listed twice**, then restore Bob. Two entries by the same person cannot satisfy the independent review.
