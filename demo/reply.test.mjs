@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { customerCase, reportedRoutes, technicalEvidence } from "./reply.mjs";
+import { customerCase, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
 import { replyState } from "./release-panel.mjs";
 import { compareRelease, releaseExample } from "./release.mjs";
 
@@ -65,6 +65,34 @@ test("technical checks stay in the thread and reflect the exact current result",
       for (const check of data.result.checks) assert(markup.includes(check.label + " · " + check.status));
       assert(markup.includes(data.result.internal));
       assert(!markup.includes(data.result.customer));
+    }
+  }
+});
+
+test("standing by yesterday’s sent reply confirms the listed file only", () => {
+  const thread = replyThread();
+  assert.match(thread, /Did two people approve the route file listed in your delivery record[?]/);
+  assert.match(thread, /Yes, two people approved the route file listed in our delivery record[.]/);
+  assert.doesNotMatch(thread, /route (our drivers|you) received/);
+
+  const html = outcome(customerCase("same", "sent"), "same", "stand");
+  assert.match(html, /Your choice fits the records/);
+  assert.match(html, /The listed file has two approvals[.]/);
+  assert.match(html, /Eastbank still needs to check what its drivers received/);
+  assert.match(html, /do not establish which file reached you/);
+});
+
+test("neither action nor sent status can turn delivery records into proof of receipt", () => {
+  for (const record of ["same", "missing", "revised"]) {
+    for (const prior of ["sent", "unsent", "unknown"]) {
+      const data = customerCase(record, prior);
+      for (const choice of ["stand", "reopen"]) {
+        const html = outcome(data, record, choice);
+        assert.equal(html.includes("The listed file has two approvals."), record === "same");
+        assert.doesNotMatch(html, /The confirmation holds|approved the (file|route) you received/);
+        assert.match(data.result.customer, /file listed in the delivery record/);
+        assert(html.includes(data.result.customer));
+      }
     }
   }
 });

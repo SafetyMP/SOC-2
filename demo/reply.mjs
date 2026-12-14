@@ -48,16 +48,16 @@ function recordRow(label, packet) {
 
 const explanations = {
   revised: 'Yesterday’s record says Alice and Bob approved Route 2. Today’s says Route 3. Eastbank needs to know which version they approved and which one its drivers received before Friday’s decision.',
-  missing: 'Both records say Alice and Bob approved Route 2. Today’s record leaves out what the drivers received. Eastbank still needs that answer before Friday’s decision.',
+  missing: 'Both records say Alice and Bob approved Route 2. Today’s record does not list a file for delivery. Eastbank still needs that answer before Friday’s decision.',
   same: 'Both records say Alice and Bob approved Route 2 and list Route 2 for delivery. Priya can confirm the approval. Eastbank still needs to check what its drivers received before Friday’s decision.',
 };
 const nextSteps = {
   revised: 'Ask the manager who sent the update to compare what Alice and Bob reviewed with the instructions on Eastbank’s devices.',
-  missing: 'Ask the manager who sent the update for a record of the instructions Eastbank received.',
+  missing: 'Ask the manager who sent the update for the missing delivery record.',
   same: 'Have the review lead verify the reviewers’ identities. Ask Eastbank to check the route on its drivers’ devices.',
 };
 const titles = {
-  retain: 'The confirmation holds.',
+  retain: 'The listed file has two approvals.',
   correct: 'Prepare a correction.',
   hold: 'Hold the unsent draft.',
   verify: 'Check the sent folder.',
@@ -77,7 +77,7 @@ export function technicalEvidence({ result }) {
   </details>`;
 }
 
-function outcome(caseData, record, choice) {
+export function outcome(caseData, record, choice) {
   const { result, latest } = caseData;
   const agreement = (choice === 'stand') === result.supported;
   return `<div class="reply-outcome">
@@ -103,8 +103,8 @@ function outcome(caseData, record, choice) {
 
 const replyArrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5 3 11l7 6v-4c6 0 9 2 11 6-1-8-4-10-11-10Z"/></svg>';
 
-export function mountReply(main) {
-  main.innerHTML = `<article class="reply-desk">
+export function replyThread() {
+  return `<article class="reply-desk">
     <header>
       <strong><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
         Cedarline Mail</strong><span>SOC-2 · Fictional exercise</span>${depots}
@@ -119,7 +119,7 @@ export function mountReply(main) {
           <span>Yesterday, 9:12 AM</span>
         </div>
         <p>Hi Priya,</p>
-        <p>On Friday we decide whether to use your routing software at two more depots. A wrong route could send drivers to the wrong store. <strong>Did two people approve the route our drivers received?</strong></p>
+        <p>On Friday we decide whether to use your routing software at two more depots. A wrong route could send drivers to the wrong store. <strong>Did two people approve the route file listed in your delivery record?</strong></p>
       </section>
       <section class="reply-work" aria-label="Reply to Alex">
         <div id="reply-form">
@@ -127,7 +127,7 @@ export function mountReply(main) {
             <span class="mail-avatar" aria-hidden="true">P</span>
             <strong>Priya <span>(you)</span></strong>
             <span id="reply-history"></span>
-            <p>Yes, two people approved the route you received.</p>
+            <p>Yes, two people approved the route file listed in our delivery record.</p>
           </div>
           <div class="mail-sender">
             <span class="mail-avatar" aria-hidden="true">S</span>
@@ -143,8 +143,8 @@ export function mountReply(main) {
               <label>Today’s record
                 <select id="reply-record">
                   <option value="revised">Shows a different route</option>
-                  <option value="missing">Leaves delivery unknown</option>
-                  <option value="same">Confirms the original route</option>
+                  <option value="missing">Lists no delivery file</option>
+                  <option value="same">Lists the original route</option>
                 </select>
               </label>
               <label>Yesterday’s reply
@@ -171,7 +171,10 @@ export function mountReply(main) {
     </nav>
     <p class="reply-note">SOC-2 helps teams check their own records before answering customers. This exercise uses fictional records. It cannot prove receipt or certify compliance.</p>
   </article>`;
+}
 
+export function mountReply(main) {
+  main.innerHTML = replyThread();
   const form = main.querySelector('#reply-form');
   const record = form.querySelector('#reply-record');
   const prior = form.querySelector('#reply-prior');
@@ -180,7 +183,7 @@ export function mountReply(main) {
     const { earlier, current } = customerCase(record.value, prior.value);
     form.querySelector('#reply-history').textContent = prior.selectedOptions[0].textContent;
     form.querySelector('#reply-records').innerHTML = `
-      <table aria-label="Reported routing instructions"><thead><tr><th>Record</th><th>Approved</th><th>Delivered</th></tr></thead>
+      <table aria-label="Reported routing instructions"><thead><tr><th>Record</th><th>Approved</th><th>Listed for delivery</th></tr></thead>
         <tbody>${recordRow('Yesterday', earlier)}${recordRow('Today', current)}</tbody></table>`;
   }
   record.onchange = renderRecords;

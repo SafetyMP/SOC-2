@@ -6,13 +6,13 @@ Check approval records on your own computer before answering a customer. Replace
 
 Eastbank is deciding whether to expand its routing software to two more depots. Two reviewers approved the update. Engineering now has two delivery records for the same release, and they identify different files. Can the customer rely on yesterday’s confirmation?
 
-Open the fictional email thread as Priya, the supplier’s compliance lead. Compare the route each record says the reviewers approved with what drivers received. **Stand by the answer** or **reopen the review**. Try the same evidence with a sent reply and an unsent draft. Use **Technical evidence for this reply** to see the checks behind your draft without leaving the email thread. Nothing is sent.
+Open the fictional email thread as Priya, the supplier’s compliance lead. Compare each approved route with the file listed in that delivery record. Eastbank needs a separate check to establish what reached its drivers. **Stand by the answer** or **reopen the review**. Try the same evidence with a sent reply and an unsent draft. Use **Technical evidence for this reply** to see the checks behind your draft without leaving the email thread. Nothing is sent.
 
 ## Use the project
 
 | Audience | Task | Start here |
 | --- | --- | --- |
-| Assurance team | Trace approvals through the build to the deployed file, compare a correction and prepare separate drafts. | [Customer case](https://safetymp.github.io/SOC-2/) · [Offline Node.js 22 command](docs/release-evidence.md#review-a-sanitized-packet-offline) |
+| Assurance team | Trace approvals through the build to the file in the delivery record, compare a correction and prepare separate drafts. | [Customer case](https://safetymp.github.io/SOC-2/) · [Offline Node.js 22 command](docs/release-evidence.md#review-a-sanitized-packet-offline) |
 | Repository owner | Check branch protection, required reviews and status checks, and workflow presence in one GitHub repository. | [Private Python and OPA assessment](docs/local-github-assessment.md) |
 | Developer | Run the synthetic workspace and inspect the policies and tests. | [Workspace guide](demo/README.md) · [Architecture](docs/reference/architecture.md) · [Contributing](.github/CONTRIBUTING.md) |
 

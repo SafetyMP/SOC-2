@@ -99,9 +99,9 @@ export function mountReleasePanel(main) {
   main.innerHTML = `${roles('release')}<article class="release-desk">
     <header data-case-opening="soc">
       <p class="desk-tag">Cedarline Dispatch <span>·</span> REL-204 <span>·</span> Synthetic example</p>
-      <h1>Did Eastbank get the approved update?</h1>
+      <h1>Was the file in Eastbank’s delivery record approved?</h1>
       <p>On Friday, Eastbank Food Co-op decides whether to use Cedarline’s routing software at two more depots. A bad update could send drivers to the wrong stores.</p>
-      <p>Help Priya, Cedarline’s compliance lead, check whether two independent reviewers approved the version Eastbank received. Alice approved version B. <span id="release-start"><strong>Start with Bob’s approval</strong> and watch the customer reply change.</span><span id="release-tip" hidden></span></p>
+      <p>Help Priya, Cedarline’s compliance lead, check whether two independent reviewers approved the file listed in Eastbank’s delivery record. Alice approved version B. <span id="release-start"><strong>Start with Bob’s approval</strong> and watch the customer reply change.</span><span id="release-tip" hidden></span></p>
     </header>
     <button type="button" class="reply-jump" aria-controls="release-verdict"><span></span>View reply ↓</button>
     <div class="desk-columns">
@@ -109,7 +109,7 @@ export function mountReleasePanel(main) {
         ${controls()}
         <div class="prior-check">
           <label><input type="checkbox" id="release-compare" aria-describedby="prior-evidence">Compare with Priya’s earlier draft</label>
-          <p id="prior-evidence">Alice and Bob approved B. The direct build matched the deployed file. Can Priya still stand behind that answer?</p>
+          <p id="prior-evidence">Alice and Bob approved B. The direct build matched the file in the delivery record. Can Priya still stand behind that answer?</p>
           <label id="revised-option" hidden><input type="checkbox" id="release-rebuilt">The new build record also says route=3</label>
           <p id="continuity" hidden></p>
         </div>
@@ -205,7 +205,7 @@ export function mountReleasePanel(main) {
       : (result.supported ? 'Supported for this release' : 'Release unconfirmed');
     desk.querySelector('.reply-jump span').textContent = result.supported ? 'Claim supported' : 'Claim unconfirmed';
     desk.querySelector('#release-next').textContent = result.supported
-      ? 'Both approvals trace through the build to the deployed file.'
+      ? 'Both approvals trace through the build to the file in the delivery record. Check receipt separately.'
       : gaps.map(check => check.label + ' · ' + check.status).join('\n');
     const requests = gaps.map(check => check.owner + ' · ' + check.detail);
     if (!requests.length) requests.push('Confirm who supplied each record and verify the reviewers’ identities before sharing the reply.');
