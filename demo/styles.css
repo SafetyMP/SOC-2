@@ -509,7 +509,6 @@ nav .count {background: #50454b; color: #fff;}
 .settings-choices {display:grid;gap:.45rem;margin-top:1rem;}
 .settings-choices button {text-align:left;color:white;background:#632b43;border:1px solid #d0a4b6;}
 .settings-choices button[aria-pressed=true] {background:#f9ebc7;color:#411327;font-weight:650;}
-.settings-choices button:focus-visible {outline:3px solid white!important;}
 .settings-desk .settings-feedback {font-weight:650;margin:0 0 .55rem;color:var(--wine);}
 .settings-desk .desk-output h3 {font-size:1.45rem;}
 @media(max-width:760px) {
@@ -536,3 +535,43 @@ nav .count {background: #50454b; color: #fff;}
 .local-provider summary,.local-commands summary { font-weight:650; cursor:pointer; color:#68233f; }
 .local-commands p,.local-review-tools p,.local-provider p { margin:.75rem 0 1rem; line-height:1.6; color:#494149; }
 .local-commands a { color:#68233f; font-weight:600; text-decoration:underline; }
+
+/* Keep secondary text legible on the workspace's tinted panels and table rows. */
+.eyebrow { color:#741b37; }
+.metric-value span, .control-table th, .control-id, .metadata dt, .row-open { color:#495d51; }
+.section-heading .number, .explain-card p, .dialog-body p, .finding-list, .field { color:#43583f; }
+.status.missing, .status.expired { color:#75500c; }
+.status.unwired { color:#49574b; }
+.status.fail { color:#8f3c25; }
+.control-title:hover { color:#375f28; }
+.control-icon, .metric-label svg { color:#51664b; }
+.field :is(input,textarea)::placeholder, .search-wrap input::placeholder { color:#606963; opacity:1; }
+
+.breadcrumb, .brand-sub, .nav-label, .workspace-label > span:nth-child(2) > span,
+nav .count, .sidebar-bottom :is(a,p), .demo-pill, .snapshot-line,
+.page-heading .eyebrow, .real-workflow .eyebrow, .help-body .eyebrow, .focus-card .eyebrow,
+.metric-note, .section-heading .number, .control-table th, .control-id, .status,
+.plan-badge, .metadata code, .page-footer { font-size:12px; }
+.brand-sub { letter-spacing:.05em; line-height:1.25; }
+.brand-symbol { flex-shrink:0; }
+.sidebar { overflow-y:auto; }
+.control-id { overflow-wrap:anywhere; }
+.status:before { flex-shrink:0; }
+
+@media (min-width:641px) and (max-width:1180px) {
+  .heading-actions .button { font-size:12px; }
+  .topbar { min-height:68px; height:auto; flex-wrap:wrap; gap:10px; padding-block:12px; }
+}
+
+/* Pair a dark outline on light panels with a light one on dark cards. */
+:is(a,button,input,textarea,select,summary,[tabindex]):focus-visible,
+.evidence-details summary:focus-visible { outline:3px solid #80214a; outline-offset:3px; }
+.sidebar :focus-visible, .focus-card :focus-visible,
+.case-layout main .case-record :focus-visible, .case-layout main .desk-decision :focus-visible {
+  outline-color:#fff4cf;
+}
+.skip-link:focus {
+  color:#48172c; background:white; outline:3px solid #80214a; outline-offset:0;
+  box-shadow:0 0 0 6px white;
+}
+main:focus-visible { outline-offset:-3px; }
