@@ -68,17 +68,6 @@ function fingerprints(packet, changed, revisedBuild) {
   </details>`;
 }
 
-export function saveText(kind, text, filename = 'synthetic-' + kind + '.txt') {
-  const file = new Blob(['Synthetic example · ' + (kind === 'internal' ? 'Internal only' : 'Customer draft') + '\n\n', text, '\n'],
-    { type:'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 function roles(active) {
   return `<nav class="desk-roles" aria-label="Choose your role">
     <a href="#release" ${active === 'release' ? 'aria-current="page"' : ''}>
@@ -128,13 +117,13 @@ export function mountReleasePanel(main) {
           <h3 id="release-title">Customer reply</h3>
           <p id="release-action" hidden></p>
           <p id="release-customer"></p>
-          <button type="button" data-release-export="customer">Download reply</button>
+          <details><summary>What can Eastbank rely on?</summary><p id="release-boundary"></p></details>
         </section>
         <section class="desk-output">
           <h3>Internal follow-up</h3>
           <ul id="release-requests"></ul>
           <details><summary>View private workpaper</summary><p id="release-internal"></p></details>
-          <button type="button" data-release-export="internal">Download internal note</button>
+          <button type="button" id="review-gap">Review evidence</button>
         </section>
       </section>
     </div>
@@ -181,8 +170,9 @@ export function mountReleasePanel(main) {
     desk.querySelector('#release-title').textContent = ({
       verify:'Possible correction if already shared', correct:'Correction draft', hold:'Holding reply',
     })[result.disposition] ?? 'Customer reply';
-    desk.querySelector('[data-release-export="customer"]').textContent = ['verify','correct'].includes(result.disposition)
-      ? 'Download correction draft' : 'Download reply';
+    desk.querySelector('#release-boundary').textContent = result.supported
+      ? 'The listed file has two independent approvals. Eastbank still needs to check what reached its drivers.'
+      : 'Priya cannot confirm the listed file. Use the internal follow-up below to identify who can resolve the gap.';
     const continuity = desk.querySelector('#continuity');
     continuity.hidden = !compare.checked;
     continuity.textContent = compare.checked ? 'The earlier file read route=2. ' + result.checks.at(-1).detail : '';
@@ -216,7 +206,14 @@ export function mountReleasePanel(main) {
     }));
     for (const kind of ['customer','internal']) {
       desk.querySelector('#release-' + kind).textContent = result[kind];
-      desk.querySelector(`[data-release-export="${kind}"]`).onclick = () => saveText(kind, result[kind]);
+    }
+    const firstGap = result.checks.findIndex(check => check.status !== 'matched');
+    const target = firstGap === 3 ? desk.querySelector('#release-deployment') : fields[Math.max(0,firstGap)];
+    const reviewGap = desk.querySelector('#review-gap');
+    reviewGap.textContent = firstGap === -1 ? 'Test another approval' : 'Review ' + result.checks[firstGap].label.toLowerCase();
+    reviewGap.onclick = () => {
+      target.focus();
+      target.scrollIntoView({block:'center'});
     }
   }
 
@@ -306,8 +303,17 @@ export function mountSettingsPanel(main) {
     result.innerHTML = `<p class="settings-feedback">${h(note.feedback)}</p>
       <h3>${h(note.title)}</h3>
       <p>${h(note.task)}</p><p>${h(note.limit)}</p>
-      <button type="button">Download ${current.time} handoff</button>`;
-    result.querySelector('button').addEventListener('click',()=>saveText('internal', note.text, note.filename));
+      <details><summary>Priya’s handoff · ${current.time} UTC</summary>
+        <p>9 July 2026 · routing / main</p>
+        <ul>${['Branch protection','Review rule','Workflow list'].map((label,i)=>`<li>${label} · ${current.results[i]}</li>`).join('')}</ul>
+        <p>${note.action === 'close' ? 'Priya can keep the settings result and ask the release owner for the approval history.' : 'The ticket stays open until the next reading addresses this gap.'}</p>
+      </details>
+      <button type="button">${current === settingsReads.at(-1) ? 'Replay from 09:00' : 'Review the next reading'}</button>`;
+    result.querySelector('button').addEventListener('click',()=>{
+      const index = (settingsReads.indexOf(current) + 1) % settingsReads.length;
+      select(settingsReads[index]);
+      times[index].focus();
+    });
     result.scrollIntoView({block:'nearest'});
   }));
   select(settingsReads[0]);

@@ -4,7 +4,22 @@ The [customer assurance case](https://safetymp.github.io/SOC-2/) opens first as 
 
 Choose **Lists the original route** for **Today’s record**, **Sent to Eastbank** for **Yesterday’s reply**, then **Stand by the answer**. The listed file has two approvals. Neither record can establish which file reached the drivers. Eastbank must check its devices separately.
 
-Open **Technical evidence for this reply** under **Keep inside Cedarline** to inspect all four checks and the full private record. Closing the evidence keeps the same draft. **Try another record** returns to the email with your current selections. The technical guide opens separately.
+### Make the Friday dispatch decision
+
+Choose **Ask Eastbank to check its devices** and switch roles to Alex. Suppose the current depot reports **Drivers see Route 2**. Set North to **Store list checked**. Try a parallel run at North and compare it with switching both depots. Paper still directs the drivers during the trial.
+
+Set both managers to **Trial passed with backup**. Try switching both again, then change the device report to Route 3. Which team needs to explain the difference? Return to Priya’s records. The independent depot reports remain in place for the same delivery. Review the new answer and make a fresh plan.
+
+These are Eastbank’s fictional conditions for a rollout. An on-screen route name cannot authenticate a file. The release comparator itself only checks the supplier’s records.
+
+### Change one fact at a time
+
+1. Open **Technical · Inspect and change the evidence** in the attachment. Start with Route 2 in both records. Choose **Alice listed twice**, then restore Bob. Two entries by the same person cannot satisfy the independent review.
+2. Choose **Combined · link missing** to remove the link between the reviewed version and the one used to make the file. Restore the link. Change only the listing to Route 3 and compare the third and fourth checks. Change the instructions to Route 3 too. The file now agrees with today’s listing but conflicts with yesterday’s.
+3. **Restore starting evidence** resets those inputs to the chosen example. **Return to Priya’s decision** keeps the edited evidence and reply history. Pick a response and consider its consequences for Alex. Use **Technical evidence for this reply** to inspect the two source records or return to the inputs.
+4. In **Keep inside Cedarline**, try a possible response from an owner. Each response changes only the disputed evidence it addresses and clears the outdated draft. An unknown reply history lets you test finding a sent copy or an unsent draft. If the approvals hold, try both device reports from Eastbank. A device disagreement still needs follow-up.
+
+Every step takes place in this fictional email thread. No message is sent and no files are required.
 
 ## Technical exercises
 
@@ -20,7 +35,7 @@ Open the [release review](https://safetymp.github.io/SOC-2/#release). Switch the
 
 Compare three collections on July 9. At **09:00**, the rule requires only one reviewer. Ask the owner to raise the requirement. At **11:00**, the new rule passes, but the workflow list is unreadable. Request a new collection. At **14:00**, close the settings ticket. Try **Confirm the release approvals** at each time and see why that conclusion needs a separate record.
 
-The download is a fictional internal note for the selected time. The exercise asks for your judgment and always exports the recommendation supported by the evidence. It does not store a decision, change GitHub or open a real report. Switching readings clears the choice.
+Read Priya’s dated handoff in place, then review the next reading. Each note shows the recommendation supported by that snapshot. It does not store a decision, change GitHub or open a real report. Switching readings clears the choice.
 
 The [assessor test](../scripts/test_assess_github.py) reads the [fixed examples](model.mjs) with Node.js 22, mocks collection and checks the three control results against the Python assessor and OPA. The browser displays those sample results without running OPA or contacting GitHub.
 

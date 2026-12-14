@@ -1,6 +1,6 @@
 # Was the file listed in the delivery record approved?
 
-Start with the [Eastbank email](https://safetymp.github.io/SOC-2/). Preview a reply and expand **Technical evidence for this reply** in the private note. Inspect each check and the full workpaper without leaving the draft.
+Start with the [Eastbank email](https://safetymp.github.io/SOC-2/). Open **Technical · Inspect and change the evidence** in the attachment to vary reviewer independence, the connection between versions, the prepared file and the delivery listing. Preview a reply and expand **Technical evidence for this reply** in the private note. Compare the source records and choose a follow-up. The exercise updates the evidence in place and asks for a fresh decision.
 
 ## Separate technical exercises
 
