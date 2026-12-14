@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { compareCall, reviewQueue, customerCase, expansionDecision, followUps, nextDecision, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
+import { releaseTrace, compareCall, reviewQueue, customerCase, expansionDecision, followUps, nextDecision, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
 import { replyState } from "./release-panel.mjs";
 import { compareRelease, releaseExample } from "./release.mjs";
 
@@ -61,7 +61,12 @@ test("technical checks stay in the thread and reflect the exact current result",
       const data = customerCase(record, state);
       const markup = technicalEvidence(data);
       assert.match(markup, /<details id="reply-evidence">/);
-      assert.doesNotMatch(markup, /href=|location[.]/);
+      const trace = releaseTrace(data);
+      assert(markup.includes(trace));
+      assert.doesNotMatch(markup.replace(trace, ""), /href=|location[.]/);
+      assert.doesNotMatch(trace, /location[.]|data-save|download|onclick/);
+      assert(trace.includes("→ supported: " + data.result.supported + " · disposition: " + data.result.disposition));
+      assert(trace.includes("assessRelease(current).supported = " + data.latest.supported));
       for (const check of data.result.checks) assert(markup.includes(check.label + " · " + check.status));
       assert.doesNotMatch(markup, /<pre>|download|data-save/);
       assert(markup.includes('Earlier reply ' + state));
@@ -217,4 +222,24 @@ test("record repairs change the review list without masking a second customer's 
   assert.match(compareCall(repaired,'all','stand'),/avoided repeating/);
   assert.match(compareCall(repaired,'compare','reopen'),/added a review/);
   assert.match(compareCall(repaired,'compare','stand'),/follows that plan/);
+});
+
+
+test("the developer trace links only to fixed GitHub sources, independent of packet contents", () => {
+  const expected = [
+    "", "demo/reply.mjs", "demo/release.mjs", "scripts/review-release.mjs",
+    "demo/release.test.mjs", "demo/reply.test.mjs", "lean/ReleaseEvidence.lean", "scripts/assess_github.py",
+  ].map(path => "https://github.com/SafetyMP/SOC-2" + (path ? "/blob/main/" + path : ""));
+  for (const prior of ["sent", "unsent", "unknown"]) {
+    const data = customerCase("revised", prior);
+    const trace = releaseTrace(data);
+    const links = [...trace.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer" aria-label="[^"]+opens GitHub in a new tab[^"]*">/g)];
+    assert.deepEqual(links.map(match => match[1]), expected);
+    assert.equal(trace.match(/href=/g).length, links.length);
+    assert(trace.includes('compareRelease(earlier, current, "' + prior + '")'));
+    assert(trace.includes("assessRelease(current).supported = true"));
+    assert(trace.includes("→ supported: false"));
+    assert(!trace.includes(data.current.build.sha256));
+    assert(!trace.includes(data.result.customer));
+  }
 });

@@ -32,6 +32,8 @@ These are Eastbank’s fictional conditions for a rollout. An on-screen route na
 3. **Restore starting evidence** resets those inputs to the chosen example. **Return to Priya’s decision** keeps the edited evidence and reply history. Pick a response and consider its consequences for Alex. Use **Technical evidence for this reply** to inspect the two source records or return to the inputs.
 4. In **Keep inside Cedarline**, try a possible response from an owner. Each response changes only the disputed evidence it addresses and clears the outdated draft. An unknown reply history lets you test finding a sent copy or an unsent draft. If the approvals hold, try both device reports from Eastbank. A device disagreement still needs follow-up.
 
+**Trace this call** appears in both technical views. Compare the current result of [assessRelease and compareRelease](release.mjs) with [the digest conflict test](release.test.mjs) and [the offline command](../scripts/review-release.mjs). Links open GitHub in a new tab. The browser uses synthetic packets and never runs the [GitHub settings collector](../scripts/assess_github.py).
+
 Every step takes place in this fictional email thread. No message is sent and no files are required.
 
 ## Technical exercises
