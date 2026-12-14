@@ -428,3 +428,61 @@ export function settingsHandoff(read, choice) {
   const filename = 'synthetic-settings-2026-07-09-' + read.time.replace(':','') + '.txt';
   return {action, title, task, feedback, limit, text, filename};
 }
+
+// Local guide shortcuts share the queue's predicates. Only a validated control
+// ID is carried to the detail dialog. Notes and report fields stay out of URLs.
+export function reviewTools(report, notes) {
+  const pending = prioritySort(filterControls(report.controls, {attention:true}));
+  const ready = filterControls(pending, {progress:'Ready for recheck', notes});
+  const current = pending[0];
+  return `<section class="panel local-review-tools">
+    <h2>Review this snapshot</h2>
+    <p>${report.mode === 'github' ? 'Private settings report · three scoped checks. Real notes stay in this tab until you export a review.' :
+      'Fixture report · synthetic evidence. Sample notes may be saved in this browser.'}
+      A plan never changes a finding. Recollect evidence to verify a fix.</p>
+    <div class="heading-actions">
+      ${current ? `<button class="button" data-control="${escapeHTML(current.id)}">Inspect ${escapeHTML(current.id)}</button>` : ''}
+      <button class="button secondary" data-action="all-findings">All findings (${pending.length})</button>
+      <button class="button secondary" data-action="ready-findings">Ready for recheck (${ready.length})</button>
+      <a class="button secondary" href="#evidence">Inspect evidence</a>
+      <button class="button secondary" data-action="unwired">Outside scope (${report.summary.unwired_count})</button>
+      <button class="button secondary" data-action="scoring">Explain score</button>
+    </div>
+  </section>`;
+}
+
+export function localCommands() {
+  return `<div class="local-commands">
+    <h2>Run from a local checkout</h2>
+    <p>These commands run separately in a terminal. The viewer cannot collect, change settings or send a message.</p>
+    <details><summary>Working locally · Release review</summary>
+      <p>Use Node.js 22 with sanitized release-v1 packets. Replace every path with an absolute path outside Git. Use a fresh output directory each time. The CLI writes internal.txt and customer-draft.txt. Review both before sharing.</p>
+      <pre>node scripts/review-release.mjs --example-supported
+node scripts/review-release.mjs INPUT.json NEW_DIRECTORY
+node scripts/review-release.mjs --compare --prior-reply unknown EARLIER.json CURRENT.json NEW_DIRECTORY</pre>
+      <p>Compare only records of one release, starting with a supported packet. Use sent or unsent when confirmed. Settings snapshots cannot substitute for release records.</p>
+      ${projectLink('docs/guides/release-evidence.md','Packet format and comparison examples')}
+    </details>
+    <details><summary>Working locally · Restore or regenerate reports</summary>
+      <p>Open an assessment or a previously exported review. To regenerate the synthetic fixture instead, use the second command with a fresh output filename. That command reads local inputs and never connects to GitHub.</p>
+      <pre>python3 scripts/serve_workspace.py --report /absolute/path/review.json
+python3 scripts/export_workspace.py --output workspace-report.json</pre>
+      <button class="button secondary" data-action="import">Open report or saved review</button>
+    </details>
+    <details><summary>Reference only · Policies, plans and framework packages</summary>
+      <p>Use a disposable checkout with synthetic data. The runner evaluates configured policies, procedural documents, expiry and waivers. The packager reads retained reference records, not the private GitHub evidence file. Its SOC 2 and ISO 27001 views are unsigned.</p>
+      <pre>python3 -m engine.run
+python3 -m evidence.packaging
+bash scripts/iac_gate.sh warn</pre>
+      <p>The example Terraform plan may fetch providers. It never applies changes. Both modes reject missing evidence. Enforce also rejects violations. The legacy --live and --org options still combine GitHub readings with example inputs.</p>
+      ${projectLink('examples/README.md','Reference inputs')} · ${projectLink('engine/README.md','Runner and overlays')}
+    </details>
+    <details><summary>Development only · Locker and implementation limits</summary>
+      <p>The optional Compose locker uses known development credentials. Local hashes lack an external witness. Keep real evidence out of this service. Cloud inventory, Kubernetes and code scanning collectors, independent replication and authenticated shared review are outside this implementation.</p>
+      <p>Check the implementation with the repository suite and separate Lean comparisons. These can test logic but cannot authenticate external evidence.</p>
+      <pre>./scripts/verify.sh
+./scripts/check-lean.sh</pre>
+      ${projectLink('evidence/README.md','Locker boundaries')} · ${projectLink('docs/reference/evidence-verdicts.md','Verdict rules and Lean coverage')}
+    </details>
+  </div>`;
+}

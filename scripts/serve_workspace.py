@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Serve the readiness workspace on loopback without exposing local directories.
 
+Without --report, open the fixture workspace or the separate business case.
+Tools & guide links to local CLI workflows and the current report’s action queue.
 This viewer has no GitHub connection, credentials, upload endpoint, or telemetry.
 An explicitly selected report or exported review is loaded once and served only
 as local-report.json. Review notes are restored by the browser, not written back.
@@ -213,8 +215,12 @@ def main() -> None:
     except OSError:
         raise SystemExit("Could not start the local viewer. Choose an unused local port.") from None
     port = server.server_address[1]
-    suffix = "?local=1" if args.report else ""
-    print(f"Local workspace: http://127.0.0.1:{port}/{suffix}", flush=True)
+    base = f"http://127.0.0.1:{port}/"
+    workspace = base + ("?local=1" if args.report else "?local=viewer")
+    print(f"Local workspace: {workspace}", flush=True)
+    print(f"Tools and next steps: {workspace}#guide", flush=True)
+    if not args.report:
+        print(f"Business case (fictional): {base}", flush=True)
     print("Loopback only. No uploads or provider connection. Press Ctrl+C to stop.", flush=True)
     try:
         server.serve_forever()

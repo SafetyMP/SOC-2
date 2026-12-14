@@ -66,6 +66,8 @@ For a revision, use `--compare --prior-reply sent|unsent|unknown` with an earlie
 | Inspect or restore a review | [Loopback server](scripts/serve_workspace.py) → [report parser and score](demo/model.mjs) → [workspace](demo/app.js). Filter the queue, inspect findings and assign owners. | [Server boundaries](scripts/test_serve_workspace.py) · [Review notes](demo/model.test.mjs) |
 | Rebuild the sample | [Exporter](scripts/export_workspace.py) evaluates configured inputs in temporary storage. Only clean source inputs receive exact commit links. | [Export and provenance tests](scripts/test_export_workspace.py) |
 
+Open **Tools & guide** in the local viewer to inspect the highest-priority finding, filter the queue to items ready for recheck, or see commands grouped by maturity. The server prints the direct tools URL. With no `--report`, the first URL opens the fixture workspace and a separate URL opens the fictional case.
+
 The assessor writes to a new private directory and exits 2 for incomplete collection. Exit 0 can include policy failures. Reopen a report or `soc2-workspace-review-v1` file with `python3 scripts/serve_workspace.py --report /absolute/path/review.json`. Real notes stay in the tab unless exported locally. The hosted site refuses real reports. Local review exports and the reference locker use separate formats.
 
 ### Reference engine and integrations

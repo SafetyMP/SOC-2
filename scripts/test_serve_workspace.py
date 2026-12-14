@@ -6,6 +6,7 @@ from contextlib import contextmanager, redirect_stderr
 import http.client
 import io
 import json
+from unittest.mock import patch
 import os
 from pathlib import Path
 import sys
@@ -15,6 +16,7 @@ from typing import Any, Iterator
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from serve_workspace import main as serve_main
 from serve_workspace import MAX_REPORT_BYTES, WorkspaceError, new_server, read_report
 
 
@@ -50,6 +52,20 @@ def request(server: Any, path: str = "/", method: str = "GET",
         return response.status, dict(response.getheaders()), response.read()
     finally:
         connection.close()
+
+
+class LaunchTests(unittest.TestCase):
+    def test_tools_links_retain_report_mode_and_never_show_the_private_path(self) -> None:
+        for options, mode in (([], "viewer"), (["--report", "/private/review.json"], "1")):
+            with self.subTest(mode=mode), patch("serve_workspace.new_server") as server, \
+                    patch.object(sys, "argv", ["serve_workspace.py", *options]), \
+                    patch("sys.stdout", new_callable=io.StringIO) as stdout:
+                server.return_value.server_address = ("127.0.0.1", 4123)
+                serve_main()
+                output = stdout.getvalue()
+                self.assertIn(f"http://127.0.0.1:4123/?local={mode}#guide", output)
+                self.assertEqual("Business case (fictional)" in output, not options)
+                self.assertNotIn("/private/", output)
 
 
 class ViewerTests(unittest.TestCase):

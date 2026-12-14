@@ -520,3 +520,19 @@ nav .count {background: #50454b; color: #fff;}
   .desk-roles a {font-size:.87rem;padding:.35rem .42rem;}
   .desk-roles span {font-size:.8rem;}
 }
+
+/* Local viewer only. Scope shortcuts operate on the current validated report. */
+.local-review-tools,.local-provider,.local-commands { margin:1.25rem 0; }
+.local-review-tools,.local-provider,.local-commands details {
+  padding:clamp(.9rem,2vw,1.4rem); background:white; border:1px solid #d7ccd0; border-radius:.75rem;
+}
+.local-review-tools .heading-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; }
+.local-review-tools .button { min-height:2.75rem; white-space:normal; }
+.local-commands details { margin:.65rem 0; }
+.local-commands pre {
+  white-space:pre-wrap; overflow-wrap:anywhere; padding:1rem; border-radius:.5rem;
+  background:#332a31; color:#fff; line-height:1.65;
+}
+.local-provider summary,.local-commands summary { font-weight:650; cursor:pointer; color:#68233f; }
+.local-commands p,.local-review-tools p,.local-provider p { margin:.75rem 0 1rem; line-height:1.6; color:#494149; }
+.local-commands a { color:#68233f; font-weight:600; text-decoration:underline; }

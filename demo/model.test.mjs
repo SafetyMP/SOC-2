@@ -490,3 +490,25 @@ test('repository owner can distinguish a rule change, a missing read and a dated
   });
   assert.throws(()=>settingsHandoff({results:['PASS','PASS','PASS']},'close'),/synthetic settings/);
 });
+
+test('local tools use only the open snapshot and the queue progress filter', async () => {
+  const {reviewTools,localCommands}=await import('./model.mjs');
+  const report=validateReport(realReport());
+  const note={owner:'private-owner',note:'private-plan',progress:'Ready for recheck'};
+  const tools=reviewTools(report,{'CTRL-CHG-001':note,'CTRL-ACCESS-001':note});
+  assert.match(tools,/All findings \(3\)/);
+  assert.match(tools,/Ready for recheck \(1\)/);
+  assert.match(tools,/Outside scope \(34\)/);
+  assert.match(tools,/data-control="CTRL-CHG-00[128]"/);
+  assert.doesNotMatch(tools,/private-owner|private-plan|ExampleOrg|CTRL-ACCESS/);
+  const fixture=reviewTools(validateReport(copy()),{});
+  assert.match(fixture,/All findings \(11\)/);
+  assert.match(fixture,/Ready for recheck \(0\)/);
+  assert.match(fixture,/data-action="ready-findings"/);
+  const commands=localCommands();
+  assert.match(commands,/Working locally · Release review/);
+  assert.match(commands,/--compare --prior-reply unknown/);
+  assert.match(commands,/Reference only · Policies/);
+  assert.match(commands,/Development only · Locker/);
+  assert.doesNotMatch(commands,/data-action="(?:run|push)"|onclick|download=/);
+});
