@@ -227,6 +227,7 @@ export function replyThread() {
       <section class="reply-inbox" data-case-opening="soc">
         <p class="mail-folder">Inbox &nbsp; / &nbsp; Customer questions</p>
         <h1>Friday’s decision on two more depots</h1>
+        <button type="button" id="mail-jump" aria-controls="mail-evidence">Compare records and decide</button>
         <div class="mail-sender">
           <span class="mail-avatar" aria-hidden="true">A</span>
           <div><strong>Alex · Eastbank Food Co-op</strong><p>To Priya · Compliance lead at Cedarline</p></div>
@@ -249,7 +250,7 @@ export function replyThread() {
             <span>Today, 8:30 AM</span>
           </div>
           <p>Priya, we updated our records for the same delivery. Can you check yesterday’s answer for Eastbank? Open the evidence below to change one fact at a time.</p>
-          <section class="mail-attachment" aria-label="Internal attachment">
+          <section id="mail-evidence" tabindex="-1" class="mail-attachment" aria-label="Internal attachment">
             <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m20 11-9 9a6 6 0 1 1-9-8l10-10a4 4 0 0 1 6 6L8 18a2 2 0 1 1-3-3l9-9"/></svg>
               Driver instructions <span>Compare records</span></h2>
             <div id="reply-records"></div>
@@ -296,6 +297,13 @@ export function mountReply(main) {
   const record = form.querySelector('#reply-record');
   const prior = form.querySelector('#reply-prior');
   const panel = main.querySelector('#reply-result');
+  const jump = main.querySelector('#mail-jump');
+  const initialLabel = jump.textContent;
+  jump.onclick = () => {
+    const target = main.querySelector('#' + jump.getAttribute('aria-controls'));
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+  };
   const inputs = Object.fromEntries(['review','build','made','listed'].map(key => [key, form.querySelector('#proof-' + key)]));
   const update = form.querySelector('#reply-update');
   const data = () => customerCase('same', prior.value,
@@ -329,6 +337,8 @@ export function mountReply(main) {
 
   function returnToReview(message = '') {
     form.hidden = false;
+    jump.textContent = initialLabel;
+    jump.setAttribute('aria-controls', 'mail-evidence');
     renderRecords();
     if (!message) return record.focus();
     update.textContent = 'Simulated follow-up · ' + message + ' Review the revised answer.';
@@ -393,6 +403,8 @@ export function mountReply(main) {
       const selected = data();
       form.hidden = true;
       panel.innerHTML = outcome(selected, record.value, button.dataset.call);
+      jump.textContent = 'Review reply and next steps';
+      jump.setAttribute('aria-controls', 'reply-outcome');
       for (const action of panel.querySelectorAll('[data-next]')) {
         action.onclick = () => showConsequence(selected, action.dataset.next);
       }

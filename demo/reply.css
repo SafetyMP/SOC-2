@@ -38,6 +38,8 @@
   letter-spacing:-.035em;
   margin:.35rem 0 1.1rem;
 }
+#mail-jump { display:none; }
+#mail-evidence, #reply-outcome { scroll-margin-top:.75rem; }
 .mail-sender, .mail-prior { display:flex; gap:.75rem; align-items:center; font-size:.96rem; }
 .mail-sender { margin-bottom:.6rem; }
 .mail-sender p, .mail-sender > span:last-child, .mail-prior p, .mail-prior strong span {
@@ -157,7 +159,14 @@
   .reply-desk > header strong { font-size:1rem; }
   .reply-desk > header > span { font-size:.79rem; }
   .reply-desk .depot-stamp { display:none; }
-  .reply-desk h1 { margin-bottom:.85rem; }
+  .reply-desk h1 { margin-bottom:.6rem; }
+  #mail-jump {
+    display:inline-flex; align-items:center; gap:.6rem; margin-bottom:.85rem;
+    padding:.35rem .8rem; background:#fff0c7; color:var(--navy); border-radius:.45rem;
+    text-decoration:none; text-align:left;
+  }
+  #mail-jump::after { content:"↓"; font-size:1.15rem; }
+  #mail-jump:hover { background:#ffda8a; }
   .mail-sender { flex-wrap:wrap; gap:.2rem .55rem; }
   .mail-sender > span:last-child { margin-left:3.05rem; flex-basis:100%; }
   .reply-inbox > p:not(.mail-folder), .reply-work #reply-form > p, .mail-attachment, .reply-actions { margin-left:0; }
