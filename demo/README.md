@@ -1,6 +1,19 @@
 # SOC-2 readiness workspace
 
-The [customer assurance case](https://safetymp.github.io/SOC-2/) opens first as a fictional email thread. Read Alex’s question about expanding to two more depots, then compare the two accounts of one delivery in the software team’s attachment. Each account names a different route. Choose whether to stand by the answer or reopen the review. Compare the updated delivery record against the one behind the earlier assurance. Keep the records fixed and change **Yesterday’s reply** from **Sent to Eastbank** to **Still in drafts**. A correction turns into a holding reply. Check the separate internal record for what needs reconciling.
+The [customer assurance case](https://safetymp.github.io/SOC-2/) opens in Priya’s fictional inbox. She leads customer assurance at a routing software company.
+
+### Compare three ways to handle three replies
+
+1. **Reuse every answer** leaves a sent claim at Eastbank uncorrected and risks letting an unsupported draft go to Field Market.
+2. **Reopen all three** catches both problems and repeats a full review for Brook Foods even though the original and current records agree.
+3. **Compare records first** lets Priya reopen only the replies that lack support. Allow 15 minutes for a full review and change the time needed to prepare each comparison. At five minutes, this plan ties a full review of all three. Move to eight and see which plan is faster.
+4. Change Eastbank’s record to **Lists the original route**. With only one case to reopen, even the eight-minute comparison now costs less time. Change Eastbank’s second approval to **Alice listed twice** and the issue returns.
+
+The inbox projects the chosen policy across the three replies. A different decision on the Eastbank thread shows where Priya would depart from it. Nothing is sent or logged. The example excludes writing replies and resolving issues. Test the full workload before changing the team’s process.
+
+### Check the Eastbank answer
+
+Read Alex’s question about expanding to two more depots, then compare the two accounts of one delivery in the software team’s attachment. Each account names a different route. Choose whether to stand by the answer or reopen the review. Compare the updated delivery record against the one behind the earlier assurance. Keep the records fixed and change **Yesterday’s reply** from **Sent to Eastbank** to **Still in drafts**. A correction turns into a holding reply. Check the separate internal record for what needs reconciling.
 
 Choose **Lists the original route** for **Today’s record**, **Sent to Eastbank** for **Yesterday’s reply**, then **Stand by the answer**. The listed file has two approvals. Neither record can establish which file reached the drivers. Eastbank must check its devices separately.
 

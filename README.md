@@ -2,7 +2,11 @@
 
 [**Try the Eastbank case**](https://safetymp.github.io/SOC-2/) · [Review a release privately](docs/release-evidence.md) · [Documentation](docs/README.md)
 
-Eastbank’s dispatchers copy delivery stops onto paper. They could save time by switching two depots to routing software, but a wrong route could send a driver to the wrong store. Their supplier has already answered a question about approvals. Now two records of the same delivery identify different files.
+Cedarline sells routing software. Its customers want to know if two people approved the instructions listed for their drivers. Priya’s team prepared three confirmations. Then the records changed.
+
+**Lead the review.** Reusing the replies could leave Eastbank relying on a disputed answer. Reopening all three would spend time on Brook Foods even though its records agree. SOC-2 compares the original evidence with today’s record for each delivery. Priya can concentrate on the replies that need a decision.
+
+**Challenge the time saving.** Choose **Compare records first**. In this fictional inbox, two replies need follow-up. Allow three minutes to gather and compare each pair of records and the team spends 39 minutes instead of 45. At eight minutes per pair, the same plan takes 54 minutes. Try filing the evidence with each answer before buying more software.
 
 **As Priya**, check whether yesterday’s answer still holds. Review the records inside the company and keep names and technical findings out of the customer reply. Compare the same discrepancy with a sent message and an unsent draft. Open **Technical · Inspect and change the evidence** to trace the difference to a reviewer, a version or a file.
 
