@@ -87,7 +87,7 @@ The assessor writes to a new private directory and exits 2 for incomplete collec
 | Record integrity | [Locker](engine/locker.py) writes fingerprinted JSON and [hash log](evidence/log.py) checks chain consistency. The optional [Compose service](docker-compose.yml) uses known demo credentials for `--push`. No independent witness or production custody. | [Locker tests](engine/test_locker.py) · [Chain tests](evidence/test_log.py) |
 | Framework views | [Packager](evidence/packaging.py) groups latest reference records by SOC 2 and ISO 27001. It can apply a selected date and writes unsigned Markdown and JSON. | [Package tests](evidence/test_packaging.py) · [Storage guide](evidence/README.md) |
 
-Use a disposable checkout for these [synthetic examples](examples/README.md). The reference runner writes local records under `evidence/out/`. The installed `soc2-score` entry point invokes the same runner. The sample plan can fetch providers but never applies infrastructure.
+Use a disposable checkout for these [synthetic examples](examples/README.md). The reference runner writes local records under `evidence/out/`. Run `python3 -m engine.run` from the repository root. The runner resolves the [catalog](catalog/), [policies](policies/), [job list](engine/jobs.yaml) and example inputs relative to its source file. If you prefer the [soc2-score command](pyproject.toml), use an editable install (`python3 -m pip install -e .`) in your virtual environment and keep the checkout in place. The wheel alone lacks the complete input tree. The sample plan can fetch providers but never applies infrastructure.
 
 ```sh
 python3 scripts/serve_workspace.py
