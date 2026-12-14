@@ -68,7 +68,7 @@ function fingerprints(packet, changed, revisedBuild) {
   </details>`;
 }
 
-function saveText(kind, text, filename = 'synthetic-' + kind + '.txt') {
+export function saveText(kind, text, filename = 'synthetic-' + kind + '.txt') {
   const file = new Blob(['Synthetic example · ' + (kind === 'internal' ? 'Internal only' : 'Customer draft') + '\n\n', text, '\n'],
     { type:'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(file);
@@ -88,6 +88,11 @@ function roles(active) {
       <strong>Repository owner</strong><span>Check GitHub settings</span>
     </a>
   </nav>`;
+}
+
+export function replyState(params) {
+  const state = params.getAll('release-reply');
+  return state.length === 1 && ['sent', 'unsent'].includes(state[0]) ? state[0] : 'unknown';
 }
 
 export function mountReleasePanel(main) {
@@ -151,6 +156,7 @@ export function mountReleasePanel(main) {
   const compare = desk.querySelector('#release-compare');
   const revised = desk.querySelector('#release-rebuilt');
   const params = new URLSearchParams(location.search);
+  const priorReply = replyState(params);
   compare.checked = params.get('release-compare') === 'prior';
   revised.checked = params.get('release-rebuilt') === 'yes';
   const earlier = releaseExample({ review: 'matched' });
@@ -162,7 +168,7 @@ export function mountReleasePanel(main) {
     if (!changed) revised.checked = false;
     desk.querySelector('#revised-option').hidden = !changed;
     if (revised.checked) packet.build.sha256 = packet.deployment.sha256;
-    const result = compare.checked ? compareRelease(earlier, packet) : assessRelease(packet);
+    const result = compare.checked ? compareRelease(earlier, packet, priorReply) : assessRelease(packet);
     start.hidden = compare.checked;
     tip.hidden = !compare.checked;
     tip.textContent = revised.checked && result.checks.slice(0, 3).every(c => c.status === 'matched')
@@ -170,10 +176,12 @@ export function mountReleasePanel(main) {
       : 'Priya has a draft based on earlier records. Check whether she can still use it.';
     const action = desk.querySelector('#release-action');
     action.hidden = !compare.checked;
-    action.textContent = result.action ?? '';
-    desk.querySelector('#release-title').textContent = result.followUp
-      ? 'Possible correction if already shared' : 'Customer reply';
-    desk.querySelector('[data-release-export="customer"]').textContent = result.followUp
+    const status = {sent:'Sent', unsent:'Still in drafts', unknown:'Send status unknown'}[priorReply];
+    action.textContent = compare.checked ? status + ' · ' + result.action : '';
+    desk.querySelector('#release-title').textContent = ({
+      verify:'Possible correction if already shared', correct:'Correction draft', hold:'Holding reply',
+    })[result.disposition] ?? 'Customer reply';
+    desk.querySelector('[data-release-export="customer"]').textContent = ['verify','correct'].includes(result.disposition)
       ? 'Download correction draft' : 'Download reply';
     const continuity = desk.querySelector('#continuity');
     continuity.hidden = !compare.checked;

@@ -202,10 +202,45 @@ test("offline comparisons check both private inputs before writing any draft", t
   assert.equal(run("--compare", a, b, join(dir, "control")).status, 0);
   writeFileSync(b, JSON.stringify({ ...packet, deployment: null }));
   assert.equal(run("--compare", a, b, output).status, 2);
+  for (const prior of ["sent", "unsent", "unknown", "invalid"]) {
+    const dest = join(dir, prior);
+    const review = run("--compare", "--prior-reply", prior, a, b, dest);
+    if (prior === "invalid") {
+      assert.equal(review.status, 1);
+      assert(!existsSync(dest));
+      continue;
+    }
+    assert.equal(review.status, 2);
+    const expected = compareRelease(packet, { ...packet, deployment: null }, prior);
+    assert.equal(readFileSync(join(dest, "customer-draft.txt"), "utf8").trim(), expected.customer);
+    assert.equal(review.stdout.trim(), expected.action);
+  }
   const work = readFileSync(join(output, "internal.txt"), "utf8");
   for (const path of [a, b]) assert(work.includes(createHash("sha256").update(readFileSync(path)).digest("hex")));
   const reply = readFileSync(join(output, "customer-draft.txt"), "utf8");
   assert.match(reply, /^If you received confirmation/);
   assert.doesNotMatch(reply, /PRIVATE-ID|[a-f0-9]{40}/);
   assert.equal(run("--compare", a, b, output).status, 1);
+});
+
+test("reply history changes the draft and handoff without clearing a missing record", () => {
+  const latest = releaseExample({review: "matched", deployment: "missing"});
+  for (const [prior, disposition, wording] of [
+    ["sent", "correct", /^Please set aside/],
+    ["unsent", "hold", /^We are still checking/],
+    ["unknown", "verify", /^If you received/],
+  ]) {
+    const reply = compareRelease(good(), latest, prior);
+    assert.equal(reply.disposition, disposition);
+    assert.equal(reply.supported, false);
+    assert.match(reply.customer, wording);
+    assert.doesNotMatch(reply.customer, /REL-204|cedarline|PR-42|Alice|Bob|Dana|[a-f0-9]{40}/);
+    assert(reply.internal.includes("Earlier reply (operator supplied) · " + prior));
+    const retained = compareRelease(good(), good(), prior);
+    assert.equal(retained.disposition, "retain");
+    assert.equal(retained.customer, assessRelease(good()).customer);
+  }
+  for (const invalid of [null, "", "SENT", "toString"]) {
+    assert.throws(() => compareRelease(good(), latest, invalid), /Invalid prior/);
+  }
 });

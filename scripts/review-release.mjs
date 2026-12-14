@@ -8,11 +8,11 @@ import { assessRelease, compareRelease, releaseExample } from "../demo/release.m
 
 const help = `Usage: node scripts/review-release.mjs --example | --example-supported
        node scripts/review-release.mjs INPUT.json NEW_DIRECTORY
-       node scripts/review-release.mjs --compare PREVIOUS.json CURRENT.json NEW_DIRECTORY
+       node scripts/review-release.mjs --compare [--prior-reply sent|unsent|unknown] PREVIOUS.json CURRENT.json NEW_DIRECTORY
 
 Review one sanitized release-v1 JSON file under the two-reviewer policy.
 Comparison requires an earlier supported packet and the same release scope.
-Check the order of the packets and whether a confirmation was sent.
+Order the packets and verify any earlier reply. The default is unknown.
 Use absolute paths outside Git checkouts. The output parent must exist.
 Keep both drafts private pending human review. No network calls.
 Exit 0 supported, 2 incomplete or conflicting, 1 invalid file or paths.`;
@@ -70,6 +70,12 @@ function run(args) {
     return 0;
   }
   const compare = args[0] === "--compare";
+  let priorReply = "unknown";
+  if (compare && args[1] === "--prior-reply") {
+    if (!["sent", "unsent", "unknown"].includes(args[2])) throw Error("prior reply");
+    priorReply = args[2];
+    args = [args[0], ...args.slice(3)];
+  }
   if (args.length !== (compare ? 4 : 2)) {
     console.error(help);
     return 1;
@@ -80,7 +86,7 @@ function run(args) {
   checkLocation(output);
   const { packet, fingerprint } = readPacket(input);
   const previous = compare ? readPacket(args[1]) : null;
-  const result = previous ? compareRelease(previous.packet, packet) : assessRelease(packet);
+  const result = previous ? compareRelease(previous.packet, packet, priorReply) : assessRelease(packet);
   const hashes = previous
     ? "Earlier packet SHA-256 " + previous.fingerprint + "\nCurrent packet SHA-256 " + fingerprint
     : "Packet SHA-256 " + fingerprint;

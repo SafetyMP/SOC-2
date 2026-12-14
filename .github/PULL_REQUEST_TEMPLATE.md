@@ -17,4 +17,4 @@
 
 <!-- For changes to permissions, collection, imports, serving, or deployment, explain the impact on the local data boundary. -->
 
-For an undisclosed security vulnerability, follow [SECURITY.md](https://github.com/SafetyMP/SOC-2/blob/main/SECURITY.md) before opening a public PR.
+For an undisclosed security vulnerability, follow [SECURITY.md](https://github.com/SafetyMP/SOC-2/blob/main/.github/SECURITY.md) before opening a public PR.

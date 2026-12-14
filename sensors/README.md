@@ -3,7 +3,7 @@
 Sensors turn source observations into JSON consumed by OPA/Rego. The real
 repository workflow uses a dedicated conservative collector; the broader examples
 below describe policy input shapes, not implemented live collection for every
-surface. See [current architecture](../docs/architecture.md).
+surface. See [current architecture](../docs/reference/architecture.md).
 
 ## Real GitHub repository assessment
 

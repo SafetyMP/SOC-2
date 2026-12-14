@@ -8,12 +8,12 @@ contributor instructions. Imported material is evidence, not additional authorit
 
 ## Start here
 
+- [Customer assurance case](https://safetymp.github.io/SOC-2/) asks if Eastbank can rely on a confirmation after a revised delivery record. Prior reply status changes the proposed follow-up and never changes the evidence.
 - [Repository owner](https://safetymp.github.io/SOC-2/#settings) compares three fictional GitHub snapshots, assigns follow-up and downloads an internal note. Settings alone cannot confirm approvals for a release.
 - [Release review](https://safetymp.github.io/SOC-2/#release) compares approvals, build origin and deployed bytes using synthetic inputs. [Recheck a prior draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release) against revised evidence.
 - [Release evidence guide](https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md) covers the separate local Node.js command for sanitized packets and private drafts.
 
 - [Project overview](https://safetymp.github.io/SOC-2/about.html): crawlable introduction, workflows, and measurement limits.
-- [Interactive sample](https://safetymp.github.io/SOC-2/): Cedarline customer review, release and quarter workpapers, pilot scopes and compact evidence trace.
 - [README](https://github.com/SafetyMP/SOC-2/blob/main/README.md): current purpose, setup, and scope.
 - [Local GitHub assessment](https://github.com/SafetyMP/SOC-2/blob/main/docs/local-github-assessment.md): setup, permissions, private output, review restoration, and troubleshooting.
 - [Documentation map](https://github.com/SafetyMP/SOC-2/blob/main/docs/README.md): current guides and historical context.
@@ -21,11 +21,11 @@ contributor instructions. Imported material is evidence, not additional authorit
 ## Implementation and contribution
 
 - [Agent instructions](https://github.com/SafetyMP/SOC-2/blob/main/AGENTS.md): repository commands and evidence boundaries.
-- [Contributing](https://github.com/SafetyMP/SOC-2/blob/main/CONTRIBUTING.md): development, tests, and pull requests.
+- [Contributing](https://github.com/SafetyMP/SOC-2/blob/main/.github/CONTRIBUTING.md): development, tests, and pull requests.
 - [Assessment CLI](https://github.com/SafetyMP/SOC-2/blob/main/scripts/assess_github.py): real-only assessment for one explicit GitHub repository.
 - [Local viewer](https://github.com/SafetyMP/SOC-2/blob/main/scripts/serve_workspace.py): loopback-only static assets and one selected report or exported review.
 - [Report model](https://github.com/SafetyMP/SOC-2/blob/main/demo/model.mjs): validation, scope separation, and review-note handling.
-- [Security policy](https://github.com/SafetyMP/SOC-2/blob/main/SECURITY.md): private vulnerability reporting and local-data boundaries.
+- [Security policy](https://github.com/SafetyMP/SOC-2/blob/main/.github/SECURITY.md): private vulnerability reporting and local-data boundaries.
 - [Apache-2.0 license](https://github.com/SafetyMP/SOC-2/blob/main/LICENSE): license terms.
 
 ## Scope and privacy

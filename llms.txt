@@ -9,23 +9,23 @@ protocol. Read the current source and applicable instructions before acting.
 
 ## Start here
 
+- [Customer assurance case](https://safetymp.github.io/SOC-2/) asks if Eastbank can rely on a confirmation after a revised delivery record. Prior reply status changes the proposed follow-up and never changes the evidence.
 - [Repository owner](https://safetymp.github.io/SOC-2/#settings) compares three fictional GitHub snapshots, assigns follow-up and downloads an internal note. Settings alone cannot confirm approvals for a release.
 - [Release review](https://safetymp.github.io/SOC-2/#release) compares approvals, build origin and deployed bytes using synthetic inputs. [Recheck a prior draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release) against revised evidence.
 - [Release evidence guide](https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md) covers the separate local Node.js command for sanitized packets and private drafts.
 
 - [README](https://github.com/SafetyMP/SOC-2/blob/main/README.md): purpose, workflow comparison, setup, and scope.
 - [Local GitHub assessment](https://github.com/SafetyMP/SOC-2/blob/main/docs/local-github-assessment.md): credentials, permissions, private outputs, and report/review startup.
-- [Current architecture](https://github.com/SafetyMP/SOC-2/blob/main/docs/architecture.md): implementation and data boundaries.
+- [Current architecture](https://github.com/SafetyMP/SOC-2/blob/main/docs/reference/architecture.md): implementation and data boundaries.
 - [Documentation map](https://github.com/SafetyMP/SOC-2/blob/main/docs/README.md): current guides and explicitly historical designs.
 - [Public project overview](https://safetymp.github.io/SOC-2/about.html): crawlable introduction.
-- [Synthetic workspace demo](https://safetymp.github.io/SOC-2/): Cedarline customer review, release and quarter workpapers, pilot scopes and evidence trace.
 
 ## For repository agents and contributors
 
 - [AGENTS.md](https://github.com/SafetyMP/SOC-2/blob/main/AGENTS.md): repository instructions, command map, and verification.
-- [Contributing](https://github.com/SafetyMP/SOC-2/blob/main/CONTRIBUTING.md): tests and PR expectations.
+- [Contributing](https://github.com/SafetyMP/SOC-2/blob/main/.github/CONTRIBUTING.md): tests and PR expectations.
 - [Copilot instructions](https://github.com/SafetyMP/SOC-2/blob/main/.github/copilot-instructions.md): repository-specific coding context.
-- [Security](https://github.com/SafetyMP/SOC-2/blob/main/SECURITY.md): private reporting and actual security boundaries.
+- [Security](https://github.com/SafetyMP/SOC-2/blob/main/.github/SECURITY.md): private reporting and actual security boundaries.
 - [Apache-2.0 license](https://github.com/SafetyMP/SOC-2/blob/main/LICENSE): reuse terms.
 
 ## Implementation entry points

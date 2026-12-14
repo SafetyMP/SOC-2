@@ -38,6 +38,6 @@ values in examples, and keep these limitations distinct from future design goals
 waiver. Its dates are fixed example data, not renewed authorization or a current
 risk-acceptance decision for this repository or any user.
 
-See [current architecture](../docs/architecture.md) for scope and
+See [current architecture](../docs/reference/architecture.md) for scope and
 [local review restoration](../docs/local-github-assessment.md) for preserving notes
 without changing findings.

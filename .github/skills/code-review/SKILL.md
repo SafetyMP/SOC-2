@@ -7,7 +7,7 @@ description: Review SOC-2 workspace, assessment, policy, and documentation chang
 
 Read the changed files and relevant callers, then give concrete findings tied to
 observable behavior. Use [AGENTS.md](../../../AGENTS.md) and
-[CONTRIBUTING.md](../../../CONTRIBUTING.md) for the current stack and commands.
+[CONTRIBUTING.md](../../CONTRIBUTING.md) for the current stack and commands.
 
 ## Check the result users will see
 

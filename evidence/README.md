@@ -69,4 +69,4 @@ behavior, and a delete-denying writer policy. Those observations motivated the
 reference configuration; they are not fresh verification of any current deployment.
 The earlier [readiness-layer design](../docs/history/readiness-layer-design.md) also describes
 signed bundles and published transparency logs as planned capabilities. Consult the
-[current architecture](../docs/architecture.md) for what is implemented today.
+[current architecture](../docs/reference/architecture.md) for what is implemented today.
