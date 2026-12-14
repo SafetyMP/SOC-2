@@ -23,6 +23,7 @@ ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/explorer.mjs": ("explorer.mjs", "text/javascript; charset=utf-8"),
     "/model.mjs": ("model.mjs", "text/javascript; charset=utf-8"),
     "/release.mjs": ("release.mjs", "text/javascript; charset=utf-8"),
     "/reply.mjs": ("reply.mjs", "text/javascript; charset=utf-8"),

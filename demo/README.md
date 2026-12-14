@@ -38,6 +38,12 @@ These are Eastbank’s fictional conditions for a rollout. An on-screen route na
 
 Every step takes place in this fictional email thread. No message is sent and no files are required.
 
+## Explore the implementation
+
+Open **Technical · Inspect and change the evidence** and choose **Explore all workflows**. Switch between GitHub settings, release and period review, the queue, scoring, evidence storage and delivery. Compare the 11:00 and 14:00 observations, try a review note that claims a pass, or inspect any of the 37 framework mappings. **Return to Priya’s decision** keeps the original email inputs.
+
+[The explorer](explorer.mjs) runs the JavaScript examples against fictional records. Python, OPA, Terraform, Lean and storage operations show expected behavior with source files, tests and local commands. It never runs those tools. The [explorer tests](explorer.test.mjs) exercise each selection and check the linked files.
+
 ## Technical exercises
 
 The separate exercises below remain available for earlier bookmarks. Use **Back to the Eastbank email** to open the current customer case from any of them.

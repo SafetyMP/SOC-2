@@ -1,3 +1,4 @@
+import { mountExplorer } from './explorer.mjs';
 import { mountReply } from './reply.mjs';
 import { mountReleasePanel, mountSettingsPanel } from './release-panel.mjs';
 import {projectLink,collectionRequest,reviewedEvidenceHandoff,reviewWorkpaper,packetTrace,quarterDeployments,quarterPackets,releasePackets,evidenceActions,evidenceReturns,evidenceDecision,pilotHours,ATTENTION,LABELS,STATUSES,domainLabel,escapeHTML as h,summarize,validateReport,filterControls,filtersForPage,parseWorkspaceImport,validateReviewNotes,REVIEW_PROGRESS,reviewProgress,prioritySort,sourceURL,nextAction,isLocalWorkspace} from './model.mjs';
@@ -334,6 +335,7 @@ function caseGuide() {
 function refreshTrace(selector) {
   saveSelection();
   main.innerHTML = caseGuide();
+  mountExplorer(main.querySelector('.trace-sources'), sample);
   main.querySelector(selector)?.focus({preventScroll:true});
 }
 document.addEventListener('click',event=>{
@@ -407,6 +409,7 @@ function render() {
   filters = filtersForPage(filters, page);
   if (page === 'reply') {
     mountReply(main);
+    mountExplorer(main.querySelector('#inspect-proof'), sample);
     return;
   }
   if (page === 'settings') {
@@ -419,6 +422,7 @@ function render() {
   }
   if (readingCase) {
     main.innerHTML = page === 'case' ? caseView() : caseGuide();
+    if (page === 'technical') mountExplorer(main.querySelector('.trace-sources'), sample);
     return;
   }
   nav();
