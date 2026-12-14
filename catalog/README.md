@@ -53,7 +53,7 @@ the named field.
 
 ### Procedural (date manifests)
 
-`sensors/procedural.py` reads `procedural/manifests.yaml`. PASS requires a
+`sensors/procedural.py` reads `examples/procedural/manifests.yaml`. PASS requires a
 `document_ref` that resolves to a nonempty file inside the repository and a
 parseable `next_review_due` strictly in the future. Missing evidence or a
 missing/unparseable date scores MISSING. With the file present, a due date equal

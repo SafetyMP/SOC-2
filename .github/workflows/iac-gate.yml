@@ -8,10 +8,10 @@ name: iac-gate
 on:
   push:
     branches: [main]
-    paths: ["terraform-examples/**", "policies/**", "sensors/terraform.py", "scripts/iac_gate.sh"]
+    paths: ["examples/terraform/**", "policies/**", "sensors/terraform.py", "scripts/iac_gate.sh"]
   pull_request:
     branches: [main]
-    paths: ["terraform-examples/**", "policies/**", "sensors/terraform.py", "scripts/iac_gate.sh"]
+    paths: ["examples/terraform/**", "policies/**", "sensors/terraform.py", "scripts/iac_gate.sh"]
 
 permissions:
   contents: read

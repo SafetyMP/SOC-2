@@ -16,9 +16,10 @@
 | [Evidence verdicts](reference/evidence-verdicts.md) | How the policy engine distinguishes a passing observation from an unavailable or conflicting input |
 | [Catalog](../catalog/README.md) and [policies](../policies/) | Control IDs, coverage by workflow and executable Rego checks |
 | [Sensors](../sensors/README.md) and [engine](../engine/README.md) | Normalized inputs, collector limits, evaluation and scoring |
-| [Procedural evidence](../procedural/README.md) | Sample file-presence and review-date checks |
+| [Reference examples](../examples/README.md) | Synthetic inputs, sample Terraform and a development locker |
+| [Procedural evidence](../examples/procedural/README.md) | Sample file-presence and review-date checks |
 | [Evidence utilities](../evidence/README.md) | Optional reference locker and packaging outside the private workflow |
-| [Exception examples](../exceptions/README.md) | Waiver overlays for the reference runner. Review notes grant no waiver. |
+| [Exception examples](../examples/exceptions/README.md) | Waiver overlays for the reference runner. Review notes grant no waiver. |
 
 ## Simulation and development
 

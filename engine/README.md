@@ -32,7 +32,7 @@ python3 -m engine.test_waivers
 ```
 
 `python3 -m engine.run` and the installed `soc2-score` command use `catalog/`,
-`policies/`, `engine/jobs.yaml`, fixtures, procedural manifests, and `exceptions/`.
+`policies/`, `engine/jobs.yaml`, fixtures, procedural manifests, and waivers in [examples](../examples/README.md).
 They write reference records under `evidence/out/` and a local hash-chain head.
 The workspace fixture exporter avoids replacing these retained outputs.
 
@@ -63,7 +63,7 @@ before using it; no production custody guarantee follows from this option.
 - A control without an evaluation is outside the scored scope; the workspace labels
   it UNWIRED / not evaluated rather than passing it.
 - In the reference runner, PASS evidence can become EXPIRED at assessment time;
-  a legacy waiver can convert FAIL to EXCEPTION. See [exception limits](../exceptions/README.md).
+  a legacy waiver can convert FAIL to EXCEPTION. See [exception limits](../examples/exceptions/README.md).
 - Workspace planning notes are independent of all these states. They cannot
   convert FAIL to PASS or EXCEPTION.
 

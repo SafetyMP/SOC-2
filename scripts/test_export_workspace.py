@@ -87,6 +87,11 @@ class ExportIntegrationTests(unittest.TestCase):
         self.assertEqual(report["mode"], "fixture")
         self.assertEqual(report["as_of"], "2026-11-14T00:00:00Z")
         self.assertTrue(all(c["collected_at"] for c in report["controls"] if c["status"] != "UNWIRED"))
+        payloads = {c["source"]["payload"] for c in report["controls"] if c["source"]["payload"]}
+        self.assertIn("examples/procedural/manifests.yaml", payloads)
+        self.assertIn("examples/fixtures/change/repos.json", payloads)
+        for payload in payloads:
+            self.assertTrue((ROOT / payload).is_file(), payload)
         json.dumps(report)
 
     def test_committed_sample_scores_and_scope_are_internally_consistent(self) -> None:
@@ -109,10 +114,10 @@ class SourceProvenanceTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="soc2-provenance-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        (self.root / "fixtures").mkdir()
-        (self.root / "fixtures/input.json").write_text('{"sample": true}\n')
-        (self.root / "procedural").mkdir()
-        (self.root / "procedural/manifests.yaml").write_text(
+        (self.root / "examples/fixtures").mkdir(parents=True)
+        (self.root / "examples/fixtures/input.json").write_text('{"sample": true}\n')
+        (self.root / "examples/procedural").mkdir()
+        (self.root / "examples/procedural/manifests.yaml").write_text(
             "- control_id: CTRL-GOV-001\n  document_ref: governance/policy.md\n")
         (self.root / ".gitignore").write_text("private/\n")
         self.git("init", "--quiet")
@@ -132,7 +137,7 @@ class SourceProvenanceTests(unittest.TestCase):
         self.assertEqual(result["source_state"], "clean")
 
     def test_changed_fixture_retains_baseline_without_claiming_exact_source(self) -> None:
-        (self.root / "fixtures/input.json").write_text('{"sample": false}\n')
+        (self.root / "examples/fixtures/input.json").write_text('{"sample": false}\n')
         result = source_provenance(self.root)
         self.assertIsNone(result["source_commit"])
         self.assertEqual(result["source_baseline_commit"], self.git("rev-parse", "HEAD"))
@@ -144,7 +149,7 @@ class SourceProvenanceTests(unittest.TestCase):
         self.assertIsNone(source_provenance(self.root)["source_commit"])
 
     def test_ignored_referenced_document_disables_commit_links(self) -> None:
-        manifest = self.root / "procedural/manifests.yaml"
+        manifest = self.root / "examples/procedural/manifests.yaml"
         manifest.write_text("- control_id: CTRL-GOV-001\n  document_ref: private/policy.md\n")
         self.git("add", ".")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",

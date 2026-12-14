@@ -19,7 +19,7 @@ updates:
     open-pull-requests-limit: 1
 
   - package-ecosystem: docker
-    directory: /docker/silo
+    directory: /examples/locker
     schedule:
       interval: monthly
     open-pull-requests-limit: 1

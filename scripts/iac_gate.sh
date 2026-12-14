@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 MODE="${1:-warn}"
-DIR="${IAC_DIR:-terraform-examples}"
+DIR="${IAC_DIR:-examples/terraform}"
 # Default evaluates both packages. IAC_PKG, when set, evaluates only that package.
 if [ -n "${IAC_PKG:-}" ]; then
   PKGS=("$IAC_PKG")

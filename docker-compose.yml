@@ -9,7 +9,7 @@ services:
   minio:
     # Build development binaries from the pinned Silo and client commits.
     build:
-      context: ./docker/silo
+      context: ./examples/locker
     image: soc2-silo:local
     pull_policy: build
     # Four development drives exercise the reference object-lock setup.

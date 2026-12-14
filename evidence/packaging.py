@@ -219,7 +219,7 @@ def main():
     ap = argparse.ArgumentParser(description="Package evidence into SOC 2 + ISO 27001 auditor artifacts")
     ap.add_argument("--catalog", default="catalog")
     ap.add_argument("--evidence", default="evidence/out")
-    ap.add_argument("--exceptions", default="exceptions")
+    ap.add_argument("--exceptions", default="examples/exceptions")
     ap.add_argument("--write", default="evidence/packages")
     ap.add_argument("--as-of", default=None)
     args = ap.parse_args()

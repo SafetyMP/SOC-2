@@ -23,8 +23,8 @@ original sensor pack. They are not a production evidence-custody system.
 The workspace does not require this service. For an isolated local experiment,
 inspect the Compose file and its loopback bindings before starting it.
 Compose builds the local `soc2-silo:local` image for both services from
-[fixed Silo and client development commits](../docker/silo/build-source.sh).
-These December 9 revisions are unreleased. The [image build](../docker/silo/Dockerfile)
+[fixed Silo and client development commits](../examples/locker/build-source.sh).
+These December 9 revisions are unreleased. The [image build](../examples/locker/Dockerfile)
 fetches the pinned builder, Alpine runtime and original entrypoint from Docker Hub.
 It verifies Go modules via proxy.golang.org and sum.golang.org before offline
 compilation. The result includes the corresponding notices and uses Alpine's CA

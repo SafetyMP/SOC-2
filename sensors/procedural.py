@@ -83,7 +83,7 @@ def collect(manifest_dir, now=None, root=None):
 
 def main():
     ap = argparse.ArgumentParser(description="Procedural-evidence sensor")
-    ap.add_argument("--dir", default="procedural")
+    ap.add_argument("--dir", default="examples/procedural")
     ap.add_argument("--as-of", default=None)
     args = ap.parse_args()
     now = None
