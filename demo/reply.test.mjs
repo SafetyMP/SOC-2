@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { customerCase, evidenceQuery, reportedRoutes } from "./reply.mjs";
+import { customerCase, reportedRoutes, technicalEvidence } from "./reply.mjs";
 import { replyState } from "./release-panel.mjs";
 import { compareRelease, releaseExample } from "./release.mjs";
 
@@ -15,11 +15,21 @@ test("two individually supported accounts can require a customer correction", ()
   assert.throws(() => customerCase("other", "sent"));
 });
 
-test("opening the evidence lab preserves the case, prior reply, and draft", () => {
+// Existing URLs that include the earlier reply state remain valid bookmarks.
+function legacyBookmark(record, priorReply) {
+  const query = new URLSearchParams({
+    'release-reply': priorReply, 'release-review': 'matched', 'release-compare': 'prior',
+    'release-deployment': record === 'revised' ? 'changed' : record,
+  });
+  if (record === 'revised') query.set('release-rebuilt', 'yes');
+  return query;
+}
+
+test("earlier technical bookmarks reproduce the case, prior reply, and draft", () => {
   for (const record of ["revised", "same", "missing"]) {
     for (const state of ["sent", "unsent", "unknown"]) {
       const data = customerCase(record, state);
-      const query = evidenceQuery(record, data.priorReply);
+      const query = legacyBookmark(record, data.priorReply);
       const packet = releaseExample({
         review: query.get("release-review"), deployment: query.get("release-deployment"),
       });
@@ -43,4 +53,18 @@ test("business view names only known routes and distinguishes approval from deli
   assert.equal(reportedRoutes(releaseExample()).approved, "Unknown");
   current.deployment.sha256 = "a".repeat(64);
   assert.equal(reportedRoutes(current).delivered, "Unknown");
+});
+
+test("technical checks stay in the thread and reflect the exact current result", () => {
+  for (const record of ["revised", "same", "missing"]) {
+    for (const state of ["sent", "unsent", "unknown"]) {
+      const data = customerCase(record, state);
+      const markup = technicalEvidence(data);
+      assert.match(markup, /<details id="reply-evidence">/);
+      assert.doesNotMatch(markup, /href=|location[.]/);
+      for (const check of data.result.checks) assert(markup.includes(check.label + " · " + check.status));
+      assert(markup.includes(data.result.internal));
+      assert(!markup.includes(data.result.customer));
+    }
+  }
 });

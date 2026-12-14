@@ -1,6 +1,6 @@
 # SOC-2 documentation
 
-[Project README](../README.md) · [Try the synthetic demo](https://safetymp.github.io/SOC-2/) · [Open the technical trace](https://safetymp.github.io/SOC-2/#technical)
+[Project README](../README.md) · [Try the synthetic demo](https://safetymp.github.io/SOC-2/) · [Technical evidence guide](release-evidence.md)
 
 ## Choose a path
 
