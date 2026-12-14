@@ -26,6 +26,132 @@ export function customerCase(record, priorReply, edits = {}) {
   };
 }
 
+// Two fixed examples alongside the editable Eastbank thread. Compare each
+// delivery with its own record. A customer cannot borrow another's approvals.
+function companion(release, deployment, priorReply) {
+  const earlier = releaseExample({ review:'matched' });
+  const current = releaseExample({ review:'matched', deployment });
+  for (const packet of [earlier, current]) {
+    packet.release = packet.build.release = release;
+    if (packet.deployment) packet.deployment.release = release;
+  }
+  return compareRelease(earlier, current, priorReply);
+}
+
+const brook = companion('REL-205', 'same', 'sent');
+const field = companion('REL-206', 'missing', 'unsent');
+const methods = { reuse:'Reuse every answer', all:'Reopen all three', compare:'Compare records first' };
+
+function wouldReopen(method, result) {
+  return method === 'all' || (method === 'compare' && result.followUp);
+}
+
+export function reviewQueue(eastbank, method, minutes) {
+  if (!Object.hasOwn(methods, method) || ![3,5,8].includes(minutes)) throw Error('Unknown review plan.');
+  const rows = [
+    ['Eastbank', eastbank.result],
+    ['Brook Foods', brook],
+    ['Field Market', field],
+  ].map(([customer, result]) => ({
+    customer, disposition:result.disposition,
+    reopen: wouldReopen(method, result),
+  }));
+  const full = rows.filter(r => r.reopen).length;
+  const missed = rows.filter(r => !r.reopen && r.disposition !== 'retain').length;
+  const extra = rows.filter(r => r.reopen && r.disposition === 'retain').length;
+  const prep = method === 'compare' ? minutes * rows.length : 0;
+  return { rows, full, missed, extra, prep, total:prep + 15 * full, manual:15 * rows.length };
+}
+
+function reviewDesk() {
+  return `<section class="review-desk" aria-labelledby="queue-title">
+    <p class="mail-folder">Cedarline · Thursday, 8:30 AM</p>
+    <h1 id="queue-title">Which customers need a new answer?</h1>
+    <p>You’re Priya at Cedarline, a routing software company. Your team prepared replies confirming two people approved each customer’s route file. Now you have newer records for three deliveries.</p>
+    <p>A customer could rely on the wrong file. Starting every review over could keep other customers waiting.</p>
+    <h2 tabindex="-1" id="queue-choice">How will you review the inbox?</h2>
+    <div class="method-choices" role="group" aria-label="Review method">
+      ${Object.entries(methods).map(([key,label]) => `<button data-method="${key}" aria-pressed="false">${label}</button>`).join('')}
+    </div>
+    <p class="queue-role">SOC-2 compares each promise with the latest records. Priya decides who needs a correction.</p>
+    <div id="queue-summary" aria-live="polite"></div>
+    <label id="prep-time" hidden>Minutes to gather and compare each pair
+      <select id="prep-minutes">
+        <option value="3">3 · Filed together</option>
+        <option value="5">5 · Two folders</option>
+        <option value="8">8 · Chase by email</option>
+      </select>
+    </label>
+    <button type="button" id="mail-jump" aria-controls="thread-title">Open Eastbank’s email →</button>
+  </section>`;
+}
+
+export function compareCall(selected, method, choice) {
+  const reopen = wouldReopen(method, selected.result);
+  const heading = reopen ? 'Your plan reopens Eastbank’s reply.' : 'Your plan leaves Eastbank’s reply alone.';
+  const extra = reopen && selected.result.supported;
+  const missed = !reopen && !selected.result.supported;
+  if (choice === 'reopen' && missed) return heading + ' You caught an issue the plan missed.';
+  if (choice === 'stand' && extra) return heading + ' You avoided repeating a review.';
+  if (choice === 'stand' && reopen) return heading + ' Your override would skip a necessary check.';
+  if (choice === 'reopen' && !reopen) return heading + ' You added a review the evidence did not require.';
+  return heading + ' Your decision follows that plan.';
+}
+
+function mountQueue(main) {
+  const summary = main.querySelector('#queue-summary');
+  const prep = main.querySelector('#prep-minutes');
+  const choices = main.querySelectorAll('[data-method]');
+  let selected, method;
+  function render() {
+    for (const b of choices) b.setAttribute('aria-pressed', b.dataset.method === method);
+    main.querySelector('#prep-time').hidden = method !== 'compare';
+    const call = main.querySelector('#plan-impact');
+    if (call) {
+      call.textContent = method
+        ? compareCall(selected, method, call.dataset.choice)
+        : 'Try the same decision across all three customer replies. Which other customers would wait?';
+    }
+    if (!method) {
+      summary.replaceChildren();
+      return;
+    }
+    const { rows, full, missed, extra, total, manual, prep:cost } = reviewQueue(selected, method, Number(prep.value));
+    const effects = {
+      retain:['Answer still supported.', 'Repeat review of a supported reply.'],
+      correct:['Missed correction to a sent reply.', 'Review a correction to the sent reply.'],
+      hold:['Unsupported draft could go out.', 'Hold the draft and check the evidence.'],
+      verify:['Possible correction missed.', 'Check whether the reply went out.'],
+    };
+    const advice = total > manual ? 'File the records together before trying this approach.'
+      : total === manual ? 'Can your team spend less time finding records?'
+      : prep.value === '8' ? 'Only one reply needs a full review, even with a long search for records.'
+      : 'Would it still help if you had to chase records by email?';
+    const delta = Math.abs(manual - total);
+    const balance = total === manual ? 'Same time as reopening all three.' :
+      `${delta} min ${total < manual ? 'less' : 'more'} than reopening all three.`;
+    summary.innerHTML = `
+      <p class="queue-replay">If you followed this plan on all three</p>
+      <dl>
+        <div><dt>Missed issues</dt><dd>${missed}</dd></div>
+        <div><dt>Needless reviews</dt><dd>${extra}</dd></div>
+      </dl>
+      <ul>${rows.map(row => `<li><strong>${row.customer}</strong> · ${effects[row.disposition][Number(row.reopen)]}</li>`).join('')}</ul>
+      <p><strong>${total} min estimated</strong> · ${full} full ${full === 1 ? 'review' : 'reviews'} at 15 min each${method === 'compare' ? ' + ' + cost + ' min for three comparisons' : ''}.</p>
+      <p>${method === 'compare' ? balance + ' ' + advice :
+        method === 'reuse' ? 'No review time, but Field Market’s draft lacks a delivery record.' : 'Priya spends another 15 minutes on Brook Foods even though its records agree.'}</p>
+      <details class="queue-math">
+        <summary>Why these replies and times?</summary>
+        <p>Assume 15 minutes to repeat a full review. SOC-2 compares the old and new records for each customer. Priya then reopens only the replies the records no longer support.</p>
+        <p>Brook Foods has two matching records. Field Market’s latest record names no file. Change Eastbank’s details to test your plan again.</p>
+        <p>These times are fictional. Add the cost of writing replies and resolving issues before budgeting.</p>
+      </details>`;
+  }
+  for (const b of choices) b.onclick = () => { method = b.dataset.method; render(); };
+  prep.onchange = render;
+  return data => { selected = data; render(); };
+}
+
 const depots = `<svg class="depot-stamp" aria-hidden="true" viewBox="0 0 390 114">
   <g stroke="currentColor" opacity=".27">
     <path d="M0 92H40L108 24H175L190 39H264L300 3H390M0 7H50L100 57V114M0 67H230L277 114M207 0V114M333 0V114M245 0L296 51H390"/>
@@ -224,8 +350,8 @@ function eastbankNote() {
       <div><strong>Alex · Eastbank operations</strong><p>To North and South depot managers</p></div>
       <span>Friday, 7:00 AM · Simulation</span>
     </div>
-    <h3>Which depots should switch on Monday?</h3>
-    <p>Take Alex’s seat. Suppose Priya follows through on your choice above. Check what our drivers see at the existing depot.</p>
+    <h3>What does your answer change for Alex?</h3>
+    <p>Suppose Priya follows through. As Alex, decide which depots can switch on Monday. Cedarline can check its records. Only Eastbank can ask what drivers actually see.</p>
     <div class="depot-buttons" role="group" aria-label="Existing depot device report">
       <button data-device="unknown">No report</button>
       <button data-device="2">Drivers see Route 2</button>
@@ -292,6 +418,9 @@ export function outcome(caseData, record, choice) {
     <p class="reply-note">${consequence} ${latest.supported ? 'Today’s record alone suggests yes.' : 'Today’s record has a gap.'}</p>
     <h2 id="reply-outcome" tabindex="-1">${titles[result.disposition]}</h2>
     <p>${supported ? 'Both records link Alice and Bob’s approvals to Route 2. Eastbank still needs to check what its drivers received before Friday’s decision.' : issues[0].reason}</p>
+    <div class="plan-impact"><p id="plan-impact" data-choice="${h(choice)}"></p>
+      <button id="compare-again">Revisit your inbox plan ↑</button>
+    </div>
     <section aria-label="Customer draft" class="reply-letter">
       <h3>${replyArrow} Draft reply <span>Nothing sent</span></h3>
       <p class="mail-to">To &nbsp; Alex · Eastbank Food Co-op</p>
@@ -304,7 +433,6 @@ export function outcome(caseData, record, choice) {
         `<button data-next="${action}">${label}</button>`).join('')}</div>
       <div id="reply-consequence" aria-live="polite"></div>
     </section>
-    ${eastbankNote()}
     <section aria-label="Private next steps" class="mail-private">
       <h3>Keep inside Cedarline</h3>
       ${issues.length ? `<p>Try a possible response from the team. Each new fact needs a fresh decision.</p>
@@ -315,6 +443,7 @@ export function outcome(caseData, record, choice) {
       ${technicalEvidence(caseData)}
     </section>
     <button id="reply-reset">Try another record</button>
+    ${eastbankNote()}
     <aside class="review-test">
       <h3>Would a checklist work just as well?</h3>
       <p>Priya can give two review teams the same past questions. One uses a checklist beside the sent folder. The other uses this tool to compare the same records and reply history. Count unsupported confirmations, missed corrections and needless escalations separately. Keep the checklist if it catches the same mistakes with less work.</p>
@@ -341,18 +470,18 @@ export function replyThread() {
       <strong><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
         Cedarline Mail</strong><span>SOC-2 · Fictional exercise</span>${depots}
     </header>
-    <div class="mail-thread">
-      <section class="reply-inbox" data-case-opening="soc">
-        <p class="mail-folder">Inbox &nbsp; / &nbsp; Customer questions</p>
-        <h1>Friday’s decision on two more depots</h1>
-        <button type="button" id="mail-jump" aria-controls="mail-evidence">Compare records and decide</button>
+    <div class="inbox-layout" data-case-opening="soc">
+      ${reviewDesk()}
+      <div class="mail-thread">
+      <section class="reply-inbox">
+        <p class="mail-folder">Inbox &nbsp; / &nbsp; Eastbank Food Co-op</p>
+        <h2 id="thread-title" tabindex="-1">Friday’s decision on two more depots</h2>
         <div class="mail-sender">
           <span class="mail-avatar" aria-hidden="true">A</span>
           <div><strong>Alex · Eastbank Food Co-op</strong><p>To Priya · Compliance lead at Cedarline</p></div>
           <span>Yesterday, 9:12 AM</span>
         </div>
-        <p>Hi Priya,</p>
-        <p>North and South still copy stops onto paper. We want to use Route 2. On Friday we decide whether to switch both to your software, try one alongside paper or wait. A wrong route could send a driver to the wrong store. <strong>Did two people approve the route file listed in your delivery record?</strong></p>
+        <p>Priya, on Friday we decide whether to replace paper instructions with Route 2 at our North and South depots. <strong>Did two people approve the route file listed in your delivery record?</strong></p>
       </section>
       <section class="reply-work" aria-label="Reply to Alex">
         <div id="reply-form">
@@ -367,7 +496,7 @@ export function replyThread() {
             <div><strong>Software team</strong><p>To Priya only · Internal</p></div>
             <span>Today, 8:30 AM</span>
           </div>
-          <p>Priya, we usually reuse the last answer to save a second review. We updated the record for this same delivery. Can we still use yesterday’s reply?</p>
+          <p>Priya, we updated the record for that delivery. Check whether it still supports the answer you wrote yesterday.</p>
           <section id="mail-evidence" tabindex="-1" class="mail-attachment" aria-label="Internal attachment">
             <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m20 11-9 9a6 6 0 1 1-9-8l10-10a4 4 0 0 1 6 6L8 18a2 2 0 1 1-3-3l9-9"/></svg>
               Driver instructions <span>Compare records</span></h2>
@@ -392,7 +521,7 @@ export function replyThread() {
             ${proofControls()}
           </section>
           <p id="reply-update" tabindex="-1" hidden></p>
-          <p class="mail-remit"><strong>Your job as Priya</strong> &nbsp; Check this one update inside Cedarline. Keep staff names and files private. Then take Alex’s seat and decide what changes at the depots.</p>
+          <p class="mail-remit"><strong>Your call</strong> &nbsp; What can Alex rely on? Keep staff names and files private.</p>
           <div class="reply-actions" role="group" aria-label="Would you stand by yesterday’s answer?">
             <button data-call="stand">${replyArrow} Stand by the answer</button>
             <button data-call="reopen">${replyArrow} Reopen the review</button>
@@ -401,6 +530,7 @@ export function replyThread() {
         </div>
         <div id="reply-result"></div>
       </section>
+      </div>
     </div>
     <nav aria-label="Technical documentation">
       <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md" target="_blank" rel="noopener noreferrer">Technical guide to private reviews ↗</a>
@@ -411,6 +541,7 @@ export function replyThread() {
 
 export function mountReply(main) {
   main.innerHTML = replyThread();
+  const updateQueue = mountQueue(main);
   const reports = { device:'unknown', north:'unknown', south:'unknown' };
   const form = main.querySelector('#reply-form');
   const record = form.querySelector('#reply-record');
@@ -430,6 +561,7 @@ export function mountReply(main) {
 
   function renderRecords() {
     const selected = data();
+    updateQueue(selected);
     const issues = followUps(selected);
     const { earlier, current, fields } = selected;
     record.value = (fields.review === 'matched' && fields.build === 'direct' &&
@@ -457,7 +589,7 @@ export function mountReply(main) {
   function returnToReview(message = '') {
     form.hidden = false;
     jump.textContent = initialLabel;
-    jump.setAttribute('aria-controls', 'mail-evidence');
+    jump.setAttribute('aria-controls', 'thread-title');
     renderRecords();
     if (!message) return record.focus();
     update.textContent = 'Simulated follow-up · ' + message + ' Review the revised answer.';
@@ -502,7 +634,9 @@ export function mountReply(main) {
       const selected = data();
       form.hidden = true;
       panel.innerHTML = outcome(selected, record.value, button.dataset.call);
-      jump.textContent = 'Review reply and next steps';
+      updateQueue(selected);
+      panel.querySelector('#compare-again').onclick = () => main.querySelector('#queue-choice').focus();
+      jump.textContent = 'See Priya’s draft and next steps →';
       jump.setAttribute('aria-controls', 'reply-outcome');
       const updateEastbank = mountEastbank(panel, selected, reports);
       for (const action of panel.querySelectorAll('[data-next]')) {

@@ -2,6 +2,14 @@
 
 Start with the [Eastbank email](https://safetymp.github.io/SOC-2/). Open **Technical · Inspect and change the evidence** in the attachment to vary reviewer independence, the connection between versions, the prepared file and the delivery listing. Preview a reply and expand **Technical evidence for this reply** in the private note. Compare the source records and choose a follow-up. The exercise updates the evidence in place and asks for a fresh decision.
 
+## How Priya chooses what to reopen
+
+The [inbox model](../demo/reply.mjs) runs the same release comparison separately for each of three fictional deliveries. Eastbank’s evidence and correspondence are editable. Brook Foods has matching records. Field Market has a draft and lacks a current delivery listing. Each comparison covers only one delivery. This simulation does not monitor email or discover other customers.
+
+The exercise counts an unresolved answer left alone as a missed issue. It counts reopening a supported answer as a needless review. The same comparison supplies the reference result for all three plans. That makes the tradeoff easy to inspect, but cannot measure the tool’s accuracy against actual customer outcomes.
+
+Assume a full review takes 15 minutes. The third plan adds the chosen preparation time for all three comparisons and includes a full review of each unresolved answer. Gathering the evidence can erase the advantage. Give a reviewer unseen cases with independently checked answers to test whether a checklist could do the same work for less.
+
 ## Separate technical exercises
 
 The [release review](https://safetymp.github.io/SOC-2/#release) tests a single customer claim. It uses synthetic records for Eastbank. The [June timeline](https://safetymp.github.io/SOC-2/#case) shows a separate version of the same fictional release. Its quarter register spans multiple changes. Never combine their records.

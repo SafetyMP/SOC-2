@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { customerCase, expansionDecision, followUps, nextDecision, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
+import { compareCall, reviewQueue, customerCase, expansionDecision, followUps, nextDecision, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
 import { replyState } from "./release-panel.mjs";
 import { compareRelease, releaseExample } from "./release.mjs";
 
@@ -181,4 +181,40 @@ test("no dispatch proposal can override unresolved supplier evidence or missing 
   const reports = { device:'2',north:'tested',south:'tested' };
   assert.equal(expansionDecision(changed,'retain',reports,'both').verdict,'wait');
   assert.match(outcome(changed,'same','stand'), /SafetyMP\/SafetyMP\/blob\/main\/docs\/lessons\/soc[.]md" target="_blank" rel="noopener noreferrer"/);
+});
+
+test("the review plan finds missed replies and unnecessary effort independently", () => {
+  const selected = customerCase('revised', 'sent');
+  const reuse = reviewQueue(selected, 'reuse', 3);
+  assert.deepEqual(reuse.rows.map(row => row.disposition), ['correct', 'retain', 'hold']);
+  assert.deepEqual([reuse.full, reuse.missed, reuse.extra, reuse.total], [0,2,0,0]);
+  const repeat = reviewQueue(selected, 'all', 8);
+  assert.deepEqual([repeat.full, repeat.missed, repeat.extra, repeat.total], [3,0,1,45]);
+  for (const [minutes, expected] of [[3,39],[5,45],[8,54]]) {
+    const compare = reviewQueue(selected, 'compare', minutes);
+    assert.deepEqual([compare.full, compare.missed, compare.extra, compare.total], [2,0,0,expected]);
+    assert.equal(compare.manual, 45);
+  }
+  assert.throws(() => reviewQueue(selected, 'all', -1));
+  assert.throws(() => reviewQueue(selected, 'other', 3));
+});
+
+test("record repairs change the review list without masking a second customer's issue", () => {
+  const repaired = customerCase('same','sent');
+  const compared = reviewQueue(repaired, 'compare', 8);
+  assert.equal(compared.total, 39);
+  assert.deepEqual(compared.rows.map(r=>r.reopen), [false,false,true]);
+  assert.equal(reviewQueue(repaired,'reuse',8).missed, 1);
+  assert.equal(reviewQueue(repaired,'all',8).extra, 2);
+  for (const history of ['sent','unsent','unknown']) {
+    const disputed = customerCase('same',history,{review:'duplicate'});
+    const plan = reviewQueue(disputed,'compare',8);
+    assert.equal(plan.total,54);
+    assert.equal(plan.rows[0].disposition,{sent:'correct',unsent:'hold',unknown:'verify'}[history]);
+    assert.match(compareCall(disputed,'reuse','reopen'),/caught an issue/);
+    assert.match(compareCall(disputed,'compare','stand'),/skip a necessary check/);
+  }
+  assert.match(compareCall(repaired,'all','stand'),/avoided repeating/);
+  assert.match(compareCall(repaired,'compare','reopen'),/added a review/);
+  assert.match(compareCall(repaired,'compare','stand'),/follows that plan/);
 });

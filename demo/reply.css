@@ -1,6 +1,6 @@
 /* The customer thread is separate from the technical workspace. */
 .reply-layout { background:#ecf0f4; min-height:100vh; }
-.reply-layout main { max-width:61rem; padding:1rem 1.25rem 2rem; }
+.reply-layout main { max-width:82rem; padding:1rem 1.25rem 2rem; }
 .reply-desk {
   --navy:#16334c;
   --rule:#dbe1e6;
@@ -26,8 +26,8 @@
 .reply-desk .depot-stamp { margin-left:auto; width:12.5rem; height:auto; }
 .mail-thread {
   background:#fff;
-  padding:1.15rem 2.1rem 1.4rem;
-  border-radius:0 0 .85rem .85rem;
+  padding:1.15rem 1.5rem 1.4rem;
+  border-radius:0 0 .85rem;
   box-shadow:0 6px 22px #17374810;
 }
 .reply-desk .mail-folder, .reply-desk .reply-note {
@@ -38,7 +38,7 @@
   letter-spacing:-.035em;
   margin:.35rem 0 1.1rem;
 }
-#mail-jump { display:none; }
+
 #mail-evidence, #reply-outcome { scroll-margin-top:.75rem; }
 .mail-sender, .mail-prior { display:flex; gap:.75rem; align-items:center; font-size:.96rem; }
 .mail-sender { margin-bottom:.6rem; }
@@ -144,7 +144,7 @@
   color:#fff; background:#16334c; border-radius:.4rem; padding:.6rem .85rem; text-decoration:none;
 }
 .case-layout #return-to-reply:hover { text-decoration:underline; }
-@media (max-width:54rem) {
+@media (max-width:72rem) {
   .mail-attachment { grid-template-columns:1fr; }
   .reply-options { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
   .reply-work label { grid-template-columns:1fr; }
@@ -160,13 +160,6 @@
   .reply-desk > header > span { font-size:.79rem; }
   .reply-desk .depot-stamp { display:none; }
   .reply-desk h1 { margin-bottom:.6rem; }
-  #mail-jump {
-    display:inline-flex; align-items:center; gap:.6rem; margin-bottom:.85rem;
-    padding:.35rem .8rem; background:#fff0c7; color:var(--navy); border-radius:.45rem;
-    text-decoration:none; text-align:left;
-  }
-  #mail-jump::after { content:"↓"; font-size:1.15rem; }
-  #mail-jump:hover { background:#ffda8a; }
   .mail-sender { flex-wrap:wrap; gap:.2rem .55rem; }
   .mail-sender > span:last-child { margin-left:3.05rem; flex-basis:100%; }
   .reply-inbox > p:not(.mail-folder), .reply-work #reply-form > p, .mail-attachment, .reply-actions { margin-left:0; }
@@ -206,3 +199,50 @@
   .depot-buttons button { flex:1 1 8rem; }
   .depot-buttons [data-device] { flex-basis:10rem; }
 }
+
+/* Priya's morning inbox and the currently open customer thread. */
+.inbox-layout { display:grid; grid-template-columns:minmax(19.5rem, 29%) minmax(0,1fr); align-items:start; background:#f3f6fa; border-radius:0 0 .85rem .85rem; }
+.review-desk { padding:1.15rem 1.3rem; }
+.review-desk h1 { margin:.45rem 0 .9rem; }
+.review-desk p { font-size:.97rem; }
+.review-desk p + p { margin-top:.6rem; }
+.review-desk h2 { margin:1.2rem 0 .6rem; font-size:1rem; }
+.method-choices { display:grid; gap:.45rem; }
+.method-choices button { text-align:left; background:white; border:1px solid #b6c4cf; padding:.55rem .8rem; border-radius:.45rem; text-decoration:none; color:#16334c; }
+.method-choices button::before { content:""; display:inline-block; width:.78rem; height:.78rem; border-radius:100%; border:2px solid #637d91; margin:0 .6rem 0 0; }
+.method-choices button:hover { border-color:#16334c; }
+.method-choices button[aria-pressed=true] { background:#16334c; color:white; }
+.method-choices button[aria-pressed=true]::before { border-color:#ffcc60; background:#ffcc60; }
+#queue-summary { margin:1rem 0 0; }
+#queue-summary dl { display:grid; grid-template-columns: .94fr 1.2fr; gap:.35rem; margin:.6rem 0; }
+#queue-summary dl div { background:#fff; padding:.65rem; border-radius:.45rem; display:flex; flex-direction:column-reverse; }
+#queue-summary dt { font-size:.81rem; color:var(--sub); }
+#queue-summary dd { font-size:1.6rem; margin:0; line-height:1.15; font-weight:700; }
+#queue-summary ul { margin:.25rem 0 .75rem; padding:0; list-style:none; }
+#queue-summary li { padding:.45rem 0; border-bottom:1px solid #cbd5de; font-size:.9rem; }
+#queue-summary li:first-child { background:#fff2cd; padding-inline:.55rem; border:0; }
+#queue-summary p { font-size:.92rem; }
+.review-desk .queue-role { margin-top:.8rem; font-size:.92rem; }
+#queue-summary .queue-replay { font-weight:650; font-size:.9rem; }
+#queue-summary:empty { display:none; }
+#prep-time:not([hidden]) { margin:1rem 0; display:block; font-size:.9rem; font-weight:600; }
+#prep-minutes { width:100%; padding:.45rem; min-height:2.75rem; border:1px solid #8799aa; border-radius:.4rem; display:block; margin-top:.35rem; font-size:1rem; color:var(--navy); background:white; }
+.reply-desk #mail-jump { margin-top:.9rem; text-align:left; }
+#thread-title { font-size:1.35rem; margin:.35rem 0 1rem; letter-spacing:-.02em; scroll-margin-top:.7rem; }
+@media(max-width:60rem) {
+  .inbox-layout { display:block; }
+  .method-choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .review-desk { padding-bottom:.55rem; }
+  #prep-minutes { max-width:19rem; }
+  #queue-summary dl { max-width:22rem; }
+}
+@media(max-width:40rem) {
+  .review-desk { padding:1rem 1rem .45rem; }
+  .method-choices { grid-template-columns:1fr; }
+  #thread-title { font-size:1.18rem; }
+  .reply-desk #mail-jump { margin-top:.35rem; }
+}
+.queue-math summary { cursor:pointer; color:#0e5279; font-size:.9rem; padding:.65rem 0; font-weight:600; }
+#queue-summary .queue-math p { font-size:.86rem; color:var(--sub); }
+.plan-impact { border-left:.23rem solid #dcac3b; margin-top:.8rem; padding:.5rem 1rem .15rem; background:#fff7df; font-size:.94rem; }
+#queue-choice { scroll-margin-top:1rem; }
