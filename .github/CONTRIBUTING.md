@@ -3,19 +3,19 @@
 SOC-2 combines a local GitHub assessment workflow, a browser workspace for
 reviewing findings, and a Python/Rego policy and sensor library. Contributions
 should help users understand the evidence, see what remains outside scope, and
-plan a verifiable next action. Start with the [project overview](README.md),
-[documentation map](docs/README.md), and [Code of Conduct](CODE_OF_CONDUCT.md).
+plan a verifiable next action. Start with the [project overview](../README.md),
+[documentation map](../docs/README.md), and [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Choose the right workflow
 
 - Explore the [public sample](https://safetymp.github.io/SOC-2/) without accounts or
   credentials. Its source data is synthetic.
-- Follow the [local assessment guide](docs/local-github-assessment.md) for one real
+- Follow the [local assessment guide](../docs/local-github-assessment.md) for one real
   GitHub repository. That workflow assesses three configuration checks, leaves
   other controls outside scope, and keeps evidence outside the checkout.
-- Use the [workspace guide](demo/README.md) for browser development, fixture
+- Use the [workspace guide](../demo/README.md) for browser development, fixture
   exports, and reopening saved reviews.
-- See [AGENTS.md](AGENTS.md) for the code map and commands used by coding agents.
+- See [AGENTS.md](../AGENTS.md) for the code map and commands used by coding agents.
 
 ## Develop and verify
 
@@ -89,4 +89,4 @@ reflect implemented behavior; mark historical designs and future work clearly.
 ## License
 
 By contributing, you agree that your contributions are licensed under the
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](../LICENSE).

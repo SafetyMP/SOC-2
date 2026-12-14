@@ -9,7 +9,7 @@ document content or verify a signature.
 These checks belong to the synthetic/reference engine path, not the three-check
 real GitHub assessment. The public sample uses nine manifests whose evidence
 paths are absent; it does not claim those documents exist or were approved.
-See [current architecture](../docs/architecture.md) for the two scopes.
+See [current architecture](../docs/reference/architecture.md) for the two scopes.
 
 ## How it's evaluated (`sensors/procedural.py`)
 

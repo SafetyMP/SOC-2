@@ -5,7 +5,7 @@ observations and checks from that delivery, not current test totals or customer
 engagement measurements. The current workspace also has a private real-repository
 flow and can restore an exported review directly with `--report`. Real notes stay
 in tab memory; sample notes may use browser-local storage. See the
-[current architecture](../architecture.md) and [workspace guide](../../demo/README.md).
+[current architecture](../reference/architecture.md) and [workspace guide](../../demo/README.md).
 
 ---
 

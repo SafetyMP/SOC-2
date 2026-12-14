@@ -3,7 +3,7 @@
 This is a readiness workspace: local GitHub configuration assessment, browser
 finding review, and a Python/Rego policy and sensor library. Start with
 [AGENTS.md](../AGENTS.md) for the current code map and commands, and
-[CONTRIBUTING.md](../CONTRIBUTING.md) for contribution expectations.
+[CONTRIBUTING.md](CONTRIBUTING.md) for contribution expectations.
 
 ## Product and evidence boundaries
 

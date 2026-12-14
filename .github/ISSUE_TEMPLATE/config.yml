@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/SafetyMP/SOC-2/blob/main/docs/local-github-assessment.md
     about: Assess one repository, open reports or saved reviews locally, and understand permissions and scope.
   - name: Contributing guide
-    url: https://github.com/SafetyMP/SOC-2/blob/main/CONTRIBUTING.md
+    url: https://github.com/SafetyMP/SOC-2/blob/main/.github/CONTRIBUTING.md
     about: Current stack, verification commands, pull requests, and safe synthetic reproductions.

@@ -1,6 +1,10 @@
 # SOC-2 readiness workspace
 
-The [release review](https://safetymp.github.io/SOC-2/#release) opens first. Switch the second approval to candidate B, change one byte of the deployed file, then compare the customer draft with the internal follow-up. The [release guide](../docs/release-evidence.md) explains the synthetic alternatives and separate private CLI.
+The [customer assurance case](https://safetymp.github.io/SOC-2/) opens first as a fictional email thread. Read Alex’s question about expanding to two more depots, then compare the two accounts of one delivery in the software team’s attachment. Each account names a different route. Choose whether to stand by the answer or reopen the review. Compare the updated delivery record against the one behind the earlier assurance. Keep the records fixed and change **Yesterday’s reply** from **Sent to Eastbank** to **Still in drafts**. A correction turns into a holding reply. Check the separate internal record for what needs reconciling.
+
+## Release evidence
+
+Open the [release review](https://safetymp.github.io/SOC-2/#release). Switch the second approval to candidate B, change one byte of the deployed file, then compare the customer draft with the internal follow-up. The [release guide](../docs/release-evidence.md) explains the synthetic alternatives and separate private CLI.
 
 [Compare the revised records with Priya’s earlier draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release). Both packets pass in isolation. The deployed bytes differ between them. Check the conditional customer wording, then restore the original file to clear the follow-up.
 

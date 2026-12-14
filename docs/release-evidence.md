@@ -48,6 +48,24 @@ The same path, size and schema checks apply to each file. Order comes from the o
 
 The command evaluates the current packet independently. It carries no old approvals forward. Keeping the claim requires all three current checks and the same deployed digest as before. The workpaper records the transitions, both packet fingerprints and the two deployment digests when available. A missing or conflicting link returns exit 2. Hold the old draft and check the sent record. If a confirmation went out, review the conditional correction in `customer-draft.txt` with the release owner before sharing. A discrepancy does not establish which packet is accurate, whether a customer received a file or whether anyone sent a message. Nothing is sent automatically.
 
+## Route the reply
+
+The [customer case](https://safetymp.github.io/SOC-2/) asks whether to stand by an answer when a later record identifies a different file. Compare the records and try three histories for the same evidence. Use the optional flag with the scratch files above to reproduce the reply routing privately.
+
+```sh
+node scripts/review-release.mjs --compare --prior-reply sent "$scratch/earlier.json" "$scratch/current.json" "$scratch/sent-review"
+```
+
+| Earlier reply | If the claim loses support |
+| --- | --- |
+| `sent` | Review a correction for the original recipient. |
+| `unsent` | Hold the earlier draft and prepare an interim update. |
+| `unknown` or omitted | Check what went out before using the conditional correction. |
+
+If the evidence still supports the claim, all three states keep the same scoped confirmation. The operator must verify communication history. Supplying the flag cannot change an evidence check or the exit status for a valid comparison.
+
+[OpenSSF Scorecard](https://github.com/ossf/scorecard/blob/main/docs/checks.md#code-review) examines project review practices. [Cosign](https://github.com/sigstore/cosign) can verify signatures against an expected identity or key. This narrower workflow starts with qualified records and checks whether a particular assurance still holds. Authenticate sources separately.
+
 ## Input contract
 
 Run `node scripts/review-release.mjs --example` to see the complete field layout. The command rejects additional or duplicate keys, escaped tokens and invalid values. IDs use 1–64 ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit. Use consistent pseudonyms. Never supply credentials, personal details, raw patches, free text or URLs. Common placeholder IDs such as `unknown` are rejected. The operator still has to exclude unresolved identities.
@@ -62,13 +80,13 @@ Run `node scripts/review-release.mjs --example` to see the complete field layout
 
 Use UTC second timestamps such as `2026-06-18T10:00:00Z`. Both approvals must strictly precede the build, and also precede the merge for a squash. The squash must precede the build and the deployment must follow it. Equal timestamps cannot establish order. The direct path makes no assertion about merge time. Each evidence type has its own reference namespace.
 
-The operator supplies identity resolution, source authentication, completeness and the qualified squash relationship. This tool compares those assertions. It does not authenticate signatures, recalculate digests on a production host, infer code equivalence, enforce GitHub policy or authorize a release. Use a signed provenance verifier when custody matters. The [FidusGate review](https://github.com/SafetyMP/FidusGate/blob/main/docs/protected-change-review.md) also distinguishes exact revision and reviewer independence from downstream effects. Its raw snapshots are outside this input format.
+The operator supplies identity resolution, source authentication, completeness and the qualified squash relationship. This tool compares those assertions. It does not authenticate signatures, recalculate digests on a production host, infer code equivalence, enforce GitHub policy or authorize a release. Use a signed provenance verifier when custody matters. The [FidusGate review](https://github.com/SafetyMP/FidusGate) also distinguishes exact revision and reviewer independence from downstream effects. Its raw snapshots are outside this input format.
 
 ## Comparison and checks
 
 The [configuration collector](../sensors/github_assessment.py) does not read individual deployments. The [earlier workpaper](../demo/model.mjs) checks two distinct reviewers before the merge on a linked PR. Hold that timeline fixed and substitute a single deployed byte. The timeline still supports its original review finding. The release review withholds the broader artifact claim.
 
-The [tests](../demo/release.test.mjs) exercise the original 36 synthetic combinations. Nine meet the new reviewer condition alone. Only two also connect the build and unchanged deployment. These counts describe the authored matrix, not customer error rates. The [Lean model](../lean/ReleaseEvidence.lean) proves the finite exercise admits only a matched review, a direct or qualified squash path and unchanged bytes. The model also shows why a revised build and deployment can pass independently while failing continuity. The replay checks 48 current examples and 96 same-release comparisons against JavaScript, assuming an earlier supported packet of the same scope. The proof does not establish parser correctness, evidence authenticity or correctness for arbitrary imports.
+The [tests](../demo/release.test.mjs) exercise the original 36 synthetic combinations. Nine meet the new reviewer condition alone. Only two also connect the build and unchanged deployment. These counts describe the authored matrix, not customer error rates. The [Lean model](../lean/ReleaseEvidence.lean) proves the finite exercise admits only a matched review, a direct or qualified squash path and unchanged bytes. The model also shows why a revised build and deployment can pass independently while failing continuity. The replay checks 48 current examples and 96 same-release comparisons against JavaScript, assuming an earlier supported packet of the same scope. The finite reply model also establishes that only an unsupported claim with an earlier sent confirmation routes to a correction. The JavaScript replay checks all three reply states per comparison. The proof does not establish parser correctness, evidence authenticity or correctness for arbitrary imports.
 
 ```sh
 node --test demo/release.test.mjs

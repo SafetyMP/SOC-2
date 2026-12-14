@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Use a synthetic reproduction. Do not attach real reports, review exports, evidence, credentials, or private repository details.
-        Report undisclosed vulnerabilities through [SECURITY.md](https://github.com/SafetyMP/SOC-2/blob/main/SECURITY.md), not this public form.
+        Report undisclosed vulnerabilities through [SECURITY.md](https://github.com/SafetyMP/SOC-2/blob/main/.github/SECURITY.md), not this public form.
   - type: textarea
     id: description
     attributes:

@@ -5,7 +5,7 @@
 This repository combines a private local GitHub assessment workflow with a
 synthetic browser demo, backed by Python and OPA/Rego. Read [README.md](README.md),
 then the relevant [guide](docs/README.md) and implementation files for your task.
-[docs/architecture.md](docs/architecture.md) describes current behavior; historical
+[docs/reference/architecture.md](docs/reference/architecture.md) describes current behavior; historical
 design documents are context, not proof of implemented features.
 
 ## Preserve these boundaries

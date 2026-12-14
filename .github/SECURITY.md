@@ -4,7 +4,7 @@ SOC-2 is an open-source readiness workspace with a local GitHub configuration
 collector and a Python/Rego policy library. It is not a SOC 2 Type I/II report,
 CPA opinion, certification, or proof that a control operated effectively over time.
 The public demo uses synthetic data; real assessments run separately on your
-computer. See [the local data boundary](docs/local-github-assessment.md#local-data-boundary).
+computer. See [the local data boundary](../docs/local-github-assessment.md#local-data-boundary).
 
 ## Report a vulnerability privately
 

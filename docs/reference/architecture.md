@@ -10,15 +10,15 @@ No result is a SOC 2 report, CPA opinion, or certification.
 
 | Path | Entry point | Inputs and scope | Output |
 | --- | --- | --- | --- |
-| Private [release review](release-evidence.md) | `node scripts/review-release.mjs INPUT.json NEW_DIRECTORY` | One sanitized packet or an earlier supported packet and current evidence with `--compare` | Customer draft and private workpaper |
-| Public sample | [GitHub Pages workspace](https://safetymp.github.io/SOC-2/) | Synthetic release review, separate [settings exercise](../demo/README.md#repository-owner) with three dated reads, and bundled snapshot with 20 evaluated controls of 37; 11 technical and 9 procedural | Interactive sample and optional browser-local review export |
+| Private [release review](../release-evidence.md) | `node scripts/review-release.mjs INPUT.json NEW_DIRECTORY` | One sanitized packet or an earlier supported packet and current evidence with `--compare` and optional operator assertion `--prior-reply` | Customer draft and private workpaper |
+| Public sample | [GitHub Pages workspace](https://safetymp.github.io/SOC-2/) | Synthetic customer reply, release review, separate [settings exercise](../../demo/README.md#repository-owner) with three dated reads, and bundled snapshot with 20 evaluated controls of 37; 11 technical and 9 procedural | Interactive sample and optional browser-local review export |
 | Real repository assessment | `python3 scripts/assess_github.py --repo OWNER/REPO` | Read-only GitHub API observations for one repository; exactly CTRL-CHG-001, CTRL-CHG-002, and CTRL-CHG-008 | Private `report.json` and sanitized `evidence.json` outside Git checkouts; 34 controls remain outside scope |
 | Reference engine | `python3 -m engine.run` or `soc2-score` | Jobs, fixtures, procedural manifests, and example waivers configured in the checkout | Terminal score and reference records under `evidence/out/`; optional demo-locker push |
 
 The legacy reference runner's `--live` option replaces only GitHub job inputs.
 Other configured inputs and waiver overlays remain in that run. It is not a
 real-only assessment and must not be presented as one. Use the dedicated
-[local GitHub workflow](local-github-assessment.md) for real repository findings.
+[local GitHub workflow](../local-github-assessment.md) for real repository findings.
 
 ## Real assessment flow
 
@@ -32,13 +32,13 @@ Explicit OWNER/REPO
   → loopback viewer → findings + separate review notes → optional local export
 ```
 
-[`sensors/github_assessment.py`](../sensors/github_assessment.py) collects default
+[`sensors/github_assessment.py`](../../sensors/github_assessment.py) collects default
 branch protection, review/status-check configuration, and active Actions workflow
 presence. It handles classic protection and effective rules conservatively.
 Unreadable, ambiguous, unsupported, or incomplete settings produce MISSING evidence.
 A successful observation of an absent required setting can produce FAIL.
 
-[`scripts/assess_github.py`](../scripts/assess_github.py) evaluates only the scoped
+[`scripts/assess_github.py`](../../scripts/assess_github.py) evaluates only the scoped
 GitHub inputs. It does not load fixture payloads, procedural manifests, or example
 waivers. Observed settings are evaluated using the policies' production thresholds;
 this does not prove the repository deploys to production. PASS describes those
@@ -46,7 +46,7 @@ settings, not actual review performance or successful/reproducible deployments.
 
 ## Workspace and report formats
 
-[`demo/model.mjs`](../demo/model.mjs) validates version 1 reports and recomputes
+[`demo/model.mjs`](../../demo/model.mjs) validates version 1 reports and recomputes
 scores from their control verdicts. `mode: fixture` identifies synthetic inputs;
 `mode: github` carries the repository target, explicit scope, and measurement limits.
 Mixed fixture/real results are rejected by the real-report validator.
@@ -107,5 +107,5 @@ collect a fresh report and inspect the new findings.
 | Scheduled collection, external transparency publication, production replication | Historical design proposals; not current workspace features |
 | SaaS accounts, shared evidence storage, reviewer identity verification | Not implemented |
 
-The [historical design](history/readiness-layer-design.md) explains earlier ideas. It must
+The [historical design](../history/readiness-layer-design.md) explains earlier ideas. It must
 not be used to infer current capabilities, permissions, or collection schedules.

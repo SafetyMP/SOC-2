@@ -1,7 +1,7 @@
 # Evaluation engine
 
 The workspace uses the existing Python and OPA/Rego engine to turn normalized
-inputs into scoped verdicts. Read the [current architecture](../docs/architecture.md)
+inputs into scoped verdicts. Read the [current architecture](../docs/reference/architecture.md)
 for the difference between a real repository assessment and the fixture runner.
 
 ## Recommended workspace commands
