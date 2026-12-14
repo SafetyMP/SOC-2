@@ -6,6 +6,7 @@ from contextlib import contextmanager, redirect_stderr
 import http.client
 import io
 import json
+from unittest.mock import patch
 import os
 from pathlib import Path
 import sys
@@ -15,6 +16,7 @@ from typing import Any, Iterator
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from serve_workspace import main as serve_main
 from serve_workspace import MAX_REPORT_BYTES, WorkspaceError, new_server, read_report
 
 
@@ -52,6 +54,20 @@ def request(server: Any, path: str = "/", method: str = "GET",
         connection.close()
 
 
+class LaunchTests(unittest.TestCase):
+    def test_tools_links_retain_report_mode_and_never_show_the_private_path(self) -> None:
+        for options, mode in (([], "viewer"), (["--report", "/private/review.json"], "1")):
+            with self.subTest(mode=mode), patch("serve_workspace.new_server") as server, \
+                    patch.object(sys, "argv", ["serve_workspace.py", *options]), \
+                    patch("sys.stdout", new_callable=io.StringIO) as stdout:
+                server.return_value.server_address = ("127.0.0.1", 4123)
+                serve_main()
+                output = stdout.getvalue()
+                self.assertIn(f"http://127.0.0.1:4123/?local={mode}#guide", output)
+                self.assertEqual("Business case (fictional)" in output, not options)
+                self.assertNotIn("/private/", output)
+
+
 class ViewerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -78,7 +94,7 @@ class ViewerTests(unittest.TestCase):
 
     def test_public_assets_are_exact_and_root_query_does_not_select_files(self) -> None:
         for path in ("/?local=1", "/index.html", "/app.js", "/model.mjs", "/release.mjs", "/release-panel.mjs",
-                     "/styles.css", "/reply.mjs", "/reply.css", "/favicon.svg", "/data/sample-report.json",
+                     "/styles.css", "/explorer.mjs", "/reply.mjs", "/reply.css", "/favicon.svg", "/data/sample-report.json",
                      "/about.html", "/discovery.css", "/sitemap.xml", "/llms.txt"):
             with self.subTest(path=path):
                 self.assertEqual(request(self.server, path)[0], 200)

@@ -2,10 +2,12 @@ import os
 import sys
 import tempfile
 from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sensors.procedural import evaluate
+from sensors.procedural import collect, evaluate
 from engine.scorer import PASS, EXPIRED, MISSING
 
 NOW = datetime(2026, 7, 12, tzinfo=timezone.utc)
@@ -22,6 +24,31 @@ def _with_doc(due, name="policy.md"):
     manifest = {"control_id": "C", "document_ref": name, "approved_at": "2026-01-01T00:00:00Z",
                 "approved_by": "a", "next_review_due": due}
     return root, manifest
+
+
+def test_bundled_documents_resolve_from_checkout():
+    checkout = Path(__file__).resolve().parents[1]
+    manifests = checkout / "examples/procedural"
+    due = "2027-01-01T00:00:00Z"
+    rows = [{"control_id": "C", "document_ref": "AGENTS.md", "next_review_due": due},
+            {"control_id": "D", "document_ref": "locker/Dockerfile", "next_review_due": due}]
+    with patch("sensors.procedural.load_manifests", return_value=rows):
+        results = collect(manifests, NOW)
+        assert results["C"]["status"] == PASS
+        assert results["D"]["status"] == MISSING
+        explicit = collect(manifests, NOW, root=checkout / "examples")
+        assert explicit["C"]["status"] == MISSING
+        assert explicit["D"]["status"] == PASS
+
+
+def test_custom_manifest_directory_keeps_parent_as_root():
+    with tempfile.TemporaryDirectory() as temporary:
+        manifests = Path(temporary) / "examples/procedural"
+        manifests.mkdir(parents=True)
+        (manifests / "sample.yaml").write_text(
+            "control_id: C\ndocument_ref: local.md\nnext_review_due: 2027-01-01T00:00:00Z\n")
+        (manifests.parent / "local.md").write_text("present")
+        assert collect(manifests, NOW)["C"]["status"] == PASS
 
 
 def test_future_due_is_pass():

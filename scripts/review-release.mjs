@@ -14,7 +14,9 @@ Review one sanitized release-v1 JSON file under the two-reviewer policy.
 Comparison requires an earlier supported packet and the same release scope.
 Order the packets and verify any earlier reply. The default is unknown.
 Use absolute paths outside Git checkouts. The output parent must exist.
-Keep both drafts private pending human review. No network calls.
+Use --example for a stale approval and --example-supported for a baseline.
+Read internal.txt and customer-draft.txt privately before sharing. No network calls.
+For repository settings instead, use python3 scripts/assess_github.py --help.
 Exit 0 supported, 2 incomplete or conflicting, 1 invalid file or paths.`;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const limit = 65536;

@@ -38,6 +38,12 @@ These are Eastbank’s fictional conditions for a rollout. An on-screen route na
 
 Every step takes place in this fictional email thread. No message is sent and no files are required.
 
+## Explore the implementation
+
+Open **Technical · Inspect and change the evidence** and choose **Explore all workflows**. Switch between GitHub settings, release and period review, the queue, scoring, evidence storage and delivery. Compare the 11:00 and 14:00 observations, try a review note that claims a pass, or inspect any of the 37 framework mappings. **Return to Priya’s decision** keeps the original email inputs.
+
+[The explorer](explorer.mjs) runs the JavaScript examples against fictional records. Python, OPA, Terraform, Lean and storage operations show expected behavior with source files, tests and local commands. It never runs those tools. The [explorer tests](explorer.test.mjs) exercise each selection and check the linked files.
+
 ## Technical exercises
 
 The separate exercises below remain available for earlier bookmarks. Use **Back to the Eastbank email** to open the current customer case from any of them.
@@ -79,7 +85,9 @@ From the repository root:
 python3 scripts/serve_workspace.py --port 4173
 ```
 
-Open <http://127.0.0.1:4173/>. Use an HTTP server rather than opening
+The server prints links for the local viewer, **Tools & guide** and the fictional case. With `--report`, the viewer and tools links retain the selected report. Choose **Ready for recheck** to see only findings marked for another observation. The tools page separates connected GitHub collection, local release commands, reference policies and the development locker.
+
+Open <http://127.0.0.1:4173/> for the fictional case. Use an HTTP server rather than opening
 `index.html` directly because the browser loads modules and the sample JSON.
 The interface uses plain HTML, CSS, and JavaScript. No npm install or build step
 is required; Python and Rego supply configuration verdicts. The release exercise shares its JavaScript evaluator with the offline command.

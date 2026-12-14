@@ -266,3 +266,28 @@
   .release-trace { padding:.8rem; }
   .release-trace .trace-links { gap:.7rem; }
 }
+
+/* Both the customer reply and June trace host the same opt-in technical explorer. */
+.soc-explorer {
+  min-width:0; margin:1rem 0 .5rem; padding:clamp(.8rem,2vw,1.4rem);
+  border:1px solid #a6bccd; border-radius:.65rem; background:#fff; color:#16334c;
+  font:1rem/1.45 system-ui,sans-serif; overflow-wrap:anywhere;
+}
+.soc-explorer h2 { margin:0; color:#16334c; font-size:1.18rem; }
+.soc-explorer p { margin:.6rem 0; font-size:.94rem; }
+.soc-explorer label { display:block; margin:.8rem 0 .25rem; font-size:.88rem; font-weight:650; }
+.soc-explorer select {
+  display:block; width:100%; min-height:2.75rem; padding:.38rem;
+  font:1rem system-ui,sans-serif; border:1px solid #748ba1; border-radius:.4rem;
+  color:#16334c; background:white;
+}
+.soc-explorer .inspect-result {
+  display:grid; gap:.32rem; margin:1rem 0 .65rem; padding:.8rem 1rem;
+  border-left:4px solid #ffcb65; border-radius:.25rem; background:#16334c; color:white;
+}
+.soc-explorer .inspect-result small { color:#ffda8a; font-weight:650; }
+.soc-explorer .inspect-result span { white-space:pre-line; font-size:.94rem; }
+.soc-explorer code { display:block; color:#162f41; background:#edf3f8; white-space:pre-wrap; padding:.48rem; }
+.soc-explorer .inspect-links { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:.75rem; }
+.soc-explorer .inspect-links a { color:#0e5279; font-size:.89rem; text-decoration:underline; }
+.soc-explorer :is(a,select):focus-visible { outline:3px solid #116598; outline-offset:2px; }

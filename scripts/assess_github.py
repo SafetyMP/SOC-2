@@ -198,7 +198,12 @@ def assess_repository(repo: str, output_dir: Path | None = None) -> tuple[dict[s
 
 def main(argv: list[str] | None = None) -> int:
     """Write a real assessment; exit 2 when its evidence is incomplete."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Read-only GitHub settings via gh. Exit 2 indicates incomplete evidence. "
+               "Use python3 scripts/serve_workspace.py --report PATH to inspect a report or review. "
+               "For a specific release, see node scripts/review-release.mjs --help.",
+    )
     parser.add_argument("--repo", required=True, help="Explicit GitHub.com OWNER/REPO; no organization-wide collection")
     parser.add_argument("--output-dir", type=Path, help="New absolute directory outside source checkouts (default: ~/.local/share/soc2-workspace/assessments/…)")
     args = parser.parse_args(argv)

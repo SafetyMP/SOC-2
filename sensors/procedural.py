@@ -69,7 +69,12 @@ def evaluate(manifest, now, root):
 def collect(manifest_dir, now=None, root=None):
     now = now or datetime.now(timezone.utc)
     if root is None:
-        root = os.path.dirname(os.path.abspath(manifest_dir))
+        # Bundled document_ref paths and export provenance share the checkout root.
+        # Custom manifest directories keep the original parent-directory convention.
+        checkout = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        directory = os.path.abspath(manifest_dir)
+        bundled = os.path.join(checkout, "examples", "procedural")
+        root = checkout if directory == bundled else os.path.dirname(directory)
     out = {}
     for m in load_manifests(manifest_dir):
         cid = m.get("control_id")
