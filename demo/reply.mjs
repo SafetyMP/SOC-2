@@ -25,23 +25,35 @@ const depots = `<svg class="depot-stamp" aria-hidden="true" viewBox="0 0 390 114
   </g>
 </svg>`;
 
-function recordRow(label, packet, earlier) {
-  const digest = packet.deployment?.sha256;
-  const route = digest === earlier.deployment.sha256 ? '2' : '3';
-  const approvals = packet.reviews.map(r => r.reviewer).join(' + ');
-  return `<tr><th scope="row">${label}</th><td>${approvals}</td>
-    <td>${digest ? `<code>route=<b>${route}</b></code>` : 'Missing'}</td></tr>`;
+// Only the two known exercise files have a route name. A record describes
+// what its author claims, not which file the customer actually received.
+const routes = new Map([
+  [releaseExample().build.sha256, 'Route 2'],
+  [releaseExample({ deployment: 'changed' }).deployment.sha256, 'Route 3'],
+]);
+
+export function reportedRoutes(packet) {
+  const approved = assessRelease(packet).checks.slice(0, 2).every(check => check.status === 'matched');
+  return {
+    approved: (approved && routes.get(packet.build?.sha256)) || 'Unknown',
+    delivered: routes.get(packet.deployment?.sha256) || 'Unknown',
+  };
+}
+
+function recordRow(label, packet) {
+  const { approved, delivered } = reportedRoutes(packet);
+  return `<tr><th scope="row">${label}</th><td>${approved}</td><td><b>${delivered}</b></td></tr>`;
 }
 
 const explanations = {
-  revised: 'Eastbank needs another check before relying on the answer for Friday’s expansion. Each record passes separately, yet the same release points to two different files.',
-  missing: 'The updated record lacks a deployment. The earlier file cannot fill that gap. The team needs the delivery record before it can confirm.',
-  same: 'Both checks connect Alice and Bob’s approvals to the same file. Priya can support the narrow claim for this release after verifying the sources.',
+  revised: 'Yesterday’s record says Alice and Bob approved Route 2. Today’s says Route 3. Eastbank needs to know which version they approved and which one its drivers received before Friday’s decision.',
+  missing: 'Both records say Alice and Bob approved Route 2. Today’s record leaves out what the drivers received. Eastbank still needs that answer before Friday’s decision.',
+  same: 'Both records say Alice and Bob approved Route 2 and Eastbank received Route 2. Once Priya checks the sources, Eastbank can use that answer in Friday’s decision.',
 };
 const nextSteps = {
-  revised: 'Ask the release owner to reconcile the two fingerprints against Eastbank’s installed file.',
-  missing: 'Ask the release owner for the deployment record and its file fingerprint.',
-  same: 'Confirm the sources and reviewer identities. Keep the answer limited to this release.',
+  revised: 'Ask the software team to compare what Alice and Bob reviewed with the instructions on Eastbank’s devices.',
+  missing: 'Ask the software team for a copy of the instructions Eastbank received.',
+  same: 'Check who supplied each record and verify the reviewers’ identities.',
 };
 const titles = {
   retain: 'The confirmation holds.',
@@ -64,18 +76,17 @@ function outcome(caseData, record, choice) {
   const agreement = (choice === 'stand') === result.supported;
   const query = evidenceQuery(record, priorReply);
   return `<div class="reply-outcome">
-    <p class="reply-label">${agreement ? 'Your call matches the evidence' : 'Reconsider your call'}</p>
+    <p class="reply-note">${agreement ? 'Your choice fits the records' : 'Reconsider your choice'} · ${latest.supported ? 'Today’s record alone suggests yes.' : 'Today’s record is incomplete.'}</p>
     <h2 id="reply-outcome" tabindex="-1">${titles[result.disposition]}</h2>
     <p>${explanations[record]}</p>
-    <div class="reply-diff"><span>Latest record alone <b>${latest.supported ? 'Supports the claim' : 'Incomplete'}</b></span>
-      <span>Both records <b>${result.supported ? 'Support the claim' : 'Reopen the review'}</b></span></div>
     <section aria-label="Customer draft" class="reply-letter">
-      <h3>Draft for Eastbank</h3>
+      <h3>${replyArrow} Draft reply <span>Nothing sent</span></h3>
+      <p class="mail-to">To &nbsp; Alex · Eastbank Food Co-op</p>
       <p id="reply-text">${result.customer}</p>
       <button data-save="customer">Save draft ↓</button>
     </section>
-    <section aria-label="Private next steps">
-      <h3>Internal follow-up</h3>
+    <section aria-label="Private next steps" class="mail-private">
+      <h3>Private note for Priya</h3>
       <p>${nextSteps[record]} ${result.action}</p>
       <button data-save="internal">Save private record ↓</button>
       <a href="?${query}#release">Inspect the evidence →</a>
@@ -84,55 +95,77 @@ function outcome(caseData, record, choice) {
   </div>`;
 }
 
+const replyArrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5 3 11l7 6v-4c6 0 9 2 11 6-1-8-4-10-11-10Z"/></svg>';
+
 export function mountReply(main) {
   main.innerHTML = `<article class="reply-desk">
-    <header><strong><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-      SOC-2 <span>Customer assurance</span></strong><span>Fictional exercise</span></header>
-    <div class="reply-grid">
+    <header>
+      <strong><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+        Cedarline Mail</strong><span>SOC-2 · Fictional exercise</span>${depots}
+    </header>
+    <div class="mail-thread">
       <section class="reply-inbox" data-case-opening="soc">
-        <p class="reply-label">From Eastbank Food Co-op</p>
-        <h1>“Did two people approve the file we received?”</h1>
-        <p>On Friday, Eastbank decides whether to bring Cedarline’s routing software to two more depots. A bad update could send drivers to the wrong stores.</p>
-        ${depots}
-        <p class="reply-role">You’re Priya, Cedarline’s compliance lead. Yesterday you drafted a confirmation. Engineering just updated its delivery records. Can Eastbank rely on that answer?</p>
+        <p class="mail-folder">Inbox &nbsp; / &nbsp; Customer questions</p>
+        <h1>Friday’s decision on two more depots</h1>
+        <div class="mail-sender">
+          <span class="mail-avatar" aria-hidden="true">A</span>
+          <div><strong>Alex · Eastbank Food Co-op</strong><p>To Priya · Compliance lead at Cedarline</p></div>
+          <span>Yesterday, 9:12 AM</span>
+        </div>
+        <p>Hi Priya,</p>
+        <p>On Friday we decide whether to use your routing software at two more depots. A wrong route could send drivers to the wrong store. <strong>Did two people approve the route our drivers received?</strong></p>
       </section>
-      <section class="reply-work" aria-label="Decision">
+      <section class="reply-work" aria-label="Reply to Alex">
         <div id="reply-form">
-          <p class="reply-label">Release 204 &nbsp; / &nbsp; dispatch.txt</p>
-          <h2 tabindex="-1">Check the two records</h2>
-          <p>Both records name the same reviewers. Do they agree on which route the file specified?</p>
-          <div id="reply-records"></div>
-          <label>Engineering’s update
-            <select id="reply-record">
-              <option value="revised">Revised build and delivery</option>
-              <option value="missing">Delivery record missing</option>
-              <option value="same">Original file confirmed</option>
-            </select>
-          </label>
-          <label>Yesterday’s reply
-            <select id="reply-prior">
-              <option value="sent">Sent to Eastbank</option>
-              <option value="unsent">Still in drafts</option>
-              <option value="unknown">Send status unknown</option>
-            </select>
-          </label>
-          <h3>What would you do?</h3>
-          <div class="reply-actions">
-            <button data-call="stand">Stand by the answer</button>
-            <button data-call="reopen">Reopen the review</button>
+          <div class="mail-prior">
+            <span class="mail-avatar" aria-hidden="true">P</span>
+            <strong>Priya <span>(you)</span></strong>
+            <span id="reply-history"></span>
+            <p>Yes, two people approved the route you received.</p>
           </div>
-          <p class="reply-note">Compare your call with the evidence and prepare a reply. Nothing is sent.</p>
+          <div class="mail-sender">
+            <span class="mail-avatar" aria-hidden="true">S</span>
+            <div><strong>Software team</strong><p>To Priya only · Internal</p></div>
+            <span>Today, 8:30 AM</span>
+          </div>
+          <p>Priya, we updated our records for the same delivery. Alice and Bob reviewed the update. Can you check yesterday’s answer for Eastbank?</p>
+          <section class="mail-attachment" aria-label="Internal attachment">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m20 11-9 9a6 6 0 1 1-9-8l10-10a4 4 0 0 1 6 6L8 18a2 2 0 1 1-3-3l9-9"/></svg>
+              Driver instructions <span>Compare records</span></h2>
+            <div id="reply-records"></div>
+            <div class="reply-options">
+              <label>Today’s record
+                <select id="reply-record">
+                  <option value="revised">Shows a different route</option>
+                  <option value="missing">Leaves delivery unknown</option>
+                  <option value="same">Confirms the original route</option>
+                </select>
+              </label>
+              <label>Yesterday’s reply
+                <select id="reply-prior">
+                  <option value="sent">Sent to Eastbank</option>
+                  <option value="unsent">Still in drafts</option>
+                  <option value="unknown">Send status unknown</option>
+                </select>
+              </label>
+            </div>
+          </section>
+          <div class="reply-actions" role="group" aria-label="Would you stand by yesterday’s answer?">
+            <button data-call="stand">${replyArrow} Stand by the answer</button>
+            <button data-call="reopen">${replyArrow} Reopen the review</button>
+            <span>Preview a reply to Alex. Nothing is sent.</span>
+          </div>
         </div>
         <div id="reply-result"></div>
       </section>
     </div>
     <nav aria-label="Explore the project">
-      <a href="#release">Release evidence</a>
+      <a href="#release">Technical evidence</a>
       <a href="#settings">Repository settings</a>
       <a href="#case">June timeline</a>
       <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md">Run privately ↗</a>
     </nav>
-    <p class="reply-note">This exercise compares supplied records. It cannot authenticate them, verify receipt or certify compliance.</p>
+    <p class="reply-note">This exercise compares two fictional accounts. It cannot prove what a customer received or certify compliance.</p>
   </article>`;
 
   const form = main.querySelector('#reply-form');
@@ -141,11 +174,13 @@ export function mountReply(main) {
   const panel = main.querySelector('#reply-result');
   function renderRecords() {
     const { earlier, current } = customerCase(record.value, prior.value);
+    form.querySelector('#reply-history').textContent = prior.selectedOptions[0].textContent;
     form.querySelector('#reply-records').innerHTML = `
-      <table aria-label="Deployment records"><thead><tr><th>Record</th><th>Approved by</th><th>Delivered</th></tr></thead>
-        <tbody>${recordRow('Earlier', earlier, earlier)}${recordRow('Revised', current, earlier)}</tbody></table>`;
+      <table aria-label="Reported routing instructions"><thead><tr><th>Record</th><th>Approved</th><th>Delivered</th></tr></thead>
+        <tbody>${recordRow('Yesterday', earlier)}${recordRow('Today', current)}</tbody></table>`;
   }
   record.onchange = renderRecords;
+  prior.onchange = renderRecords;
   renderRecords();
   for (const button of form.querySelectorAll('[data-call]')) {
     button.onclick = () => {

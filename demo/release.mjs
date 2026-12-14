@@ -96,7 +96,7 @@ export function assessRelease(packet) {
   const supported = checks.every(c => c.status === "matched");
   // Closed vocabulary. No input value is interpolated into the customer text.
   const customer = supported
-    ? "For this release only, the supplied records link two independent approvals to the file installed. This review does not cover other releases or certify compliance."
+    ? "For this update, the records show that two independent reviewers approved the file you received. This review does not cover other releases or certify compliance."
     : "We cannot yet confirm that two independent reviewers approved the file installed for this release. Additional evidence is needed.";
   const internal = [
     "PRIVATE · Release evidence workpaper · release-v1",
@@ -137,16 +137,16 @@ export function compareRelease(previous, current, priorReply = "unknown") {
     sent: "correct", unsent: "hold", unknown: "verify",
   }[priorReply];
   const action = {
-    retain: "Both packets support the claim. No correction indicated by this comparison.",
-    correct: "Review a correction with the release owner for the original recipient. Keep the earlier confirmation on hold.",
-    hold: "Keep the unsent confirmation on hold. Resolve the evidence gap before confirming.",
-    verify: "Hold the earlier draft. Check the sent record. If a confirmation went out, review the correction with the release owner.",
+    retain: "The records agree. No correction is needed based on this comparison.",
+    correct: "Review the correction with the team before sending it to the original recipient.",
+    hold: "Keep the draft on hold until the team can confirm what the customer received.",
+    verify: "Check whether anyone sent the earlier reply. If a confirmation went out, review a correction with the team.",
   }[disposition];
   const customer = {
     retain: result.customer,
-    correct: "Please set aside our earlier confirmation for this release. We cannot currently verify that two independent reviewers approved the file installed.",
-    hold: "We are still checking whether two independent reviewers approved the file installed for this release. We need to reconcile the records before confirming.",
-    verify: "If you received confirmation for this release, please set it aside. We cannot currently verify that two independent reviewers approved the file installed.",
+    correct: "Please set aside our earlier confirmation for this update. We cannot currently verify that two independent reviewers approved the file you received.",
+    hold: "We are still checking whether two independent reviewers approved the file you received. We need to confirm the delivery details first.",
+    verify: "If you received confirmation for this update, please set it aside. We cannot currently verify that two independent reviewers approved the file you received.",
   }[disposition];
   const internal = [
     "PRIVATE · Same-release comparison",

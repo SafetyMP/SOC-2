@@ -1,6 +1,6 @@
 # SOC-2 readiness workspace
 
-The [customer assurance case](https://safetymp.github.io/SOC-2/) opens first. Choose whether to stand by the answer or reopen the review. Compare the updated delivery record against the one behind the earlier assurance. Keep the records fixed and change **Yesterday’s reply** from **Sent to Eastbank** to **Still in drafts**. A correction turns into a holding reply. Check the separate internal record for what needs reconciling.
+The [customer assurance case](https://safetymp.github.io/SOC-2/) opens first as a fictional email thread. Read Alex’s question about expanding to two more depots, then compare the two accounts of one delivery in the software team’s attachment. Each account names a different route. Choose whether to stand by the answer or reopen the review. Compare the updated delivery record against the one behind the earlier assurance. Keep the records fixed and change **Yesterday’s reply** from **Sent to Eastbank** to **Still in drafts**. A correction turns into a holding reply. Check the separate internal record for what needs reconciling.
 
 ## Release evidence
 

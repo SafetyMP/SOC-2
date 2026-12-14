@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { customerCase, evidenceQuery } from "./reply.mjs";
+import { customerCase, evidenceQuery, reportedRoutes } from "./reply.mjs";
 import { replyState } from "./release-panel.mjs";
 import { compareRelease, releaseExample } from "./release.mjs";
 
@@ -32,4 +32,15 @@ test("opening the evidence lab preserves the case, prior reply, and draft", () =
   for (const input of ["", "release-reply=garbage", "release-reply=sent&release-reply=unsent"]) {
     assert.equal(replyState(new URLSearchParams(input)), "unknown");
   }
+});
+
+test("business view names only known routes and distinguishes approval from delivery", () => {
+  const { earlier, current } = customerCase("revised", "sent");
+  assert.deepEqual(reportedRoutes(earlier), { approved: "Route 2", delivered: "Route 2" });
+  assert.deepEqual(reportedRoutes(current), { approved: "Route 3", delivered: "Route 3" });
+  assert.deepEqual(reportedRoutes(customerCase("missing", "sent").current),
+    { approved: "Route 2", delivered: "Unknown" });
+  assert.equal(reportedRoutes(releaseExample()).approved, "Unknown");
+  current.deployment.sha256 = "a".repeat(64);
+  assert.equal(reportedRoutes(current).delivered, "Unknown");
 });

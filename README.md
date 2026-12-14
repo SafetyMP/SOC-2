@@ -4,7 +4,7 @@
 
 Eastbank is deciding whether to expand its routing software to two more depots. Two reviewers approved the update. Engineering now has two delivery records for the same release, and they identify different files. Can the customer rely on yesterday’s confirmation?
 
-Act as the supplier’s compliance lead. **Stand by the answer** or **reopen the review**. Try the same evidence with a sent reply and an unsent draft. The review separates what to tell Eastbank from what engineering needs to resolve. The case is fictional. Nothing is sent.
+Open the fictional email thread as Priya, the supplier’s compliance lead. Compare the route each record says the reviewers approved with what drivers received. **Stand by the answer** or **reopen the review**. Try the same evidence with a sent reply and an unsent draft. The review separates what to tell Eastbank from what engineering needs to resolve. Nothing is sent.
 
 ## Use the project
 
