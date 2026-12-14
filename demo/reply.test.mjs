@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { customerCase, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
+import { customerCase, followUps, nextDecision, outcome, replyThread, reportedRoutes, technicalEvidence } from "./reply.mjs";
 import { replyState } from "./release-panel.mjs";
 import { compareRelease, releaseExample } from "./release.mjs";
 
@@ -63,7 +63,13 @@ test("technical checks stay in the thread and reflect the exact current result",
       assert.match(markup, /<details id="reply-evidence">/);
       assert.doesNotMatch(markup, /href=|location[.]/);
       for (const check of data.result.checks) assert(markup.includes(check.label + " · " + check.status));
-      assert(markup.includes(data.result.internal));
+      assert.doesNotMatch(markup, /<pre>|download|data-save/);
+      assert(markup.includes('Earlier reply ' + state));
+      for (const packet of [data.earlier, data.current]) {
+        for (const entry of packet.reviews) assert(markup.includes(entry.reference));
+        assert(markup.includes(packet.build.sha256));
+        if (packet.deployment) assert(markup.includes(packet.deployment.sha256));
+      }
       assert(!markup.includes(data.result.customer));
     }
   }
@@ -76,7 +82,7 @@ test("standing by yesterday’s sent reply confirms the listed file only", () =>
   assert.doesNotMatch(thread, /route (our drivers|you) received/);
 
   const html = outcome(customerCase("same", "sent"), "same", "stand");
-  assert.match(html, /Your choice fits the records/);
+  assert.match(html, /You can confirm the recorded approvals/);
   assert.match(html, /The listed file has two approvals[.]/);
   assert.match(html, /Eastbank still needs to check what its drivers received/);
   assert.match(html, /do not establish which file reached you/);
@@ -95,4 +101,50 @@ test("neither action nor sent status can turn delivery records into proof of rec
       }
     }
   }
+});
+
+test("one changed fact can overturn the draft without changing other evidence", () => {
+  const edits = { review:'duplicate', build:'squash', made:'2', listed:'2' };
+  const read = () => customerCase("same", "sent", edits);
+  assert.match(followUps(read())[0].reason, /Alice appears twice/);
+  edits.review = 'stale';
+  assert.match(technicalEvidence(read()), /Bob .R-2, revision aaaaaaaaaa/);
+  edits.review = 'matched';
+  assert.equal(read().result.supported, true);
+  edits.build = 'unmapped';
+  assert.equal(read().result.checks[1].status, 'missing');
+  edits.build = 'squash';
+  assert.equal(read().result.supported, true);
+  edits.listed = '3';
+  assert.deepEqual(read().result.checks.map(c=>c.status), ['matched','matched','conflict','conflict']);
+  edits.made = '3';
+  assert.equal(read().latest.supported, true);
+  assert.equal(read().result.disposition, 'correct');
+  assert.match(nextDecision(read().result,'hold'), /uncorrected/);
+  assert.equal(customerCase("same", "unsent", edits).result.disposition, 'hold');
+  assert.equal(customerCase("same", "unknown", edits).result.disposition, 'verify');
+});
+
+test("all 270 proof and correspondence states route the unresolved issues and protect the draft", () => {
+  let count = 0;
+  for (const review of ['matched','duplicate','stale','self','missing'])
+  for (const build of ['direct','squash','unmapped'])
+  for (const made of ['2','3'])
+  for (const listed of ['2','3','none'])
+  for (const prior of ['sent','unsent','unknown']) {
+    const data = customerCase('same', prior, {review, build, made, listed});
+    const supported = review === 'matched' && build !== 'unmapped' && made === '2' && listed === '2';
+    assert.equal(data.result.supported, supported);
+    assert.equal(data.result.disposition, supported ? 'retain' : {sent:'correct',unsent:'hold',unknown:'verify'}[prior]);
+    assert.doesNotMatch(data.result.customer, /Alice|Bob|Dana|R-1|REL-204|SHA-256|file you received/);
+    const issues = followUps(data);
+    assert.equal(issues.length === 0, supported);
+    for (const issue of issues) {
+      const after = customerCase('same', prior, {...data.fields,...issue.update});
+      assert(!followUps(after).some(next=>next.label === issue.label));
+      assert.equal(after.priorReply, prior);
+    }
+    count++;
+  }
+  assert.equal(count, 270);
 });

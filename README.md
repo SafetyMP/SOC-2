@@ -6,7 +6,7 @@ Check approval records on your own computer before answering a customer. Replace
 
 Eastbank is deciding whether to expand its routing software to two more depots. Two reviewers approved the update. Engineering now has two delivery records for the same release, and they identify different files. Can the customer rely on yesterday’s confirmation?
 
-Open the fictional email thread as Priya, the supplier’s compliance lead. Compare each approved route with the file listed in that delivery record. Eastbank needs a separate check to establish what reached its drivers. **Stand by the answer** or **reopen the review**. Try the same evidence with a sent reply and an unsent draft. Use **Technical evidence for this reply** to see the checks behind your draft without leaving the email thread. Nothing is sent.
+Open the fictional email thread as Priya, the supplier’s compliance lead. Compare each approved route with the file listed in that delivery record. Eastbank needs a separate check to establish what reached its drivers. **Stand by the answer** or **reopen the review**. Try the same evidence with a sent reply and an unsent draft. Open **Technical · Inspect and change the evidence** in the attachment. Remove the second approval, restore it, then change just the route listed for delivery. Choose how Priya should respond and see what happens when the next person checks the records. Nothing is sent.
 
 ## Use the project
 

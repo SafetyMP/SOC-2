@@ -98,9 +98,9 @@ function actionOutcome() {
       ${finding ? `<section class="case-handoff" aria-labelledby="case-handoff-title">
         <h3 id="case-handoff-title">What Priya can take to Friday’s meeting</h3>
         <p>One release does not establish what happened throughout the quarter. A period review needs a reconciled release list and records for the agreed sample.</p>
-        <label class="field">Citable finding<textarea rows="8" readonly data-copy-text>${h(finding)}</textarea></label>
-        <button class="button secondary" type="button" data-action="copy-case-finding">Copy reviewed finding</button>
-        <p class="review-note" role="status" data-copy-status></p>
+        <details><summary>Review the finding with Priya</summary>
+          ${finding.split('\n').filter(Boolean).map(line=>`<p>${h(line)}</p>`).join('')}
+        </details>
         ${collectionPanel(selectedRequest, false, true)}
       </section>` : ''}
       ${review?.accepted && returnedEvidence==='missing' ? `<button class="case-primary" id="owner-follow-up">${selectedAction==='quarter' ? 'Request the archived register entry' : 'Request the linked release records'}</button>` : ''}
@@ -139,13 +139,16 @@ function returnOptions() {
 function collectionPanel(scope = 'release', chooseScope = false, inline = false) {
   return `${inline ? '<section class="collection-panel" data-collection-panel><h4>Private evidence request</h4>' :
     '<details class="collection-panel" data-collection-panel><summary>Draft an evidence request</summary>'}
-    <p>Copy what to ask for, not the report. Repository identifiers, raw findings and notes are not inserted.</p>
+    <p>Check the request before approaching the owner. Repository identifiers, findings and notes stay separate.</p>
     ${chooseScope ? `<label class="case-select">Question scope<select data-collection-scope>
       <option value="release">One release</option><option value="settings">Settings at a named time</option><option value="quarter">A review period</option>
     </select></label>` : ''}
-    <label class="field">Evidence request draft<textarea rows="8" readonly data-collection-note>${h(collectionRequest(scope))}</textarea></label>
+    ${real() ? `<label class="field">Evidence request draft<textarea rows="8" readonly data-collection-note>${h(collectionRequest(scope))}</textarea></label>
     <button class="button secondary" type="button" data-action="copy-evidence-request">Copy evidence request</button>
-    <p class="review-note" role="status" data-collection-status></p>
+    <p class="review-note" role="status" data-collection-status></p>` :
+    `<details><summary>Read the request to the owner</summary>
+      ${collectionRequest(scope).split('\n').filter(Boolean).map(line=>`<p>${h(line)}</p>`).join('')}
+    </details>`}
   ${inline ? '</section>' : '</details>'}`;
 }
 
@@ -324,7 +327,7 @@ function caseGuide() {
     <details class="trace-sources"><summary>Implementation and source files</summary>
     <p>The <a href="${repo}/blob/main/scripts/assess_github.py">local assessment</a> uses read-only GitHub requests for one named repository. It checks branch protection, review requirements and status checks, and active workflow presence. The <a href="${repo}/blob/main/policies/change_mgmt/branch_protection_enforced.rego">Rego policy for this check</a> evaluates readable settings. The collector records unavailable evidence as MISSING.</p>
     <dl class="trace-fields"><div><dt>Fixture source · ${date(control.collected_at)}</dt><dd><code>${h(control.source.payload)}</code></dd></div><div><dt>Policy query</dt><dd><code>${h(control.source.query)}</code></dd></div></dl>
-    <p><code>evidence.json</code> holds sanitized observations. <code>report.json</code> contains the dated results. Both stay local. The <a href="./data/sample-report.json">public fixture report</a> uses synthetic inputs from two repositories for this check. The release and quarter records are fictional owner-supplied examples.</p></details>
+    <p><code>evidence.json</code> holds sanitized observations. <code>report.json</code> contains the dated results. Both stay local. The public fixture report uses synthetic inputs from two repositories for this check. The release and quarter records are fictional owner-supplied examples.</p></details>
     <p class="case-links"><a href="#case" id="trace-return">${briefOpen ? 'Return to your case record' : 'Open the business case'}</a></p></article>`;
 }
 function refreshTrace(selector) {
@@ -451,18 +454,18 @@ function openImport(error=''){
 }
 detail.addEventListener('cancel',e=>{e.preventDefault();requestCloseDetail();});
 function scoring() {const s=report.summary;help.innerHTML=`<div class="help-body"><div class="help-header"><div class="eyebrow">READINESS, EXPLAINED</div><button class="close-button" data-action="close-help" aria-label="Close explanation">${icon('close')}</button></div><h2 id="help-title">A score with a visible denominator.</h2><p>Each evaluated control contributes its catalog priority weight (1–3). Unevaluated controls are excluded from the score and shown separately as coverage.</p><ul class="info-list"><li><span>Clean readiness</span>${s.clean_weight} passing weight ÷ ${s.total_weight} = ${percent(s.clean_ratio)}</li><li><span>Effective readiness</span>${s.effective_weight} passing + exception weight ÷ ${s.total_weight} = ${percent(s.effective_ratio)}</li><li><span>Control coverage</span>${s.wired_count} evaluated ÷ ${s.catalog_count} catalog controls</li></ul><p>Failed, missing, and expired evidence contribute zero passing weight. Active accepted exceptions only increase effective readiness. Local notes never affect either score.</p><p>These are results for the wired checks in this ${real()?'repository assessment':'fixture snapshot'}, not a percentage of SOC 2 compliance.</p><button class="button" data-action="close-help">Got it</button></div>`;help.showModal();}
-function download(data,name) {const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Download prepared.');}
+// File workflows are exclusive to the separately launched private local viewer.
+function download(data,name) {if (!localWorkspace || canShowCase()) return; const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Download prepared.');}
 document.addEventListener('click',async event=>{
   if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}
   const control=event.target.closest('[data-control]');if(control){openDetail(control.dataset.control);return;}
   const filter=event.target.closest('[data-filter-status]');if(filter){filters.status=filter.dataset.filterStatus;render();document.querySelector(`[data-filter-status="${filters.status}"]`)?.focus();return;}
   const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;
-  if(action==='copy-evidence-request' || action==='copy-case-finding') {
-    const finding=action==='copy-case-finding';
-    const label=finding ? 'Finding' : 'Request';
-    const panel=event.target.closest(finding ? '.case-handoff' : '[data-collection-panel]');
-    const field=panel?.querySelector(finding ? '[data-copy-text]' : '[data-collection-note]');
-    const message=panel?.querySelector(finding ? '[data-copy-status]' : '[data-collection-status]');
+  if(real() && action==='copy-evidence-request') {
+    const label='Request';
+    const panel=event.target.closest('[data-collection-panel]');
+    const field=panel?.querySelector('[data-collection-note]');
+    const message=panel?.querySelector('[data-collection-status]');
     if (!field || !message) return;
     try {await navigator.clipboard.writeText(field.value); message.textContent=`${label} copied.`;}
     catch {field.focus(); field.select(); message.textContent=`${label} selected. Copy it using your device controls.`;}
