@@ -1,4 +1,4 @@
-# Can we confirm the deployed file was approved?
+# Was the file listed in the delivery record approved?
 
 Start with the [Eastbank email](https://safetymp.github.io/SOC-2/). Preview a reply and expand **Technical evidence for this reply** in the private note. Inspect each check and the full workpaper without leaving the draft.
 
@@ -66,7 +66,7 @@ node scripts/review-release.mjs --compare --prior-reply sent "$scratch/earlier.j
 | `unsent` | Hold the earlier draft and prepare an interim update. |
 | `unknown` or omitted | Check what went out before using the conditional correction. |
 
-If the evidence still supports the claim, all three states keep the same scoped confirmation. The operator must verify communication history. Supplying the flag cannot change an evidence check or the exit status for a valid comparison.
+If the evidence still supports the claim, all three states keep the same scoped confirmation. It covers approval of the file listed in the delivery record. Determining what arrived requires independent evidence from the recipient. The operator must verify communication history. Supplying the flag cannot change an evidence check or the exit status for a valid comparison.
 
 [OpenSSF Scorecard](https://github.com/ossf/scorecard/blob/main/docs/checks.md#code-review) examines project review practices. [Cosign](https://github.com/sigstore/cosign) can verify signatures against an expected identity or key. This narrower workflow starts with qualified records and checks whether a particular assurance still holds. Authenticate sources separately.
 
