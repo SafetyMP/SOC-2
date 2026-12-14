@@ -2,9 +2,11 @@
 
 This repository provides two local tools. A **Python and OPA/Rego assessor** checks the configuration of one GitHub repository. A **Node.js release reviewer** traces approvals to the file listed for deployment and detects when a revised record undermines an earlier confirmation.
 
-**[Try the business demo →](https://safetymp.github.io/SOC-2/)** Decide which customer replies need a second review. The simulation uses fictional records and the same release evaluator as the offline command. It never inspects your repository or sends a message.
+**[Try the business demo →](https://safetymp.github.io/SOC-2/)** Decide which customer replies need a second review. The simulation uses fictional records. It never inspects your repository or sends a message.
 
 ## Implementation
+
+The browser simulation and the offline release command share the same evaluator.
 
 | Entry point | What runs | What you get |
 | --- | --- | --- |
