@@ -4,7 +4,7 @@ This repository provides two local tools. A **Python and OPA/Rego assessor** che
 
 **[Try the business demo →](https://safetymp.github.io/SOC-2/)** Decide which customer replies need a second review. The simulation uses fictional records. It never inspects your repository or sends a message.
 
-[Offline review](#run-an-offline-check) · [GitHub setup](#assess-a-github-repository) · [Code and tests](#code-and-tests-by-workflow) · [Reference engine](#reference-engine-and-integrations) · [Verification](#verify)
+[Offline review](#run-an-offline-check) · [GitHub setup](#assess-a-github-repository) · [Review queue](#review-a-finding) · [Code and tests](#code-and-tests-by-workflow) · [Reference engine](#reference-engine-and-integrations) · [Verification](#verify)
 
 ## Implementation
 
@@ -31,6 +31,21 @@ scratch=$(mktemp -d) &&
 
 Expect exit code 0 and `internal.txt` and `customer-draft.txt` in `$scratch/review`. To reproduce a stale approval and compare two packets, follow the [release guide](docs/guides/release-evidence.md#recheck-an-earlier-draft).
 
+<details>
+<summary>Compare an earlier confirmation with a stale approval</summary>
+
+Reuse the scratch directory above. The first command generates a second fictional record. The comparison deliberately returns exit 2 and writes a draft correction for the team to review.
+
+```sh
+node scripts/review-release.mjs --example > "$scratch/current.json" &&
+  node scripts/review-release.mjs --compare --prior-reply sent \
+    "$scratch/release.json" "$scratch/current.json" "$scratch/changed"
+```
+
+Read `changed/internal.txt` for reviewer eligibility, timing, build lineage, file continuity and packet hashes. Compare the narrower `changed/customer-draft.txt`. Use `unsent` for an unissued draft or `unknown` when correspondence needs checking, each with a new output directory. The underlying evidence stays unchanged. No message goes out.
+
+</details>
+
 ## Assess a GitHub repository
 
 Use Python 3.11+, OPA and an authenticated GitHub CLI with [read access](docs/guides/local-github-assessment.md#permissions-and-troubleshooting). Replace `OWNER/REPO` with one authorized repository.
@@ -41,6 +56,32 @@ python3 scripts/assess_github.py --repo OWNER/REPO
 ```
 
 Run the viewer command printed by the assessor. Keep credentials with the CLI and evidence outside Git checkouts. A configuration snapshot cannot prove an individual release was reviewed. Authenticate release records separately. Neither workflow establishes customer receipt, SOC 2 certification or an audit opinion.
+
+<details>
+<summary>Distinguish a failed requirement from missing evidence</summary>
+
+The collector uses your existing `gh` session. It needs to read branch metadata, classic protection, effective rules and Actions workflows. A denied read or an ambiguous 404 cannot establish that protection is absent. Inspect the collection diagnostics in `evidence.json` before requesting fresh evidence. Avoid changing permissions or weakening a rule to make a check pass.
+
+| Observation | Scope of the result |
+| --- | --- |
+| Classic protection forbids force pushes, requires checks and just one reviewer | CTRL-CHG-001 passes. CTRL-CHG-002 fails the two-reviewer minimum. |
+| Effective rules forbid force pushes, require two reviews and checks, with no bypass actors | Both branch checks pass in this example. |
+| The ruleset’s bypass list is unavailable | Both branch checks show MISSING. The active workflow observation is independent. |
+| The branch is confirmed unprotected with no effective rules | Both branch checks fail. |
+
+CTRL-CHG-008 reports active, version-controlled workflow presence. It cannot establish that a build ran. The [collector and OPA replay](scripts/test_assess_github.py) checks these four synthetic examples. In the technical explorer choose **Classic vs effective rules** to inspect them without a token.
+
+</details>
+
+## Review a finding
+
+**In the demo** open **Technical · Inspect and change the evidence** or **Technical evidence for this reply**. The [practice queue](demo/explorer.mjs) uses the same [filtering, priority, validation and scoring functions](demo/model.mjs) as the workspace. It starts from the bundled snapshot and keeps sample plans only in page memory. No file or connection is needed.
+
+1. Search for `AdminWildcard` and select `CTRL-ACCESS-003`. Inspect the two denials, collection date, policy query, original source path and framework mappings. The path identifies the fixture at its recorded revision. Current inputs live under [examples/fixtures](examples/fixtures/).
+2. Choose an owner, mark **Ready for recheck**, write the next action and save. Select **Ready for recheck** in the view menu. The failed check remains failed and passing weight stays at 23/50. The denominator excludes 17 controls outside evaluation.
+3. Switch the plan to **In progress**, save and confirm it leaves the recheck queue. **Reset queue** clears only the example plans and filters. Returning to Priya preserves her release decision.
+
+**In the local viewer** start `python3 scripts/serve_workspace.py` for the fixture or use the assessor’s printed command for a private report. Open **Tools & guide**. Select a finding to inspect its source, update the plan and filter follow-up. **Control library** includes controls outside scope. **Evidence** shows collection health. A private report also offers **Draft an evidence request** for dated settings, a release or a review period. Check the wording privately before sharing. Reassess after correcting a setting, then compare the new report with the prior observation. Never treat a saved plan as new evidence.
 
 ## Code and tests by workflow
 
@@ -98,7 +139,11 @@ python3 -m evidence.packaging --as-of 2026-12-01
 bash scripts/iac_gate.sh warn
 ```
 
-For an existing plan, `python3 -m sensors.terraform --plan PLAN.json --out PAYLOAD.json` produces normalized input. Set `IAC_PAYLOAD` to that path to skip planning. Cloud inventory, Kubernetes and code-scanning collectors, scheduled replication and shared reviewer identities remain outside this implementation.
+For an existing plan, `python3 -m sensors.terraform --plan PLAN.json --out PAYLOAD.json` produces normalized input. Run `IAC_PAYLOAD=PAYLOAD.json bash scripts/iac_gate.sh enforce` to skip planning and reject violations. Use `IAC_PKG` to select one package or `IAC_DIR` to change the plan directory. The included plan deliberately raises warnings for an unencrypted database and an unapproved production change.
+
+The [development locker](evidence/README.md) is optional. In an isolated environment with Docker, `docker compose up -d` builds the example service. Only use `python3 -m engine.run --push` with synthetic records and the local service. The adapter uses the demo root account. Local retrieval does not verify a fingerprint or fetch a remote object version. Stop the service with `docker compose down`.
+
+Cloud inventory, Kubernetes and code-scanning collectors, scheduled replication and shared reviewer identities remain outside this implementation.
 
 </details>
 

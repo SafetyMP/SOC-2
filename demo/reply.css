@@ -291,3 +291,39 @@
 .soc-explorer .inspect-links { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:.75rem; }
 .soc-explorer .inspect-links a { color:#0e5279; font-size:.89rem; text-decoration:underline; }
 .soc-explorer :is(a,select):focus-visible { outline:3px solid #116598; outline-offset:2px; }
+
+/* One ephemeral action queue moves with the open technical view. */
+.practice-jumps,.practice-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.25rem 1rem; }
+.practice-jumps button,.practice-desk button,#scope-review {
+  color:#0e5279; font:600 .9rem system-ui,sans-serif; background:transparent;
+  border:0; text-decoration:underline; cursor:pointer; min-height:2.75rem;
+}
+.practice-desk {
+  background:#fff; border:1px solid #a5bdcc; border-radius:.65rem; padding:.85rem 1rem;
+  min-width:0; color:#16334c; font: .96rem/1.42 system-ui,sans-serif;
+  overflow-wrap:anywhere; margin-bottom:1rem;
+}
+.practice-desk .practice-header h3 { margin:0; font-size:1.15rem; color:#16334c; }
+.practice-desk .practice-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.75rem; align-items:end; }
+.practice-desk label,.reply-work .practice-desk label {
+  display:block; font:600 .86rem system-ui,sans-serif; margin-top:.65rem; min-width:0;
+}
+.practice-desk input, .practice-desk select {
+  width:100%; min-width:0; display:block; min-height:2.75rem; margin-top:.22rem;
+  border:1px solid #72899b; border-radius:.35rem; background:#fff; color:#16334c;
+  padding:.35rem; font:1rem system-ui,sans-serif;
+}
+.practice-desk p { margin:.35rem 0; font-size:.92rem; }
+#practice-source { margin-top:.75rem; padding:.7rem 1rem; border-left:4px solid #da9829; background:#edf4f8; }
+#practice-source p { margin:.35rem 0; color:#16334c; }
+.practice-facts { border-top:1px solid #b0c6d2; padding-top:.38rem; display:grid; gap:.18rem; font-size:.83rem; }
+.practice-desk #practice-save { padding:.55rem 1.15rem; margin-top:.75rem; background:#16334c; border-radius:2rem; color:white; text-decoration:none; }
+.practice-desk .practice-score { padding:.55rem .75rem; background:#e1f4ed; color:#114a40; border-radius:.3rem; margin:.6rem 0; font-weight:600; }
+.practice-links a { color:#0e5279; text-decoration:underline; font-size:.9rem; }
+.practice-desk :is(a,input,select,button):focus-visible,.practice-jumps button:focus-visible { outline:3px solid #146493; outline-offset:2px; }
+@media (max-width:42rem) {
+  .practice-desk { padding:.65rem; }
+  .practice-desk .practice-pair { grid-template-columns:minmax(0,1fr); gap:0; }
+  .practice-header { gap:0 .3rem; }
+  #practice-source { padding:.6rem; }
+}

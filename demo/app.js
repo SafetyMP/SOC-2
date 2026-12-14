@@ -421,8 +421,7 @@ function render() {
   document.querySelector('#case-switch').textContent = page === 'technical' ? 'Back to the case' : 'Technical guide';
   filters = filtersForPage(filters, page);
   if (page === 'reply') {
-    mountReply(main);
-    mountExplorer(main.querySelector('#inspect-proof'), sample);
+    mountReply(main, container => mountExplorer(container, sample));
     return;
   }
   if (page === 'settings') {
