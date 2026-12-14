@@ -11,7 +11,7 @@ can remain visible beside a FAIL for a two-reviewer policy.
 
 ## Current reference behavior
 
-[`engine/waivers.py`](../engine/waivers.py) applies validity decay first and exception
+[`engine/waivers.py`](../../engine/waivers.py) applies validity decay first and exception
 overlays second. A matching waiver considered unexpired can convert a FAIL to
 EXCEPTION. Exceptions contribute to effective readiness, not clean readiness.
 An expired waiver is ignored on the next assessment; the original failure remains.
@@ -38,6 +38,6 @@ values in examples, and keep these limitations distinct from future design goals
 waiver. Its dates are fixed example data, not renewed authorization or a current
 risk-acceptance decision for this repository or any user.
 
-See [current architecture](../docs/reference/architecture.md) for scope and
-[local review restoration](../docs/local-github-assessment.md) for preserving notes
+See [current architecture](../../docs/reference/architecture.md) for scope and
+[local review restoration](../../docs/guides/local-github-assessment.md) for preserving notes
 without changing findings.

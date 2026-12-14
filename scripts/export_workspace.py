@@ -85,17 +85,17 @@ def source_provenance(root: Path) -> dict[str, str | None]:
         if Path(git("rev-parse", "--show-toplevel")).resolve() != root.resolve():
             raise ValueError("The checkout belongs to a different repository")
         baseline = git("rev-parse", "HEAD")
-        paths = ["catalog", "policies", "fixtures", "procedural", "exceptions",
+        paths = ["catalog", "policies", "examples/fixtures", "examples/procedural", "examples/exceptions",
                  "engine", "sensors", "evidence", "scripts/export_workspace.py"]
         # Relevant ignored source files must not disappear from provenance checks.
         ignored_patterns = [
             ":(glob)catalog/*.yaml", ":(glob)policies/**/*.rego",
-            ":(glob)fixtures/**/*.json", ":(glob)procedural/*.yaml",
-            ":(glob)exceptions/*.yaml", ":(glob)engine/*.py",
+            ":(glob)examples/fixtures/**/*.json", ":(glob)examples/procedural/*.yaml",
+            ":(glob)examples/exceptions/*.yaml", ":(glob)engine/*.py",
             ":(glob)engine/*.yaml", ":(glob)sensors/*.py", ":(glob)evidence/*.py",
             ":(literal)scripts/export_workspace.py",
         ]
-        for manifest in sorted((root / "procedural").glob("*.yaml")):
+        for manifest in sorted((root / "examples/procedural").glob("*.yaml")):
             for document in yaml.safe_load_all(manifest.read_text()):
                 rows = document if isinstance(document, list) else [document]
                 for row in rows:
@@ -222,14 +222,14 @@ def export_report(as_of: datetime | None = None) -> dict[str, Any]:
                 for cid in catalog.pkg_to_controls.get(job["package"], [])}
     for cid, raw in metadata.items():
         if "procedural-evidence" in raw.get("sensors", []):
-            payloads[cid] = "procedural/manifests.yaml"
+            payloads[cid] = "examples/procedural/manifests.yaml"
     locker = MemoryLocker()
     with tempfile.TemporaryDirectory(prefix="soc2-workspace-") as temporary:
         with redirect_stdout(io.StringIO()):
             verdicts = run(str(ROOT / "catalog"), str(ROOT / "policies"),
                            str(ROOT / "engine/jobs.yaml"), locker,
-                           exceptions_dir=str(ROOT / "exceptions"),
-                           procedural_dir=str(ROOT / "procedural"),
+                           exceptions_dir=str(ROOT / "examples/exceptions"),
+                           procedural_dir=str(ROOT / "examples/procedural"),
                            as_of=evaluated_at,
                            merkle_head_path=str(Path(temporary) / "merkle_head.txt"))
     provenance = source_provenance(ROOT)

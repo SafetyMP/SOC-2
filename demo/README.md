@@ -2,6 +2,8 @@
 
 The [customer assurance case](https://safetymp.github.io/SOC-2/) opens in Priya’s fictional inbox. She leads customer assurance at a routing software company.
 
+[SafetyMP · When should a supplier revisit a customer promise?](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/soc.md)
+
 ### Compare three ways to handle three replies
 
 1. **Reuse every answer** leaves a sent claim at Eastbank uncorrected and risks letting an unsupported draft go to Field Market.
@@ -32,6 +34,8 @@ These are Eastbank’s fictional conditions for a rollout. An on-screen route na
 3. **Restore starting evidence** resets those inputs to the chosen example. **Return to Priya’s decision** keeps the edited evidence and reply history. Pick a response and consider its consequences for Alex. Use **Technical evidence for this reply** to inspect the two source records or return to the inputs.
 4. In **Keep inside Cedarline**, try a possible response from an owner. Each response changes only the disputed evidence it addresses and clears the outdated draft. An unknown reply history lets you test finding a sent copy or an unsent draft. If the approvals hold, try both device reports from Eastbank. A device disagreement still needs follow-up.
 
+**Trace this call** appears in both technical views. Compare the current result of [assessRelease and compareRelease](release.mjs) with [the digest conflict test](release.test.mjs) and [the offline command](../scripts/review-release.mjs). Links open GitHub in a new tab. The browser uses synthetic packets and never runs the [GitHub settings collector](../scripts/assess_github.py).
+
 Every step takes place in this fictional email thread. No message is sent and no files are required.
 
 ## Technical exercises
@@ -40,7 +44,7 @@ The separate exercises below remain available for earlier bookmarks. Use **Back 
 
 ### Release evidence
 
-Open the [release review](https://safetymp.github.io/SOC-2/#release). Switch the second approval to candidate B, change one byte of the deployed file, then compare the customer draft with the internal follow-up. The [release guide](../docs/release-evidence.md) explains the synthetic alternatives and separate private CLI.
+Open the [release review](https://safetymp.github.io/SOC-2/#release). Switch the second approval to candidate B, change one byte of the deployed file, then compare the customer draft with the internal follow-up. The [release guide](../docs/guides/release-evidence.md) explains the synthetic alternatives and separate private CLI.
 
 [Compare the revised records with Priya’s earlier draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release). Both packets pass in isolation. The deployed bytes differ between them. Check the conditional customer wording, then restore the original file to clear the follow-up.
 
@@ -82,7 +86,7 @@ is required; Python and Rego supply configuration verdicts. The release exercise
 
 ## Assess a real repository
 
-Follow the [local GitHub assessment guide](../docs/local-github-assessment.md). The
+Follow the [local GitHub assessment guide](../docs/guides/local-github-assessment.md). The
 local collector evaluates three GitHub checks with private evidence files. Start
 the viewer with `--report /absolute/path/report.json` to open those results.
 Use `--report /absolute/path/review.json` to open an exported review and restore

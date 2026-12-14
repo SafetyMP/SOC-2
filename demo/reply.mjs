@@ -1,5 +1,5 @@
 import { assessRelease, compareRelease, releaseExample } from './release.mjs';
-import { escapeHTML as h } from './model.mjs';
+import { escapeHTML as h, projectLink } from './model.mjs';
 
 // These are alternative accounts of a single delivery, not successive deployments.
 const presets = {
@@ -218,6 +218,23 @@ export function followUps({ fields, result }) {
   return issues;
 }
 
+// Reuse the active result. Loading source never requires exporting either packet.
+export function releaseTrace({ priorReply, latest, result }) {
+  return `<section class="release-trace" aria-label="Release implementation">
+    <div class="trace-head"><strong>Trace this call</strong>${projectLink()}</div>
+    <p class="trace-readout"><code>assessRelease(current).supported = ${latest.supported}</code>
+      <code>compareRelease(earlier, current, "${h(priorReply)}")</code>
+      <code>→ supported: ${result.supported} · disposition: ${h(result.disposition)}</code></p>
+    <p>${projectLink('demo/reply.mjs', 'demo/reply.mjs · customerCase')} builds two synthetic packets.
+      ${projectLink('demo/release.mjs', 'demo/release.mjs · compareRelease')} checks approvals, build lineage and deployed bytes. Even a valid packet fails comparison if the deployment digest changed. Reply history routes follow-up only.</p>
+    <p>${projectLink('scripts/review-release.mjs', 'scripts/review-release.mjs · --compare')} runs the same code offline. Authenticate inputs separately. Neither path proves receipt.</p>
+    <div class="trace-links">${projectLink('demo/release.test.mjs', 'release.test.mjs · digest conflict')}
+      ${projectLink('demo/reply.test.mjs', 'reply.test.mjs · 270 input states')}
+      ${projectLink('lean/ReleaseEvidence.lean', 'ReleaseEvidence.lean · finite model')}</div>
+    <p>Separate workflow · ${projectLink('scripts/assess_github.py', 'scripts/assess_github.py')} checks three live repository settings. This exercise never calls GitHub.</p>
+  </section>`;
+}
+
 function proofControls() {
   return `<details id="inspect-proof">
     <summary>Technical · Inspect and change the evidence</summary>
@@ -249,6 +266,10 @@ function proofControls() {
     <div id="proof-summary" role="status"></div>
     <button type="button" id="proof-restore">Restore starting evidence</button>
     <button type="button" id="proof-back">Return to Priya’s decision</button>
+    <div id="proof-code"></div>
+    <nav aria-label="Technical documentation">
+      <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/guides/release-evidence.md" target="_blank" rel="noopener noreferrer">Technical guide to private reviews ↗</a>
+    </nav>
   </details>`;
 }
 
@@ -265,7 +286,8 @@ const titles = {
 
 // Keep the engineering check attached to the same decision and communication
 // history. There is no second evaluation, query string or navigation step.
-export function technicalEvidence({ earlier, current, result, priorReply }) {
+export function technicalEvidence(selected) {
+  const { earlier, current, result, priorReply } = selected;
   return `<details id="reply-evidence">
     <summary>Technical evidence for this reply</summary>
     <p>${h(current.release)} · ${h(current.environment)} · ${h(current.pr)} · Earlier reply ${h(priorReply)}</p>
@@ -274,6 +296,7 @@ export function technicalEvidence({ earlier, current, result, priorReply }) {
       <dt>${h(check.label)} · ${h(check.status)}</dt><dd>${h(check.detail)}</dd>
     </div>`).join('')}</dl>
     <button type="button" id="review-inputs">Edit these technical inputs</button>
+    ${releaseTrace(selected)}
     <details><summary>Compare source records</summary>
       ${[earlier, current].map((packet,i) => `<section class="proof-source">
         <h4>${i ? 'Today' : 'Yesterday'} · ${h(packet.repository)} · ${h(packet.author)} wrote the change</h4>
@@ -532,9 +555,6 @@ export function replyThread() {
       </section>
       </div>
     </div>
-    <nav aria-label="Technical documentation">
-      <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md" target="_blank" rel="noopener noreferrer">Technical guide to private reviews ↗</a>
-    </nav>
     <p class="reply-note">SOC-2 helps teams check their own records before answering customers. This exercise uses fictional records. It cannot prove receipt or certify compliance.</p>
   </article>`;
 }
@@ -570,6 +590,7 @@ export function mountReply(main) {
     form.querySelector('#reply-records').innerHTML = `
       <table aria-label="Reported routing instructions"><thead><tr><th>Record</th><th>Approved</th><th>Listed for delivery</th></tr></thead>
         <tbody>${recordRow('Yesterday', earlier)}${recordRow('Today', current)}</tbody></table>`;
+    form.querySelector('#proof-code').innerHTML = releaseTrace(selected);
     form.querySelector('#proof-summary').innerHTML = `
       <strong>${selected.result.supported ? 'The listed file has two approvals.' : 'The records cannot support a confirmation.'}</strong>
       <ol>${selected.result.checks.map(check => `<li><span>${h(check.label)}</span> <b data-state="${check.status}">${h(check.status)}</b></li>`).join('')}</ol>

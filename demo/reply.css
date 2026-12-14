@@ -246,3 +246,23 @@
 #queue-summary .queue-math p { font-size:.86rem; color:var(--sub); }
 .plan-impact { border-left:.23rem solid #dcac3b; margin-top:.8rem; padding:.5rem 1rem .15rem; background:#fff7df; font-size:.94rem; }
 #queue-choice { scroll-margin-top:1rem; }
+
+/* Source navigation belongs to the two technical disclosures only. */
+.release-trace {
+  min-width:0; margin:.6rem 0; padding:1rem; border:1px solid #c3d1db;
+  background:white; border-radius:.5rem; overflow-wrap:anywhere;
+}
+.release-trace .trace-head, .release-trace .trace-links { display:flex; align-items:baseline; flex-wrap:wrap; gap:.4rem 1rem; }
+.release-trace .trace-head { justify-content:space-between; }
+.release-trace .trace-links { margin:.8rem 0; border-block:1px solid var(--rule); padding:.55rem 0; }
+.release-trace .trace-readout { background:#16334c; color:#f0f6fc; padding:.7rem .85rem; border-radius:.3rem; }
+.release-trace .trace-readout code {
+  display:block; white-space:pre-wrap; overflow-wrap:anywhere; font: .86rem/1.55 ui-monospace,monospace;
+}
+.release-trace .trace-readout code:last-child { color:#ffda8a; }
+.reply-desk .release-trace a { font-size:.9rem; font-weight:650; }
+#reply-evidence .release-trace p { margin:.6rem 0; font-size:.93rem; }
+@media (max-width:40rem) {
+  .release-trace { padding:.8rem; }
+  .release-trace .trace-links { gap:.7rem; }
+}

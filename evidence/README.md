@@ -1,6 +1,6 @@
 # Evidence files and reference locker
 
-The current [real GitHub assessment](../docs/local-github-assessment.md) writes
+The current [real GitHub assessment](../docs/guides/local-github-assessment.md) writes
 private `report.json` and sanitized `evidence.json` files outside Git checkouts.
 It does not use Docker, the legacy locker, sample waivers, or framework packaging.
 The local workspace reads only an explicitly selected report or exported review;
@@ -23,8 +23,8 @@ original sensor pack. They are not a production evidence-custody system.
 The workspace does not require this service. For an isolated local experiment,
 inspect the Compose file and its loopback bindings before starting it.
 Compose builds the local `soc2-silo:local` image for both services from
-[fixed Silo and client development commits](../docker/silo/build-source.sh).
-These December 9 revisions are unreleased. The [image build](../docker/silo/Dockerfile)
+[fixed Silo and client development commits](../examples/locker/build-source.sh).
+These December 9 revisions are unreleased. The [image build](../examples/locker/Dockerfile)
 fetches the pinned builder, Alpine runtime and original entrypoint from Docker Hub.
 It verifies Go modules via proxy.golang.org and sum.golang.org before offline
 compilation. The result includes the corresponding notices and uses Alpine's CA

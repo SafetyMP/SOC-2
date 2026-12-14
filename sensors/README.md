@@ -31,7 +31,7 @@ Unreadable or unsupported settings, ambiguous protection responses, incomplete
 pagination, and unavailable bypass information become MISSING. Known absent
 settings can produce FAIL. The collector does not change repository settings.
 The policy uses its production threshold without asserting that this repository
-is a production deployment. Read the [setup and permission guide](../docs/local-github-assessment.md)
+is a production deployment. Read the [setup and permission guide](../docs/guides/local-github-assessment.md)
 for details and local evidence handling.
 
 The collector returns `target`, `collected_at`, `payloads`, `errors`,

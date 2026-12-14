@@ -16,7 +16,7 @@ def _parse(value):
         return None
 
 
-def load_exceptions(exc_dir="exceptions"):
+def load_exceptions(exc_dir="examples/exceptions"):
     out = []
     for path in sorted(glob.glob(os.path.join(exc_dir, "*.yaml"))):
         for doc in yaml.safe_load_all(open(path)):

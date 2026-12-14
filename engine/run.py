@@ -23,8 +23,8 @@ def load_jobs(jobs_path):
         return yaml.safe_load(fh)["jobs"]
 
 
-def run(catalog_dir, policies_dir, jobs_path, locker, exceptions_dir="exceptions",
-        procedural_dir="procedural", as_of=None, live=False, org=False,
+def run(catalog_dir, policies_dir, jobs_path, locker, exceptions_dir="examples/exceptions",
+        procedural_dir="examples/procedural", as_of=None, live=False, org=False,
         merkle_head_path=None):
     catalog = Catalog.load(_path(catalog_dir))
     implemented = catalog.implemented_packages(_path(policies_dir))
@@ -190,8 +190,8 @@ def main():
     ap.add_argument("--catalog", default="catalog")
     ap.add_argument("--policies", default="policies")
     ap.add_argument("--jobs", default="engine/jobs.yaml")
-    ap.add_argument("--exceptions", default="exceptions")
-    ap.add_argument("--procedural", default="procedural")
+    ap.add_argument("--exceptions", default="examples/exceptions")
+    ap.add_argument("--procedural", default="examples/procedural")
     ap.add_argument("--out", default="evidence/out")
     ap.add_argument("--as-of", default=None, help="simulate decay as of this ISO date (e.g. 2026-09-15)")
     ap.add_argument("--live", action="store_true", help="refresh real sensors (github) and evaluate live data")

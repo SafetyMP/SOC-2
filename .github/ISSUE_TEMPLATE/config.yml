@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/SafetyMP/SOC-2/security/advisories/new
     about: Use private vulnerability reporting; never disclose credentials, private evidence, or an unpatched vulnerability in a public issue.
   - name: Local assessment setup and privacy
-    url: https://github.com/SafetyMP/SOC-2/blob/main/docs/local-github-assessment.md
+    url: https://github.com/SafetyMP/SOC-2/blob/main/docs/guides/local-github-assessment.md
     about: Assess one repository, open reports or saved reviews locally, and understand permissions and scope.
   - name: Contributing guide
     url: https://github.com/SafetyMP/SOC-2/blob/main/.github/CONTRIBUTING.md

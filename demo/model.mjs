@@ -6,6 +6,13 @@ export const LABELS = {PASS:'Passing', FAIL:'Needs attention', MISSING:'Missing 
 export const DOMAINS = {access_control:'Access control',access:'Access control',encryption:'Encryption',network:'Network security',logging:'Audit logging',change_mgmt:'Change management',backup:'Backup & recovery',procedural:'Governance',governance:'Governance',vulnerability_mgmt:'Vulnerability management'};
 export function domainLabel(domain) { return DOMAINS[domain] || domain.replaceAll('_',' ').replaceAll('-',' ').replace(/^./, c=>c.toUpperCase()); }
 export function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// Only static project paths belong here. No evidence or URL state leaves the page.
+export function projectLink(path = '', label = path || 'SafetyMP/SOC-2') {
+  const root = 'https://github.com/SafetyMP/SOC-2';
+  const href = path ? root + '/blob/main/' + path : root;
+  return `<a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(label)} (opens GitHub in a new tab)">${escapeHTML(label)}&nbsp;↗</a>`;
+}
+
 export function summarize(controls) {
   const wired = controls.filter(c=>c.status !== 'UNWIRED');
   const weight = list=>list.reduce((sum,c)=>sum+c.criticality,0);

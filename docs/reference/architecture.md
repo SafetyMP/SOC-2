@@ -10,7 +10,7 @@ No result is a SOC 2 report, CPA opinion, or certification.
 
 | Path | Entry point | Inputs and scope | Output |
 | --- | --- | --- | --- |
-| Private [release review](../release-evidence.md) | `node scripts/review-release.mjs INPUT.json NEW_DIRECTORY` | One sanitized packet or an earlier supported packet and current evidence with `--compare` and optional operator assertion `--prior-reply` | Customer draft and private workpaper |
+| Private [release review](../guides/release-evidence.md) | `node scripts/review-release.mjs INPUT.json NEW_DIRECTORY` | One sanitized packet or an earlier supported packet and current evidence with `--compare` and optional operator assertion `--prior-reply` | Customer draft and private workpaper |
 | Public sample | [GitHub Pages workspace](https://safetymp.github.io/SOC-2/) | Three synthetic customer replies, individual release review, separate [settings exercise](../../demo/README.md#repository-owner) with three dated reads, and bundled snapshot with 20 evaluated controls of 37; 11 technical and 9 procedural | Interactive email, editable evidence, review decisions and in-page follow-up |
 | Real repository assessment | `python3 scripts/assess_github.py --repo OWNER/REPO` | Read-only GitHub API observations for one repository; exactly CTRL-CHG-001, CTRL-CHG-002, and CTRL-CHG-008 | Private `report.json` and sanitized `evidence.json` outside Git checkouts; 34 controls remain outside scope |
 | Reference engine | `python3 -m engine.run` or `soc2-score` | Jobs, fixtures, procedural manifests, and example waivers configured in the checkout | Terminal score and reference records under `evidence/out/`; optional demo-locker push |
@@ -18,7 +18,7 @@ No result is a SOC 2 report, CPA opinion, or certification.
 The legacy reference runner's `--live` option replaces only GitHub job inputs.
 Other configured inputs and waiver overlays remain in that run. It is not a
 real-only assessment and must not be presented as one. Use the dedicated
-[local GitHub workflow](../local-github-assessment.md) for real repository findings.
+[local GitHub workflow](../guides/local-github-assessment.md) for real repository findings.
 
 ## Real assessment flow
 

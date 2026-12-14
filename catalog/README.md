@@ -23,7 +23,7 @@ narrow configuration checks does not prove all changes were reviewed, status
 checks succeeded, or deployments were reproducible. The workspace displays the
 specific measurement limits alongside the catalog guidance.
 
-Use the [local GitHub guide](../docs/local-github-assessment.md) for real results.
+Use the [local GitHub guide](../docs/guides/local-github-assessment.md) for real results.
 The table below documents the larger **reference fixture** scope.
 
 ## Wired reference controls
@@ -53,7 +53,7 @@ the named field.
 
 ### Procedural (date manifests)
 
-`sensors/procedural.py` reads `procedural/manifests.yaml`. PASS requires a
+`sensors/procedural.py` reads `examples/procedural/manifests.yaml`. PASS requires a
 `document_ref` that resolves to a nonempty file inside the repository and a
 parseable `next_review_due` strictly in the future. Missing evidence or a
 missing/unparseable date scores MISSING. With the file present, a due date equal
