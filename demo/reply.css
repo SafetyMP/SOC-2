@@ -104,7 +104,21 @@
 .reply-letter .mail-to { padding:.6rem 0; font-size:.95rem; border-bottom:1px solid var(--rule); }
 .reply-letter #reply-text { padding:1rem 0; }
 .mail-private { margin-bottom:.75rem; }
-.mail-private a { display:inline-block; padding:.6rem 0; margin-left:1rem; }
+.mail-private .reply-note { margin-top:.5rem; }
+.reply-work #reply-form .mail-remit { margin-top:.85rem; font-size:.94rem; }
+.reply-work .mail-remit + .reply-actions { margin-top:.6rem; }
+#reply-evidence { margin:.4rem 0 1rem; padding:.2rem 1rem; background:#f6f8fa; border:1px solid var(--rule); border-radius:.65rem; }
+#reply-evidence summary { cursor:pointer; font-weight:600; padding:.65rem 0; color:#0e5279; }
+#reply-evidence dl { margin:.5rem 0; }
+#reply-evidence dl div { padding:.5rem 0; border-bottom:1px solid var(--rule); }
+#reply-evidence dt { font-weight:600; }
+#reply-evidence dd { margin:0; }
+#reply-evidence pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:1rem; color:var(--navy); background:white; font-size:.85rem; }
+.case-layout #return-to-reply {
+  display:inline-flex; align-items:center; min-height:2.75rem; max-width:50%; font:600 .95rem/1.3 system-ui,sans-serif;
+  color:#fff; background:#16334c; border-radius:.4rem; padding:.6rem .85rem; text-decoration:none;
+}
+.case-layout #return-to-reply:hover { text-decoration:underline; }
 @media (max-width:54rem) {
   .mail-attachment { grid-template-columns:1fr; }
   .reply-options { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
@@ -130,7 +144,6 @@
   .mail-attachment { padding:.85rem .7rem; }
   .mail-attachment h2 span { display:none; }
   .reply-desk nav, .reply-desk > .reply-note { margin-inline:1rem; }
-  .mail-private a { display:block; margin-left:0; }
   .reply-actions button { flex:1 1 12rem; }
 }
 @media (max-width:23rem) {

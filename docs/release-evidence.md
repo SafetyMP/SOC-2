@@ -1,5 +1,9 @@
 # Can we confirm the deployed file was approved?
 
+Start with the [Eastbank email](https://safetymp.github.io/SOC-2/). Preview a reply and expand **Technical evidence for this reply** in the private note. Inspect each check and the full workpaper without leaving the draft.
+
+## Separate technical exercises
+
 The [release review](https://safetymp.github.io/SOC-2/#release) tests a single customer claim. It uses synthetic records for Eastbank. The [June timeline](https://safetymp.github.io/SOC-2/#case) shows a separate version of the same fictional release. Its quarter register spans multiple changes. Never combine their records.
 
 1. Set **Second approval** to **Bob approved candidate B**. Two independent reviewers now cover B.

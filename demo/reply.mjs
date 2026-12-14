@@ -1,4 +1,5 @@
 import { assessRelease, compareRelease, releaseExample } from './release.mjs';
+import { escapeHTML as h } from './model.mjs';
 import { saveText } from './release-panel.mjs';
 
 // These are alternative accounts of a single delivery, not successive deployments.
@@ -51,9 +52,9 @@ const explanations = {
   same: 'Both records say Alice and Bob approved Route 2 and list Route 2 for delivery. Priya can confirm the approval. Eastbank still needs to check what its drivers received before Friday’s decision.',
 };
 const nextSteps = {
-  revised: 'Ask the software team to compare what Alice and Bob reviewed with the instructions on Eastbank’s devices.',
-  missing: 'Ask the software team for a copy of the instructions Eastbank received.',
-  same: 'Verify the reviewers’ identities and ask Eastbank to check the route on its drivers’ devices.',
+  revised: 'Ask the manager who sent the update to compare what Alice and Bob reviewed with the instructions on Eastbank’s devices.',
+  missing: 'Ask the manager who sent the update for a record of the instructions Eastbank received.',
+  same: 'Have the review lead verify the reviewers’ identities. Ask Eastbank to check the route on its drivers’ devices.',
 };
 const titles = {
   retain: 'The confirmation holds.',
@@ -62,19 +63,23 @@ const titles = {
   verify: 'Check the sent folder.',
 };
 
-export function evidenceQuery(record, priorReply) {
-  const query = new URLSearchParams({
-    'release-reply': priorReply, 'release-review': 'matched', 'release-compare': 'prior',
-    'release-deployment': record === 'revised' ? 'changed' : record,
-  });
-  if (record === 'revised') query.set('release-rebuilt', 'yes');
-  return query;
+// Keep the engineering check attached to the same decision and communication
+// history. There is no second evaluation, query string or navigation step.
+export function technicalEvidence({ result }) {
+  return `<details id="reply-evidence">
+    <summary>Technical evidence for this reply</summary>
+    <p>The approval and delivery checks below use the same records as the draft above.
+      A matching file identifier cannot establish who received the file.</p>
+    <dl>${result.checks.map(check => `<div>
+      <dt>${h(check.label)} · ${h(check.status)}</dt><dd>${h(check.detail)}</dd>
+    </div>`).join('')}</dl>
+    <details><summary>Full private record</summary><pre>${h(result.internal)}</pre></details>
+  </details>`;
 }
 
 function outcome(caseData, record, choice) {
-  const { result, latest, priorReply } = caseData;
+  const { result, latest } = caseData;
   const agreement = (choice === 'stand') === result.supported;
-  const query = evidenceQuery(record, priorReply);
   return `<div class="reply-outcome">
     <p class="reply-note">${agreement ? 'Your choice fits the records' : 'Reconsider your choice'} · ${latest.supported ? 'Today’s record alone suggests yes.' : 'Today’s record is incomplete.'}</p>
     <h2 id="reply-outcome" tabindex="-1">${titles[result.disposition]}</h2>
@@ -86,10 +91,11 @@ function outcome(caseData, record, choice) {
       <button data-save="customer">Save draft ↓</button>
     </section>
     <section aria-label="Private next steps" class="mail-private">
-      <h3>Private note for Priya</h3>
+      <h3>Keep inside Cedarline</h3>
       <p>${nextSteps[record]} ${result.action}</p>
+      <p class="reply-note">For a real review, replace staff names with codes and check the records on your own computer. Keep the records private. Only the separate draft is for Alex, after review. It covers one update and cannot establish company-wide compliance.</p>
       <button data-save="internal">Save private record ↓</button>
-      <a href="?${query}#release">Inspect the evidence →</a>
+      ${technicalEvidence(caseData)}
     </section>
     <button id="reply-reset">Try another record</button>
   </div>`;
@@ -150,6 +156,7 @@ export function mountReply(main) {
               </label>
             </div>
           </section>
+          <p class="mail-remit"><strong>Your job as Priya</strong> &nbsp; Review the records inside Cedarline. Give Alex an answer about this one update without sharing staff names or internal files.</p>
           <div class="reply-actions" role="group" aria-label="Would you stand by yesterday’s answer?">
             <button data-call="stand">${replyArrow} Stand by the answer</button>
             <button data-call="reopen">${replyArrow} Reopen the review</button>
@@ -159,13 +166,10 @@ export function mountReply(main) {
         <div id="reply-result"></div>
       </section>
     </div>
-    <nav aria-label="Explore the project">
-      <a href="#release">Technical evidence</a>
-      <a href="#settings">Repository settings</a>
-      <a href="#case">June timeline</a>
-      <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md">Run privately ↗</a>
+    <nav aria-label="Technical documentation">
+      <a href="https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md" target="_blank" rel="noopener noreferrer">Technical guide to private reviews ↗</a>
     </nav>
-    <p class="reply-note">This exercise compares two fictional accounts. It cannot prove what a customer received or certify compliance.</p>
+    <p class="reply-note">SOC-2 helps teams check their own records before answering customers. This exercise uses fictional records. It cannot prove receipt or certify compliance.</p>
   </article>`;
 
   const form = main.querySelector('#reply-form');

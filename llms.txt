@@ -9,9 +9,9 @@ protocol. Read the current source and applicable instructions before acting.
 
 ## Start here
 
-- [Customer assurance case](https://safetymp.github.io/SOC-2/) asks if Eastbank can rely on a confirmation after a revised delivery record. Prior reply status changes the proposed follow-up and never changes the evidence.
-- [Repository owner](https://safetymp.github.io/SOC-2/#settings) compares three fictional GitHub snapshots, assigns follow-up and downloads an internal note. Settings alone cannot confirm approvals for a release.
-- [Release review](https://safetymp.github.io/SOC-2/#release) compares approvals, build origin and deployed bytes using synthetic inputs. [Recheck a prior draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release) against revised evidence.
+- [Customer assurance case](https://safetymp.github.io/SOC-2/) asks if Eastbank can rely on a confirmation after a revised delivery record. Expand Technical evidence for this reply to inspect the same records without leaving the thread.
+- [Separate repository owner exercise](https://safetymp.github.io/SOC-2/#settings) compares three fictional GitHub snapshots, assigns follow-up and downloads an internal note. Settings alone cannot confirm approvals for a release.
+- [Separate technical release exercise](https://safetymp.github.io/SOC-2/#release) compares approvals, build origin and deployed bytes using synthetic inputs. [Recheck a prior draft](https://safetymp.github.io/SOC-2/?release-review=matched&release-deployment=changed&release-compare=prior&release-rebuilt=yes#release) against revised evidence.
 - [Release evidence guide](https://github.com/SafetyMP/SOC-2/blob/main/docs/release-evidence.md) covers the separate local Node.js command for sanitized packets and private drafts.
 
 - [README](https://github.com/SafetyMP/SOC-2/blob/main/README.md): purpose, workflow comparison, setup, and scope.
