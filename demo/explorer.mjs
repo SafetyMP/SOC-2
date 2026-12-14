@@ -1,10 +1,42 @@
 // Read only the bundled fixture and fixed examples. No uploads, storage or provider calls.
 import {
   collectionRequest, escapeHTML as h, filterControls, nextAction, parseWorkspaceImport, pilotHours,
-  reviewedEvidenceHandoff,
+  reviewedEvidenceHandoff, REVIEW_PROGRESS, validateReviewNotes,
   prioritySort, projectLink, reviewWorkpaper, settingsHandoff, settingsReads, summarize
 } from './model.mjs';
 import { compareRelease, releaseExample } from './release.mjs';
+
+// Only normalized public examples. The Python contract replays the collector
+// against mocked GitHub responses and compares these fields and OPA outcomes.
+export const protectionReads = {
+  classic: {
+    label:'Classic protection · one reviewer',
+    branch:{protected:true, allow_force_pushes:false, required_reviewers:1, required_status_checks:true},
+    results:['PASS','FAIL','PASS'], action:'Classic protection is readable. Raise the review minimum and collect again.'
+  },
+  effective: {
+    label:'Effective rules · two reviewers',
+    branch:{protected:true, allow_force_pushes:false, required_reviewers:2, required_status_checks:true},
+    results:['PASS','PASS','PASS'], action:'Classic settings were absent. Active branch rules require two reviews and checks, prohibit force pushes and have an empty bypass list.'
+  },
+  hidden: {
+    label:'Effective rules · bypass list unavailable',
+    branch:null, results:['MISSING','MISSING','PASS'],
+    action:'The collector cannot verify who may bypass the rules. Seek an authorized reading. The workflow observation stands separately.'
+  },
+  absent: {
+    label:'Confirmed absence of protection',
+    branch:{protected:false, allow_force_pushes:true, required_reviewers:0, required_status_checks:false},
+    results:['FAIL','FAIL','PASS'], action:'The branch is unprotected and no effective rules apply. The owner needs to configure protection before collecting again.'
+  }
+};
+
+function protection(key) {
+  const {branch,results,action} = protectionReads[key];
+  const summary = branch ? 'Protected ' + branch.protected + ' · force pushes ' + branch.allow_force_pushes +
+    '\nRequired reviewers ' + branch.required_reviewers + ' · checks required ' + branch.required_status_checks : 'No usable branch observation';
+  return [summary, 'Protection · ' + results[0] + '\nReviews and checks · ' + results[1] + '\nWorkflow · ' + results[2], action];
+}
 
 function settings(index) {
   const read = settingsReads[index];
@@ -94,6 +126,14 @@ export const areas = {
     detail:'The local assessor uses gh to read one repository’s default branch protection, review and status rules, and active Actions workflow inventory. It reconciles classic rules and effective rules. Unreadable data stays MISSING. No release history or sample waivers enter these three checks.',
     verify:'python3 scripts/test_assess_github.py',
     links:['scripts/assess_github.py','sensors/github_assessment.py','policies/change_mgmt/branch_protection_enforced.rego','policies/change_mgmt/ci_required.rego','sensors/test_github_assessment.py','scripts/test_assess_github.py']
+  },
+  protection: {
+    label:'Classic vs effective rules', prompt:'Sanitized branch observation',
+    choices:Object.fromEntries(Object.entries(protectionReads).map(([key,row]) => [key,row.label])),
+    mode:'Browser · fixed collector examples', run:protection,
+    detail:'These are separate fixture observations, each with an active workflow. The Python tests replay mocked reads through the real collector and policies. The browser does not query GitHub or run OPA.',
+    verify:'python3 scripts/test_assess_github.py',
+    links:['sensors/github_assessment.py','policies/change_mgmt/branch_protection_enforced.rego','sensors/test_github_assessment.py','scripts/test_assess_github.py']
   },
   release: {
     label:'Release and reply', prompt:'New record', choices:{mapped:'Equivalent squash merge',stale:'Old approval',revised:'Rebuilt and deployed different bytes'},
@@ -219,8 +259,136 @@ export function inspection(area, key, sample) {
 const options = items => Object.entries(items).map(([key, label]) =>
   `<option value="${h(key)}">${h(label)}</option>`).join('');
 
+// This session has no file picker, persistence or callbacks into the case.
+// Save through the workspace parser so even imported verdict fields are dropped.
+export function practiceSession(sample) {
+  if (sample?.mode !== 'fixture') throw Error('A bundled fixture is required.');
+  const baseline = summarize(sample.controls);
+  let notes = Object.create(null);
+  return {
+    matches(view, query='') {
+      const attention = view === 'attention' || view === 'ready';
+      const progress = view === 'ready' ? 'Ready for recheck' : 'all';
+      const status = attention ? 'all' : view;
+      return prioritySort(filterControls(sample.controls, {attention, status, query, progress, notes}));
+    },
+    note(id) { return notes[id] ? {...notes[id]} : null; },
+    save(id, note) {
+      notes = validateReviewNotes({...notes, [id]:note}, sample);
+      return this.note(id);
+    },
+    scores() {
+      const current = summarize(sample.controls);
+      const weight = s => s.clean_weight + '/' + s.total_weight;
+      return 'Passing weight · ' + weight(baseline) + ' before → ' + weight(current) + ' now';
+    },
+    reset() { notes = Object.create(null); }
+  };
+}
+
+function practiceDesk(sample) {
+  const session = practiceSession(sample);
+  const section = document.createElement('section');
+  section.className = 'practice-desk';
+  section.setAttribute('aria-labelledby','practice-title');
+  section.innerHTML = `<div class="practice-header"><h3 id="practice-title">Try the review queue</h3>
+    <button id="practice-reset" type="button">Reset queue</button></div>
+    <p>Choose a finding and assign a recheck. Use fictional names only. Plans stay in memory until you reset the queue, reload or leave this case.</p>
+    <div class="practice-pair">
+      <label>View<select id="practice-view">${options({attention:'Needs attention', ready:'Ready for recheck', all:'Full catalog', FAIL:'Failed', MISSING:'Missing evidence', PASS:'Passing', UNWIRED:'Outside scope'})}</select></label>
+      <label>Search records<input id="practice-query" type="search" placeholder="Control, criterion or finding" autocomplete="off"></label>
+    </div>
+    <label for="practice-record">Choose a control · <span id="practice-count" role="status"></span></label>
+    <select id="practice-record"></select>
+    <p id="practice-empty" hidden>No matches. Change the view or clear the search.</p>
+    <div id="practice-body">
+      <div id="practice-source"></div>
+      <div class="practice-pair">
+        <label>Owner or team<input id="practice-owner" maxlength="100" placeholder="e.g. Access team" autocomplete="off"></label>
+        <label>Review progress<select id="practice-progress">${options(Object.fromEntries(REVIEW_PROGRESS.map(x=>[x,x])))}</select></label>
+      </div>
+      <label>Next action<input id="practice-note" maxlength="3000" placeholder="What should the owner check?" autocomplete="off"></label>
+      <button type="button" id="practice-save">Save next action</button>
+    </div>
+    <p id="practice-feedback" role="status"></p>
+    <div class="practice-score"></div>
+    <div class="practice-links">${projectLink('demo/model.mjs','Queue and score')} · ${projectLink('demo/explorer.mjs','Example session')} · ${projectLink('demo/explorer.test.mjs','Tests')}</div>`;
+  const find = name => section.querySelector('#practice-' + name);
+  const view = find('view'), query = find('query'), record = find('record');
+  const owner = find('owner'), progress = find('progress'), note = find('note');
+  const feedback = find('feedback');
+  const drafts = new Map();
+  const edits = () => ({owner:owner.value, progress:progress.value, note:note.value});
+  function inspect() {
+    feedback.textContent = '';
+    section.querySelector('.practice-score').textContent = session.scores() + '. Plans cannot change verdicts.';
+    const item = sample.controls.find(c => c.id === record.value);
+    find('body').hidden = !item;
+    find('empty').hidden = !!item;
+    record.disabled = !item;
+    if (!item) return;
+    const source = item.source;
+    const time = stamp => h(stamp.slice(0,16).replace('T',' ')) + ' UTC';
+    const fields = drafts.get(item.id) ?? session.note(item.id);
+    owner.value = fields?.owner ?? '';
+    progress.value = fields?.progress ?? REVIEW_PROGRESS[0];
+    note.value = fields?.note ?? '';
+    const findings = item.findings.length ? item.findings.join(' · ') :
+      item.status === 'UNWIRED' ? 'Outside this snapshot’s evaluation.' : 'No recorded finding.';
+    find('source').innerHTML = `<strong>${h(item.status)} · ${h(item.title)}</strong>
+      <p>${h(findings)}</p>
+      <p>${h(nextAction(item))}</p>
+      <div class="practice-facts">
+        <span>${item.collected_at ? 'Collected ' + time(item.collected_at) : 'No observation'}${item.valid_until ? ' · valid until ' + time(item.valid_until) : ''}</span>
+        <span>${source?.payload ? 'Snapshot source · ' + h(source.payload) : 'No source payload'}</span>
+        <span>${h(source?.query)}</span>
+        <span>SOC 2 · ${h(item.soc2.join(', ') || '—')} &nbsp; ISO 27001 · ${h(item.iso27001.join(', ') || '—')}</span>
+      </div>`;
+    if (drafts.has(item.id)) feedback.textContent = 'Unsaved plan. Save to include it in the recheck filter.';
+  }
+  function refresh() {
+    const previous = record.value;
+    const rows = session.matches(view.value,query.value);
+    find('count').textContent = rows.length + (rows.length === 1 ? ' match' : ' matches');
+    record.replaceChildren(...rows.map(c => new Option(c.id + ' · ' + c.status + ' · ' + c.title, c.id)));
+    if (rows.some(c => c.id === previous)) record.value = previous;
+    inspect();
+  }
+  for (const field of [owner,progress,note]) field.oninput = () => {
+    drafts.set(record.value, edits());
+    feedback.textContent = 'Unsaved plan. Save to include it in the recheck filter.';
+  };
+  view.onchange = refresh;
+  query.oninput = refresh;
+  record.onchange = inspect;
+  find('save').onclick = () => {
+    const id = record.value;
+    const saved = session.save(id, edits());
+    drafts.delete(id);
+    refresh();
+    feedback.textContent = id + ' · ' + (saved.owner || 'Unassigned') + ' · ' + saved.progress +
+      ' saved in this example. ' + session.matches('ready').length + ' findings ready for recheck. Only failed, missing or expired checks enter this filter.';
+    if (view.value === 'ready' && saved.progress !== 'Ready for recheck') view.focus();
+  };
+  function applyView(scope, term) {
+    view.value = scope;
+    query.value = term;
+    refresh();
+  }
+  find('reset').onclick = () => {
+    session.reset();
+    drafts.clear();
+    record.value = '';
+    applyView('attention','');
+    feedback.textContent = 'Example plans cleared. The snapshot and Priya’s reply are unchanged.';
+  };
+  refresh();
+  return {section, applyView, view};
+}
+
 export function mountExplorer(container, sample) {
   if (sample?.mode !== 'fixture') return;
+  const desk = practiceDesk(sample);
   const section = document.createElement('section');
   section.className = 'soc-explorer';
   section.setAttribute('aria-labelledby','scope-title');
@@ -229,11 +397,22 @@ export function mountExplorer(container, sample) {
     <label for="scope-area">Workflow</label><select id="scope-area">${options(Object.fromEntries(
       Object.entries(areas).map(([key, item]) => [key, item.label])))}</select>
     <label for="scope-input"></label><select id="scope-input"></select>
-    <div role="status" id="scope-result"></div><div id="scope-more"></div>`;
+    <div role="status" id="scope-result"></div>
+    <button id="scope-review" type="button" hidden>Open these matches in the queue ↑</button>
+    <div id="scope-more"></div>`;
   const area = section.querySelector('#scope-area');
   const input = section.querySelector('#scope-input');
   const result = section.querySelector('#scope-result');
+  const review = section.querySelector('#scope-review');
+  review.onclick = () => {
+    const key = input.value;
+    if (key === 'attention' || key === 'unwired') desk.applyView(key === 'attention' ? 'attention' : 'UNWIRED','');
+    else desk.applyView('all',key);
+    desk.view.focus({preventScroll:true});
+    desk.section.scrollIntoView({block:'start'});
+  };
   function update() {
+    review.hidden = area.value !== 'catalog';
     result.innerHTML = inspection(areas[area.value], input.value, sample);
   }
   function select() {
@@ -248,15 +427,27 @@ export function mountExplorer(container, sample) {
   area.addEventListener('change', select);
   input.addEventListener('change', update);
   select();
-  container.append(section);
-  if (container.id === 'inspect-proof') {
-    const jump = document.createElement('button');
-    jump.type = 'button';
-    jump.textContent = 'Explore all workflows ↓';
-    jump.addEventListener('click', () => {
-      area.focus({preventScroll:true});
-      section.scrollIntoView({block:'start'});
-    });
-    container.querySelector('summary').after(jump);
+  const shortcuts = document.createElement('div');
+  shortcuts.className = 'practice-jumps';
+  shortcuts.innerHTML = `<button type="button" id="practice-trace">Go to release evidence ↓</button>
+    <button type="button" id="practice-all">Explore all workflows ↓</button>`;
+  shortcuts.querySelector('#practice-all').onclick = () => {
+    area.focus({preventScroll:true});
+    section.scrollIntoView({block:'start'});
+  };
+  // Move a single, in-memory practice desk between the two technical views.
+  // No second copy of the report or notes can become the source of truth.
+  function attach(destination) {
+    const trace = destination.querySelector('#proof-review, #review-inputs');
+    const jump = shortcuts.querySelector('#practice-trace');
+    jump.hidden = !trace;
+    jump.onclick = () => {
+      trace?.focus({preventScroll:true});
+      trace?.scrollIntoView({block:'center'});
+    };
+    destination.querySelector('summary').after(shortcuts, desk.section);
+    destination.append(section);
   }
+  attach(container);
+  return attach;
 }

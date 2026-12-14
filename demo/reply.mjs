@@ -559,11 +559,13 @@ export function replyThread() {
   </article>`;
 }
 
-export function mountReply(main) {
+export function mountReply(main, installTools) {
   main.innerHTML = replyThread();
   const updateQueue = mountQueue(main);
   const reports = { device:'unknown', north:'unknown', south:'unknown' };
   const form = main.querySelector('#reply-form');
+  const proof = form.querySelector('#inspect-proof');
+  const moveTools = installTools?.(proof);
   const record = form.querySelector('#reply-record');
   const prior = form.querySelector('#reply-prior');
   const panel = main.querySelector('#reply-result');
@@ -608,6 +610,7 @@ export function mountReply(main) {
   }
 
   function returnToReview(message = '') {
+    moveTools?.(proof);
     form.hidden = false;
     jump.textContent = initialLabel;
     jump.setAttribute('aria-controls', 'thread-title');
@@ -655,6 +658,7 @@ export function mountReply(main) {
       const selected = data();
       form.hidden = true;
       panel.innerHTML = outcome(selected, record.value, button.dataset.call);
+      moveTools?.(panel.querySelector('#reply-evidence'));
       updateQueue(selected);
       panel.querySelector('#compare-again').onclick = () => main.querySelector('#queue-choice').focus();
       jump.textContent = 'See Priya’s draft and next steps →';

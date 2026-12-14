@@ -51,3 +51,33 @@ test('review, queue and weighting use the sample without overwriting it', () => 
   synthetic.controls.find(c => c.id === 'CTRL-ACCESS-001').title = '<img src=x>';
   assert.doesNotMatch(inspection(areas.catalog, 'attention', synthetic), /<img/);
 });
+
+test('the practice queue supports every control without altering report or release data', async () => {
+  const {practiceSession} = await import('./explorer.mjs');
+  const original = JSON.stringify(sample);
+  const desk = practiceSession(sample);
+  assert.throws(() => practiceSession({...sample,mode:'github'}));
+  assert.equal(desk.matches('all').length,37);
+  assert.equal(desk.matches('attention').length,11);
+  assert.equal(desk.matches('UNWIRED').length,17);
+  assert.equal(desk.matches('all','CC8.1').length,5);
+  assert.equal(desk.matches('all','A.8.24').length,5);
+  assert.deepEqual(desk.matches('FAIL','AdminWildcard').map(c=>c.id),['CTRL-ACCESS-003']);
+  const plan = {owner:'Demo team',progress:'Ready for recheck',note:'Request a new reading',status:'PASS'};
+  assert.throws(() => desk.save('UNKNOWN',plan));
+  assert.throws(() => desk.save('CTRL-ACCESS-003',{...plan,progress:'Passed'}));
+  for (const item of desk.matches('all')) {
+    assert.equal(desk.save(item.id,plan).status,undefined);
+  }
+  assert.equal(desk.matches('ready').length,11);
+  desk.save('CTRL-ACCESS-003',{...plan,progress:'In progress'});
+  assert.equal(desk.matches('ready').length,10);
+  assert.equal(desk.note('CTRL-ACCESS-003').progress,'In progress');
+  assert.equal(desk.matches('FAIL','AdminWildcard')[0].status,'FAIL');
+  assert.equal(desk.scores(),'Passing weight · 23/50 before → 23/50 now');
+  assert.equal(practiceSession(sample).matches('ready').length,0);
+  desk.reset();
+  assert.equal(desk.note('CTRL-ACCESS-003'),null);
+  assert.deepEqual(desk.matches('ready'),[]);
+  assert.equal(JSON.stringify(sample),original);
+});

@@ -46,6 +46,39 @@ class GitHubAssessmentTests(unittest.TestCase):
             result = assessor.assess_repository("example/real-repo", self.destination)
         return result, collect, evaluate
 
+    def test_protection_examples_match_collector_and_scoped_rego(self) -> None:
+        from sensors.test_github_assessment import REPO, _collect, _responses, _rules_responses
+
+        examples = json.loads(subprocess.check_output([
+            "node", "--input-type=module", "--eval",
+            "import {protectionReads} from './demo/explorer.mjs'; console.log(JSON.stringify(protectionReads))",
+        ], cwd=assessor.ROOT, text=True))
+        classic = _responses()
+        policy = classic[f"repos/{REPO}/branches/main/protection"]
+        policy["required_pull_request_reviews"]["required_approving_review_count"] = 1
+        hidden = _rules_responses()
+        del hidden[f"repos/{REPO}/rulesets/42?includes_parents=true"]["bypass_actors"]
+        absent = _responses(protected=False)
+        absent[f"repos/{REPO}/branches/main/protection"] = (404, {})
+        cases = {"classic": classic, "effective": _rules_responses(), "hidden": hidden, "absent": absent}
+        self.assertEqual(set(examples), set(cases))
+        for key, responses in cases.items():
+            with self.subTest(key=key):
+                collection, _ = _collect(responses)
+                payload = collection["payloads"]["branch_protection"]
+                if key == "hidden":
+                    self.assertIsNone(payload)
+                    self.assertIsNone(examples[key]["branch"])
+                else:
+                    branch = payload["repositories"][0]
+                    fields = ("protected", "allow_force_pushes", "required_reviewers", "required_status_checks")
+                    self.assertEqual({field: branch[field] for field in fields}, examples[key]["branch"])
+                with patch.object(assessor, "collect_repository", return_value=collection):
+                    report, _, incomplete = assessor.assess_repository(REPO, self.root / key)
+                actual = {c["id"]: c["status"] for c in report["controls"]}
+                self.assertEqual([actual[c] for c in assessor.CONTROL_IDS], examples[key]["results"])
+                self.assertEqual(incomplete, key == "hidden")
+
     def test_demo_settings_match_local_policy_on_mock_observations(self) -> None:
         """Evaluate the public examples with the real evaluator and a synthetic collector."""
         reads = json.loads(subprocess.check_output([
