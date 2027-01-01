@@ -8,7 +8,7 @@ RUN sh build-source.sh silo fetch && sh build-source.sh mcli fetch
 RUN --network=none sh build-source.sh silo build && sh build-source.sh mcli build
 
 FROM pgsty/silo@sha256:03a0c8c46c8d171499b7a7765aaea4e868b1efa6c2706b792f863ceffcf3a293 AS upstream
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 LABEL org.opencontainers.image.title="SOC-2 development locker (PGSTY Silo)" \
       org.opencontainers.image.source="https://github.com/pgsty/silo" \
